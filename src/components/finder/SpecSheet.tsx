@@ -4,9 +4,9 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { getLenis } from "@/lib/scroll";
+import { openEnquiry } from "@/lib/enquire";
 import {
   APPLICATIONS,
-  ENQUIRY_EMAIL,
   MOUNTINGS,
   productDatasheet,
   productImage,
@@ -157,12 +157,14 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
                     PDF · {p.datasheet.kb} KB
                   </span>
                 </a>
-                <a
+                <button
+                  type="button"
                   className="btn-ghost"
-                  href={`mailto:${ENQUIRY_EMAIL}?subject=${encodeURIComponent(`Project enquiry: ${p.name}`)}`}
+                  data-enquire
+                  onClick={() => openEnquiry({ topic: `${p.name}, ${p.family}` })}
                 >
-                  Enquire<span className="sheet__more"> for a project</span>
-                </a>
+                  Enquire<span className="sheet__more">&nbsp;for a project</span>
+                </button>
               </div>
 
               <p className="sheet__note mt-4 text-[11px] leading-relaxed">

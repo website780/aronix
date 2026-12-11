@@ -15,6 +15,7 @@ import {
 import { INDOOR, OUTDOOR } from "@/content/range";
 import { FamilyIcon } from "./FamilyIcon";
 import { SpecSheet } from "./SpecSheet";
+import { openEnquiry } from "@/lib/enquire";
 
 const CATALOGUES = [
   { id: "indoor", label: "Indoor", source: "Indoor", families: INDOOR, unit: "families" },
@@ -312,12 +313,12 @@ export function Finder() {
               </button>
             ))}
           </div>
-          <a href="#contact" className="link-arrow">
+          <button type="button" className="link-arrow" data-enquire onClick={() => openEnquiry({ topic: "Indoor and outdoor catalogues", catalogues: ["indoor", "outdoor"] })}>
             Request the catalogues
             <svg viewBox="0 0 16 16" aria-hidden>
               <path d="M3 8h10M9 4l4 4-4 4" />
             </svg>
-          </a>
+          </button>
         </div>
 
         <div
@@ -501,7 +502,7 @@ export function Finder() {
           })}
           {remaining === 0 ? (
             <li key={`ask-${filter.c}-${filter.g}`} className="f-ask">
-              <a href="#contact" className="f-ask__link">
+              <button type="button" className="f-ask__link" data-enquire onClick={() => openEnquiry({ topic: family ? `${family.name}, ${cat.label} catalogue` : `${cat.label} catalogue`, catalogues: [filter.c] })}>
                 <span className="f-ask__title">
                   {family
                     ? shown.length
@@ -520,7 +521,7 @@ export function Finder() {
                     <path d="M3 8h10M9 4l4 4-4 4" />
                   </svg>
                 </span>
-              </a>
+              </button>
             </li>
           ) : null}
         </ul>

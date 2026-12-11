@@ -5,6 +5,7 @@ import { gsap } from "@/lib/gsap";
 import { useReveal } from "@/lib/useReveal";
 import { DONUT_SIZES, HEXAGON_SIZES } from "@/content/made-to-size";
 import { productDatasheet } from "@/content/catalogue";
+import { openEnquiry } from "@/lib/enquire";
 
 /*
  * Made to measure (paper): a configurator for the custom pieces. Every option is
@@ -133,7 +134,7 @@ export function Measure() {
       "",
       "Where it's going, and how many: ",
     ].join("\n");
-    window.dispatchEvent(new CustomEvent("aronix:enquire", { detail: { message } }));
+    openEnquiry({ topic: shape.product, message });
   };
 
   return (
@@ -308,9 +309,9 @@ export function Measure() {
               ))}
             </dl>
             <div className="mc-sum__actions">
-              <a href="#contact" className="btn-lamp mc-send" onClick={send}>
+              <button type="button" className="btn-lamp mc-send" data-enquire onClick={send}>
                 Send this to Aronix
-              </a>
+              </button>
               <a
                 href={productDatasheet(shape.sheet)}
                 target="_blank"

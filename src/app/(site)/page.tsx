@@ -10,6 +10,7 @@ import { Projects } from "@/components/sections/Projects";
 import { Why } from "@/components/sections/Why";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/layout/Footer";
+import { EnquiryModal } from "@/components/enquiry/EnquiryModal";
 
 /**
  * The homepage: three dark 3D sections (the hero room, the Pinnacle COB anatomy
@@ -34,6 +35,7 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
+      <EnquiryModal />
     </>
   );
 }

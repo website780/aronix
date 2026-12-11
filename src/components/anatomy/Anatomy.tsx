@@ -21,6 +21,7 @@ import { anatomyRuntime } from "@/lib/anatomy-runtime";
 import { useLight } from "@/lib/light-store";
 import { AnatomyView } from "@/components/canvas/Stage";
 import { PRODUCTS, productDatasheet } from "@/content/catalogue";
+import { openEnquiry } from "@/lib/enquire";
 
 type Mode = "exploded" | "installed";
 
@@ -461,9 +462,9 @@ export function Anatomy() {
             ))}
           </dl>
           <div className="a-actions">
-            <a href="#contact" className="btn-lamp a-enquire">
+            <button type="button" className="btn-lamp a-enquire" data-enquire onClick={() => openEnquiry({ topic: PRODUCT.name })}>
               Enquire for a project
-            </a>
+            </button>
             {datasheet ? (
               <a
                 href={productDatasheet(PRODUCT.id)}

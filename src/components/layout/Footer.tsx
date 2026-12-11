@@ -1,10 +1,11 @@
 import { Logo } from "@/components/brand/Logo";
 import { CONTACT } from "@/content/homepage";
+import { EnquireButton } from "@/components/enquiry/EnquireButton";
 
 const COLUMNS = [
   { title: "Indoor", links: [["COB downlights", "#range"], ["Lasers and wall washers", "#range"], ["Track and magnetic", "#range"], ["Strip, neon and profiles", "#range"]] },
   { title: "Outdoor", links: [["Façade and wall", "#range"], ["Bollards and paths", "#range"], ["Pool and in-ground", "#range"], ["Street and post-top", "#range"]] },
-  { title: "Aronix", links: [["About", "#about"], ["Applications", "#applications"], ["Catalogues", "#contact"]] },
+  { title: "Aronix", links: [["About", "#about"], ["Applications", "#applications"]] },
 ] as const;
 
 export function Footer() {
@@ -31,6 +32,11 @@ export function Footer() {
                     </a>
                   </li>
                 ))}
+                {c.title === "Aronix" ? (
+                  <li>
+                    <EnquireButton prefill={{ topic: "Indoor and outdoor catalogues", catalogues: ["indoor", "outdoor"] }}>Catalogues</EnquireButton>
+                  </li>
+                ) : null}
               </ul>
             </nav>
           ))}

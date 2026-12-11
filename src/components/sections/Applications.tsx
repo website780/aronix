@@ -6,9 +6,18 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { scrollToY } from "@/lib/scroll";
 import { APPLICATIONS } from "@/content/homepage";
 import { INDOOR, OUTDOOR, rangeImage } from "@/content/range";
+import { openEnquiry, type ProjectType } from "@/lib/enquire";
 
 const FAMILIES = new Map([...INDOOR, ...OUTDOOR].map((r) => [r.id, r]));
 const N = APPLICATIONS.length;
+// each space opens the enquiry with its project type already chosen
+const APP_TYPE: Record<string, ProjectType> = {
+  hospitality: "Hospitality",
+  retail: "Retail",
+  residential: "Residential",
+  workplace: "Workplace",
+  facade: "Façade and landscape",
+};
 /** families drawn on a space's card; any more are counted in its header */
 const SHOW = 4;
 /** timeline units per space: the wipe to space k starts at STEP·k − 1.5 */
@@ -199,14 +208,14 @@ export function Applications() {
 
               <div className="ap-cap__side ap-rise">
                 <p>{a.body}</p>
-                <a className="link-arrow" href="#contact">
+                <button type="button" className="link-arrow" data-enquire onClick={() => openEnquiry({ topic: `${a.name} project`, type: APP_TYPE[a.id] })}>
                   Discuss a{" "}
                   {a.id === "facade" ? "landscape" : a.name.toLowerCase()}{" "}
                   project
                   <svg viewBox="0 0 16 16" aria-hidden>
                     <path d="M3 8h10M9 4l4 4-4 4" />
                   </svg>
-                </a>
+                </button>
               </div>
 
               <div className="ap-look ap-rise">

@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { EVENING, FIXTURES, PHASES, clock, phaseAt, schemeLines } from "@/content/villa";
-import { ENQUIRY_EMAIL, productDatasheet } from "@/content/catalogue";
+import { productDatasheet } from "@/content/catalogue";
 import { setVilla, setVillaMarker, villaRuntime } from "@/lib/villa-runtime";
 import { useLight } from "@/lib/light-store";
 import { useSettle } from "@/lib/useSettle";
 import { VillaView } from "@/components/canvas/Stage";
+import { openEnquiry } from "@/lib/enquire";
 
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SPAN = EVENING.end - EVENING.start;
@@ -131,7 +132,6 @@ export function Villa() {
     "Location:",
     "Timeline:",
   ].join("\n");
-  const mailto = `mailto:${ENQUIRY_EMAIL}?subject=${encodeURIComponent("Outdoor scheme: villa")}&body=${encodeURIComponent(body)}`;
 
   return (
     <section ref={root} id="villa" aria-labelledby="villa-title" className="villa relative">
@@ -171,12 +171,12 @@ export function Villa() {
             PASSO under the tree, ACQUA in the pool and URBE at the drive, all at 3000 K. Drag the evening, or pick a
             series to see only its light.
           </p>
-          <a className="v-reveal v-enquire pre link-arrow" href={mailto}>
+          <button type="button" className="v-reveal v-enquire pre link-arrow" data-enquire onClick={() => openEnquiry({ topic: "Outdoor scheme: the villa", type: "Façade and landscape", message: body })}>
             Enquire about this scheme
             <svg viewBox="0 0 16 16" aria-hidden>
               <path d="M3 8h10M9 4l4 4-4 4" />
             </svg>
-          </a>
+          </button>
         </div>
       </div>
 

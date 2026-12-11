@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
+import { EnquireButton } from "@/components/enquiry/EnquireButton";
+import type { EnquiryPrefill } from "@/lib/enquire";
 
 // Indoor/Outdoor/Smart Control become inner pages; for now they land on the homepage sections
 const NAV = [
@@ -7,8 +9,9 @@ const NAV = [
   ["Outdoor", "#range", "outdoor"],
   ["Applications", "#applications", undefined],
   ["About", "#about", undefined],
-  ["Catalogue", "#contact", undefined],
 ] as const;
+
+const CATALOGUES_PREFILL = { topic: "Indoor and outdoor catalogues", catalogues: ["indoor", "outdoor"] } satisfies EnquiryPrefill;
 
 export function Header() {
   return (
@@ -24,11 +27,12 @@ export function Header() {
               {label}
             </a>
           ))}
+          <EnquireButton className="nav-link" prefill={CATALOGUES_PREFILL}>
+            Catalogue
+          </EnquireButton>
         </nav>
 
-        <a href="#contact" className="btn-ghost inline-flex">
-          Enquire
-        </a>
+        <EnquireButton className="btn-ghost inline-flex">Enquire</EnquireButton>
       </div>
     </header>
   );
