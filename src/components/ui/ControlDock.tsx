@@ -26,7 +26,7 @@ export function ControlDock({ className = "" }: { className?: string }) {
       <div className="flex items-center justify-between gap-6">
         <div>
           <p className="eyebrow !text-[10px]">Smart Control</p>
-          <p className="mt-1 text-[13px] font-light text-bone/80">One touch. Every luminaire.</p>
+          <p className="mt-1 text-[13px] text-bone/80">One touch. Every luminaire.</p>
         </div>
         <LightSwitch size="sm" label="Room lights" />
       </div>

@@ -8,11 +8,11 @@ import { Stage } from "@/components/canvas/Stage";
 import { Header } from "@/components/layout/Header";
 import { HeaderTone } from "@/components/layout/HeaderTone";
 
-// Montserrat — the catalogues' typeface, for continuity between print and web.
+// Montserrat — the catalogues' typeface, for continuity between print and web. Loaded
+// as the variable font, so text can sit between the stock weights (see --w-text).
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
-  weight: ["200", "300", "400", "500"],
   display: "swap",
 });
 

@@ -364,7 +364,7 @@ export function Anatomy() {
           </h2>
         </div>
 
-        <p className="a-reveal pre a-lede max-w-sm text-[15px] font-light leading-relaxed text-bone/70">
+        <p className="a-reveal pre a-lede max-w-sm text-[15px] leading-relaxed text-bone/70">
           {mode === "exploded" ? (
             <>
               {PRODUCT.name}, {PRODUCT.series}. Six parts, each with one job.{" "}

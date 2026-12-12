@@ -44,6 +44,10 @@
 }
 
 :root {
+  /* text weights: running text a touch heavier than Montserrat's 400, small caps labels
+     above 500; headings keep their own light weights (200/300) */
+  --w-text: 460;
+  --w-label: 560;
   --lamp: 255 214 170;
   --lamp-on: 0;
   --fg: 239 233 225;
@@ -107,6 +111,7 @@ body {
   background: var(--color-ink);
   color: rgb(var(--fg));
   font-family: var(--font-sans);
+  font-weight: var(--w-text);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -119,7 +124,7 @@ body {
 /* ---- type ---------------------------------------------------------------- */
 .eyebrow {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.32em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.55 + 0.45 * var(--tx)));
@@ -628,7 +633,7 @@ body {
 }
 .tag__name {
   font-size: 13px;
-  font-weight: 400;
+  font-weight: var(--w-text);
   letter-spacing: 0.01em;
   color: rgb(var(--fg));
 }
@@ -892,7 +897,7 @@ body {
 }
 .a-card__n {
   font-size: 10px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
@@ -921,7 +926,7 @@ body {
 .a-card__text {
   margin-top: 8px;
   font-size: 13px;
-  font-weight: 300;
+  font-weight: var(--w-text);
   line-height: 1.65;
   color: rgb(var(--fg) / calc(0.7 + 0.3 * var(--tx)));
 }
@@ -977,7 +982,7 @@ body {
 }
 .a-specs dd {
   font-size: 12.5px;
-  font-weight: 300;
+  font-weight: var(--w-text);
   color: rgb(var(--fg));
 }
 
@@ -1031,7 +1036,7 @@ body {
 }
 .a-facts dt {
   font-size: 10px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.45 + 0.55 * var(--tx)));
@@ -1039,7 +1044,7 @@ body {
 .a-facts dd {
   margin-top: 0.35rem;
   font-size: 17px;
-  font-weight: 300;
+  font-weight: var(--w-text);
   font-variant-numeric: tabular-nums;
 }
 .a-actions {
@@ -1713,7 +1718,7 @@ body {
   padding-bottom: 6px;
   border-bottom: 1px solid rgb(var(--fg) / 0.3);
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: rgb(var(--fg));
@@ -1774,7 +1779,7 @@ body {
   padding: 4rem 1.6rem 1.4rem;
   background: linear-gradient(to top, rgb(11 10 9 / 0.7), rgb(11 10 9 / 0));
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: rgb(239 233 225 / 0.86);
@@ -1798,7 +1803,7 @@ body {
   margin-top: 2rem;
   max-width: 34rem;
   font-size: clamp(1.15rem, 1.45vw, 1.35rem);
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.5;
   color: rgb(var(--fg) / calc(0.88 + 0.12 * var(--tx)));
@@ -1832,7 +1837,7 @@ body {
 }
 .i-spec__title {
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
@@ -1973,7 +1978,7 @@ body {
 }
 .f-mount__label {
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -2072,7 +2077,7 @@ body {
 .f-sub__label {
   flex: none;
   font-size: 10px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.45 + 0.55 * var(--tx)));
@@ -2204,7 +2209,7 @@ body {
   align-items: center;
   gap: 7px;
   font-size: 10px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: rgb(var(--fg));
@@ -2221,7 +2226,7 @@ body {
 }
 .f-card__family {
   font-size: 10px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.48 + 0.52 * var(--tx)));
@@ -2229,7 +2234,7 @@ body {
 .f-card__name {
   margin-top: 7px;
   font-size: 21px;
-  font-weight: 400;
+  font-weight: var(--w-text);
   letter-spacing: -0.015em;
   line-height: 1.15;
 }
@@ -2283,7 +2288,7 @@ body {
   align-items: center;
   gap: 7px;
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgb(var(--fg));
@@ -2306,7 +2311,7 @@ body {
   outline-offset: 4px;
 }
 .f-card__pdf-meta {
-  font-weight: 400;
+  font-weight: var(--w-text);
   letter-spacing: 0.06em;
   text-transform: none;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
@@ -2317,7 +2322,7 @@ body {
   align-items: center;
   gap: 6px;
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
@@ -2401,7 +2406,7 @@ body {
   border-radius: 999px;
   background: var(--color-oxblood);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--color-bone);
@@ -2724,7 +2729,7 @@ body {
 }
 .sheet__row dt {
   font-size: 10px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgb(110 102 104);
@@ -2741,7 +2746,7 @@ body {
 }
 .sheet__row dd {
   color: rgb(var(--fg));
-  font-weight: 400;
+  font-weight: var(--w-text);
 }
 .sheet__actions {
   margin-top: 18px;
@@ -2763,7 +2768,7 @@ body {
   background: rgb(var(--accent));
   color: rgb(var(--bg));
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   transition:
@@ -2786,7 +2791,7 @@ body {
   outline-offset: 3px;
 }
 .btn-lamp__meta {
-  font-weight: 400;
+  font-weight: var(--w-text);
   letter-spacing: 0.04em;
   text-transform: none;
   opacity: 0.65;
@@ -2937,7 +2942,7 @@ body {
 .f-tab__n {
   white-space: nowrap;
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.45 + 0.55 * var(--tx)));
@@ -3024,7 +3029,7 @@ body {
   align-items: center;
   gap: 10px;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
@@ -3217,7 +3222,7 @@ body {
   border: 1px solid rgb(var(--fg) / 0.14);
   border-radius: 2px;
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.7 + 0.3 * var(--tx)));
@@ -3263,7 +3268,7 @@ body {
 }
 .mc-opt__k {
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
@@ -3303,7 +3308,7 @@ body {
   border: 1px solid rgb(var(--fg) / 0.16);
   border-radius: 2px;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
@@ -3490,7 +3495,7 @@ body {
 }
 .mc-sum__rows dt {
   font-size: 10px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.48 + 0.52 * var(--tx)));
@@ -3662,7 +3667,7 @@ body {
 }
 .ap-cap__tag {
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.26em;
   text-transform: uppercase;
   color: rgb(239 233 225 / 0.72);
@@ -3717,13 +3722,13 @@ body {
 }
 .ap-look__head p {
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 .ap-look__head span {
   margin-left: 10px;
-  font-weight: 400;
+  font-weight: var(--w-text);
   letter-spacing: 0.08em;
   text-transform: none;
   color: rgb(239 233 225 / 0.45);
@@ -3733,7 +3738,7 @@ body {
   align-items: center;
   gap: 6px;
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgb(239 233 225 / 0.7);
@@ -3825,7 +3830,7 @@ body {
 }
 .ap-step__name {
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -4120,7 +4125,7 @@ body {
 .w-cap__title {
   margin-top: 1.1rem;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--color-champagne-ink);
@@ -4239,7 +4244,7 @@ body {
 .c-details dt {
   padding-top: 0.2rem;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
@@ -4272,13 +4277,13 @@ body {
 }
 .c-label {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.6 + 0.4 * var(--tx)));
 }
 .c-opt {
-  font-weight: 400;
+  font-weight: var(--w-text);
   letter-spacing: 0.04em;
   text-transform: none;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
@@ -4424,7 +4429,7 @@ body {
 }
 .ft-title {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: rgb(var(--head));
@@ -4526,7 +4531,7 @@ body {
 }
 .eq__eyebrow {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--color-champagne);
@@ -4560,7 +4565,7 @@ body {
   display: block;
   margin-bottom: 5px;
   font-size: 10px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--color-champagne);
@@ -4577,7 +4582,7 @@ body {
 }
 .eq__contact dt {
   font-size: 10px;
-  font-weight: 500;
+  font-weight: var(--w-label);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.62 + 0.38 * var(--tx)));
