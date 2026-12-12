@@ -33,8 +33,8 @@ export const EVENING = {
   start: 30, // 17:30
   end: 160, // 19:40
   sunset: 80, // 18:20
-  /** the arrival plays this stretch once */
-  play: [40, 126] as [number, number],
+  /** the arrival plays this stretch once: from just before sunset into full night (19:27) */
+  play: [60, 147] as [number, number],
   /** where reduced motion lands: blue hour, everything on */
   still: 124,
 };

@@ -66,7 +66,8 @@ export function Villa() {
     setPlaying(true);
     tween.current = gsap.to(proxy, {
       t: end,
-      duration: 10 * ((end - start) / (end - EVENING.play[0])),
+      // 12.5 evening minutes a second: the whole stretch in about 7 s
+      duration: (end - start) / 12.5,
       ease: from !== undefined ? "sine.inOut" : "none",
       onUpdate: () => setTime(proxy.t),
       onComplete: () => {
