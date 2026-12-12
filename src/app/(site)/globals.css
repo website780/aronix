@@ -44,8 +44,10 @@
 }
 
 :root {
-  /* text weights: running text a touch heavier than Montserrat's 400, small caps labels
-     above 500; headings keep their own light weights (200/300) */
+  /* weights (Montserrat is loaded variable): the big section titles, the smaller
+     headings and names, running text, and small caps labels */
+  --w-display: 240;
+  --w-head: 340;
   --w-text: 460;
   --w-label: 560;
   --lamp: 255 214 170;
@@ -131,7 +133,7 @@ body {
 }
 
 .display {
-  font-weight: 200;
+  font-weight: var(--w-display);
   letter-spacing: -0.02em;
   line-height: 1.02;
 }
@@ -919,7 +921,7 @@ body {
 .a-card__name {
   margin-top: 14px;
   font-size: 22px;
-  font-weight: 300;
+  font-weight: var(--w-head);
   letter-spacing: -0.01em;
   color: rgb(var(--fg));
 }
@@ -1316,7 +1318,7 @@ body {
 }
 .v-clock__t {
   font-size: 24px;
-  font-weight: 300;
+  font-weight: var(--w-head);
   line-height: 1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -1529,7 +1531,7 @@ body {
 .v-card__name {
   margin-top: 8px;
   font-size: 22px;
-  font-weight: 300;
+  font-weight: var(--w-head);
   letter-spacing: -0.01em;
   line-height: 1.1;
   color: rgb(var(--fg));
@@ -1794,7 +1796,7 @@ body {
 }
 .i-title {
   font-size: clamp(2.2rem, 3.4vw, 3.1rem);
-  font-weight: 200;
+  font-weight: var(--w-display);
   letter-spacing: -0.02em;
   line-height: 1.08;
   color: rgb(var(--head));
@@ -1845,7 +1847,7 @@ body {
 .i-spec__value {
   margin-top: 0.7rem;
   font-size: clamp(1.7rem, 2.3vw, 2.2rem);
-  font-weight: 300;
+  font-weight: var(--w-head);
   letter-spacing: -0.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -2921,7 +2923,7 @@ body {
   padding-bottom: 14px;
   border-bottom: 1px solid transparent;
   font-size: clamp(1.5rem, 2.1vw, 2rem);
-  font-weight: 300;
+  font-weight: var(--w-head);
   letter-spacing: -0.02em;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
   transition:
@@ -3013,7 +3015,7 @@ body {
 }
 .f-ask__title {
   font-size: 21px;
-  font-weight: 300;
+  font-weight: var(--w-head);
   letter-spacing: -0.01em;
   line-height: 1.25;
 }
@@ -3113,7 +3115,7 @@ body {
 .fc-title,
 .m-title {
   font-size: clamp(2.3rem, 4.3vw, 4.2rem);
-  font-weight: 200;
+  font-weight: var(--w-display);
   letter-spacing: -0.02em;
   line-height: 1.06;
   color: rgb(var(--head));
@@ -3478,7 +3480,7 @@ body {
 /* what you've made: the product, the choices, and the way to send it */
 .mc-sum__product {
   font-size: clamp(1.25rem, 1.7vw, 1.5rem);
-  font-weight: 300;
+  font-weight: var(--w-head);
   letter-spacing: -0.01em;
 }
 /* the choices as one running line of name–value pairs, not a grid of boxes */
@@ -3675,7 +3677,7 @@ body {
 .ap-cap__title {
   margin-top: 1rem;
   font-size: clamp(2.6rem, 5.4vw, 5.6rem);
-  font-weight: 300;
+  font-weight: var(--w-head);
   letter-spacing: -0.035em;
   line-height: 1.02;
   text-wrap: balance;
@@ -4081,7 +4083,7 @@ body {
 }
 .w-row__title {
   font-size: clamp(1.8rem, 3vw, 2.9rem);
-  font-weight: 300;
+  font-weight: var(--w-head);
   letter-spacing: -0.03em;
   line-height: 1.08;
 }
@@ -4116,7 +4118,7 @@ body {
 .w-cap__num {
   margin-top: 2.2rem;
   font-size: clamp(2.4rem, 3.6vw, 3.6rem);
-  font-weight: 200;
+  font-weight: var(--w-display);
   letter-spacing: -0.03em;
   color: var(--color-oxblood);
   line-height: 1;
@@ -4540,7 +4542,7 @@ body {
   margin-top: 1.1rem;
   max-width: 14ch;
   font-size: clamp(2rem, 3vw, 2.8rem);
-  font-weight: 200;
+  font-weight: var(--w-display);
   letter-spacing: -0.02em;
   line-height: 1.06;
   color: rgb(var(--head));
