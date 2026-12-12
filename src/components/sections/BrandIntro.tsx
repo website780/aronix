@@ -8,8 +8,8 @@ import { FACTS } from "@/content/range";
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Right after the hero: who Aronix is, beside the photograph from the same
- * page of the Indoor catalogue (p. 3), with four figures set like a
+ * Right after the hero: who Aronix is, beside a hotel lounge lit by Aronix
+ * Drum fittings (Indoor catalogue p. 184), with four figures set like a
  * datasheet. A paper section; the photo uncovers once and then drifts a
  * little as the page scrolls (no pinning).
  */
@@ -64,10 +64,13 @@ export function BrandIntro() {
           <figure className="i-figure">
             <div className="i-photo">
               <Image
-                src="/images/brand/atmosphere.webp"
-                alt="A curved wall in a dark gallery, with grazing light falling on two stones at its foot"
+                src="/images/brand/lobby-drum.webp"
+                alt="A hotel lounge lit by Aronix Drum fittings, with bronze screens and warm light along the walls"
                 fill
-                sizes="(min-width: 1024px) 40vw, 100vw"
+                quality={90}
+                /* the frame is tall and the photo near square, so cover fills it by height:
+                   it shows about 1.8 × the frame's width on desktop */
+                sizes="(min-width: 1024px) 72vw, 100vw"
                 className="object-cover"
               />
             </div>

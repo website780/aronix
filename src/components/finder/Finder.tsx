@@ -402,7 +402,7 @@ export function Finder() {
             </div>
           </div>
           <div className="f-status">
-            <p aria-live="polite" className="readout text-fg/60">
+            <p aria-live="polite" className="readout text-fg/75">
               {shown.length === inCat ? `${shown.length} luminaires` : `${shown.length} of ${inCat} luminaires`}
             </p>
             {filtered ? (
@@ -528,7 +528,7 @@ export function Finder() {
 
         {remaining > 0 ? (
           <div className="f-more">
-            <p className="readout text-fg/50">
+            <p className="readout text-fg/70">
               Showing {visibleIds.size} of {shown.length}
             </p>
             <button type="button" className="f-more__btn" onClick={(e) => loadMore(e.detail === 0)}>

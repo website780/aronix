@@ -91,7 +91,7 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
         {p ? (
           <>
             <div className="sheet__bar">
-              <span className="readout text-fg/50">
+              <span className="readout text-fg/70">
                 {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
               </span>
               <div className="flex items-center gap-2">

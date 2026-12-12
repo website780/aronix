@@ -14,7 +14,8 @@ import { FixtureTags } from "./FixtureTags";
 /**
  * Chapter 01 — "Lights on".
  * A pinned (sticky) stage. Scroll draws the linear profile, ignites the
- * downlights back to front, then hands the room to the visitor.
+ * downlights back to front, names the fittings, then hands the room to the
+ * visitor. After the opening line the room carries it without words.
  */
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -40,9 +41,8 @@ export function Hero() {
           if (ctx.conditions?.reduce) {
             Object.assign(heroRuntime, { draw: 1, d0: 1, d1: 1, d2: 1, d3: 1, d4: 1, d5: 1, zoom: 1 });
             useLight.getState().setIgnited(true);
-            gsap.set(".h-intro, .h-switch, .beat1, .beat2", { autoAlpha: 0 });
-            gsap.set(".beat3 .ln > span", { yPercent: 0, y: 0 });
-            gsap.set(".beat3 .sub, .h-dock", { autoAlpha: 1 });
+            gsap.set(".h-intro, .h-switch", { autoAlpha: 0 });
+            gsap.set(".h-dock", { autoAlpha: 1 });
             heroApi.goLit = () => useLight.getState().setPower(true);
             return;
           }
@@ -77,23 +77,12 @@ export function Hero() {
           }
           tl.fromTo(".h-switch", { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: 24, duration: 0.05, immediateRender: false }, T.linearDraw[0] + 0.05);
 
-          // beat 1
-          tl.fromTo(".beat1 .ln > span", { yPercent: 110, y: 0 }, { yPercent: 0, duration: 0.08, stagger: 0.025, ease: "power3.out" }, T.beat1[0]);
-          tl.fromTo(".beat1 .sub", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.06 }, T.beat1[0] + 0.07);
-          tl.to(".beat1 .ln > span", { yPercent: -110, duration: 0.06, stagger: 0.02, ease: "power2.in" }, T.beat1[1]);
-          tl.to(".beat1 .sub", { autoAlpha: 0, duration: 0.04 }, T.beat1[1]);
+          // the lit room holds on its own, then the product callouts
+          tl.fromTo(".tag", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04, stagger: 0.012 }, T.tags[0]);
+          tl.to(".tag", { autoAlpha: 0, duration: 0.04 }, T.tags[1]);
 
-          // beat 2 + product callouts
-          tl.fromTo(".beat2 .ln > span", { yPercent: 110, y: 0 }, { yPercent: 0, duration: 0.07, stagger: 0.025, ease: "power3.out" }, T.beat2[0]);
-          tl.fromTo(".beat2 .sub", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.05 }, T.beat2[0] + 0.05);
-          tl.fromTo(".tag", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04, stagger: 0.012 }, T.beat2[0] + 0.03);
-          tl.to(".beat2 .ln > span", { yPercent: -110, duration: 0.05, stagger: 0.02, ease: "power2.in" }, T.beat2[1]);
-          tl.to(".beat2 .sub, .tag", { autoAlpha: 0, duration: 0.04 }, T.beat2[1]);
-
-          // beat 3 — the visitor takes control
-          tl.fromTo(".beat3 .ln > span", { yPercent: 110, y: 0 }, { yPercent: 0, duration: 0.07, stagger: 0.025, ease: "power3.out" }, T.beat3);
-          tl.fromTo(".beat3 .sub", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.05 }, T.beat3 + 0.05);
-          tl.fromTo(".h-dock", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.08, ease: "power3.out" }, T.beat3 + 0.04);
+          // the visitor takes control
+          tl.fromTo(".h-dock", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.08, ease: "power3.out" }, T.dock);
 
           heroApi.goLit = () => {
             const st = tl.scrollTrigger;
@@ -140,43 +129,15 @@ export function Hero() {
 
         <FixtureTags />
 
+        {/* the page's heading, for screen readers and search; the hero shows no words once the room is lit */}
+        <h1 className="sr-only">Aronix: architectural LED luminaires, designed and made in Mumbai</h1>
+
         {/* copy */}
         <div className="copy-stack absolute inset-x-5 top-[15svh] md:inset-x-auto md:bottom-[12svh] md:left-24 md:top-auto md:max-w-[min(56vw,820px)]">
           <div className="h-intro">
             <p className="h-intro-in display text-[clamp(1.9rem,4.4vw,4.1rem)] text-bone/90">
               <span className="ln"><span>Light is not what we see.</span></span>
               <span className="ln"><span>It is what we feel before we understand.</span></span>
-            </p>
-          </div>
-
-          <div className="beat beat1">
-            <h1 className="display text-[clamp(2.5rem,6.6vw,6.4rem)]">
-              <span className="ln"><span>Light, as an atmosphere.</span></span>
-              <span className="ln"><span>Never a product.</span></span>
-            </h1>
-            <p className="sub pre mt-6 max-w-md text-[15px] leading-relaxed text-bone/90">
-              Architectural luminaires for architects, interior designers and lighting consultants. Designed and made in
-              Mumbai.
-            </p>
-          </div>
-
-          <div className="beat beat2">
-            <h2 className="display text-[clamp(2.3rem,5.8vw,5.6rem)]">
-              <span className="ln"><span>Engineered to disappear.</span></span>
-              <span className="ln"><span>Designed to perform.</span></span>
-            </h2>
-            <p className="sub pre mt-6 max-w-md text-[15px] leading-relaxed text-bone/90">
-              Precision optics, clean cut-offs and calibrated brightness — so the room is the hero, never the fixture.
-            </p>
-          </div>
-
-          <div className="beat beat3">
-            <h2 className="display text-[clamp(2.4rem,6vw,5.8rem)]">
-              <span className="ln"><span>Luxury is control.</span></span>
-            </h2>
-            <p className="sub pre mt-6 max-w-sm text-[15px] leading-relaxed text-bone/90">
-              Seven scenes, one touch. Dim, warm or cool every luminaire in this room. Aronix Smart Control runs on DALI DT6 / DT8,
-              from a single residence to a whole hotel.
             </p>
           </div>
         </div>

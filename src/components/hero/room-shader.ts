@@ -38,6 +38,7 @@ uniform vec3 uGlow;
 uniform vec4 uWin[2];
 uniform float uTime;
 uniform float uGain;
+uniform float uBounce;
 varying vec2 vUv;
 
 float hash(vec2 p) {
@@ -127,7 +128,7 @@ void main() {
   light += uLinear * uDraw * ellipse(p, vec4(0.5, 0.5, 0.52, 0.62)) * 0.55;
 
   // ---- bounce light ----------------------------------------------------
-  light += pow(uFill, 1.1) * 0.55;
+  light += pow(uFill, 1.1) * uBounce;
   float f = 1.0 - exp(-light * uGain);
 
   // ---- the room at night, lights off -----------------------------------

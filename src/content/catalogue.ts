@@ -257,7 +257,7 @@ export const PRODUCTS: Product[] = [
     specs: [
       ["Profile", "Aluminium, 35 × 75 or 50 × 75 mm"],
       ["Formats", "Suspended rectangle, square or curve · recessed curve, 50 × 35 mm"],
-      ["Diffuser", "High-efficiency opal · prismatic (glareless) · honeycomb"],
+      ["Diffuser", "Imported · prismatic (glareless) · German high-efficiency"],
       ["Colour temperature", "Fixed or tunable"],
       ["Length", "Made to size"],
     ],

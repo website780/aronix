@@ -5,14 +5,17 @@
  * All image coordinates are 0..1 with the origin at the TOP-LEFT of the photo
  * (as measured in an image editor). The shader flips them.
  *
- * Prototype note: the photo is a stock image (Pexels #23916869). In the final
- * build each fixture becomes a separately rendered light pass from Blender.
+ * Prototype note: the photo is a stock image of a grand hotel lobby lounge
+ * (Pexels #17264519), graded to evening. In the final build each fixture
+ * becomes a separately rendered light pass from Blender, or Aronix's own
+ * project photography.
  */
 
 export type GroupId = "linear" | "left" | "right";
 
 export type Downlight = {
   id: string;
+  /** left / right side of the lobby */
   group: Exclude<GroupId, "linear">;
   /** trim position on the ceiling */
   trim: [number, number];
@@ -22,75 +25,80 @@ export type Downlight = {
 
 export const ROOM = {
   src: {
-    lg: "/images/stock/living-night.webp",
-    sm: "/images/stock/living-night-1280.webp",
+    lg: "/images/stock/hotel-lobby.webp",
+    sm: "/images/stock/hotel-lobby-1280.webp",
   },
-  aspect: 2560 / 1920,
+  aspect: 2560 / 1707,
   /** which part of the photo stays centred when the viewport crops it */
-  focus: [0.5, 0.44] as [number, number],
+  focus: [0.5, 0.42] as [number, number],
+  /**
+   * how far the lit fittings' bounce fills the whole room. The photo is
+   * already graded to evening, so with every fitting on it shows almost as
+   * graded; the pools and coves lead while the room comes up.
+   */
+  bounce: 2.8,
 
+  /** front → back within each group; the timeline ignites back → front */
   downlights: [
-    { id: "L1", group: "left", trim: [0.127, 0.052], pool: [0.09, 0.66, 0.17, 0.42] },
-    { id: "L2", group: "left", trim: [0.214, 0.136], pool: [0.21, 0.6, 0.11, 0.22] },
-    { id: "L3", group: "left", trim: [0.271, 0.193], pool: [0.3, 0.52, 0.09, 0.17] },
-    { id: "R1", group: "right", trim: [0.804, 0.036], pool: [0.89, 0.5, 0.16, 0.44] },
-    { id: "R2", group: "right", trim: [0.752, 0.126], pool: [0.8, 0.62, 0.12, 0.22] },
-    { id: "R3", group: "right", trim: [0.718, 0.188], pool: [0.7, 0.54, 0.09, 0.17] },
+    { id: "L1", group: "left", trim: [0.172, 0.105], pool: [0.17, 0.74, 0.15, 0.26] },
+    { id: "L2", group: "left", trim: [0.231, 0.196], pool: [0.28, 0.64, 0.12, 0.2] },
+    { id: "L3", group: "left", trim: [0.424, 0.285], pool: [0.42, 0.6, 0.1, 0.15] },
+    { id: "R1", group: "right", trim: [0.824, 0.108], pool: [0.83, 0.74, 0.15, 0.26] },
+    { id: "R2", group: "right", trim: [0.761, 0.197], pool: [0.72, 0.64, 0.12, 0.2] },
+    { id: "R3", group: "right", trim: [0.568, 0.285], pool: [0.58, 0.6, 0.1, 0.15] },
   ] satisfies Downlight[],
 
-  /** linear runs (one or two, four points each); here the L-shaped customised profile, drawn left → right */
+  /** the two ceiling coves (customised profile), each drawn from the front of the lobby inwards */
   linear: {
     paths: [
       [
-        [0.148, -0.01],
-        [0.35, 0.229],
-        [0.657, 0.226],
-        [0.752, -0.01],
+        [0.099, 0.089],
+        [0.17, 0.18],
+        [0.242, 0.271],
+        [0.089, 0.27],
+      ],
+      [
+        [0.904, 0.09],
+        [0.834, 0.174],
+        [0.76, 0.266],
+        [0.911, 0.271],
       ],
     ] as [number, number][][],
   },
 
-  /** glazing: x0, y0, x1, y1 — city lights stay on when the room is off */
+  /** glazing that keeps its own light when the room is off: x0, y0, x1, y1 (none in this view, so parked off the photo) */
   windows: [
-    [0.295, 0.385, 0.72, 0.6],
-    [0.175, 0.41, 0.235, 0.55],
+    [-2, -2, -1.9, -1.9],
+    [-2, -2, -1.9, -1.9],
   ] as [number, number, number, number][],
 
   /**
-   * product callouts pinned to the photo, in reveal order. Pinned to the
-   * fittings nearest the middle of the photo (L3, R3) so they stay in the
-   * crop on wide screens too. `side` is where the label sits; a tag whose
-   * dot lands up by the nav hangs its label below instead (FixtureTags).
+   * product callouts pinned to the photo, in reveal order. `side` is where
+   * the label sits; a tag whose dot lands up by the nav, or whose label won't
+   * fit, hangs below or hides (FixtureTags).
    */
   tags: [
     {
       id: "pinnacle",
-      at: [0.271, 0.193] as [number, number],
+      at: [0.231, 0.196] as [number, number],
       name: "Pinnacle COB",
       meta: "Hotel series · UGR < 19",
       side: "right" as const,
     },
     {
+      /** the corner of the left cove */
       id: "profile",
-      at: [0.5, 0.227] as [number, number],
+      at: [0.242, 0.271] as [number, number],
       name: "Customised Profile",
       meta: "Linear · 24V · 3000K",
       side: "below" as const,
     },
     {
       id: "zenium",
-      at: [0.718, 0.188] as [number, number],
+      at: [0.761, 0.197] as [number, number],
       name: "Zenium Trimless",
       meta: "COB · 12W · CRI 95+",
       side: "left" as const,
-    },
-    {
-      /** the curtain pocket above the window blind */
-      id: "grazer",
-      at: [0.64, 0.323] as [number, number],
-      name: "Curtain Grazer",
-      meta: "Flexible · 24V · IP65",
-      side: "right" as const,
     },
   ],
 } as const;
@@ -109,11 +117,10 @@ export const HERO_TIMELINE = {
   igniteDur: 0.05,
   /** progress at which the room counts as "lit" */
   litAt: 0.38,
-  /* each statement's exit (0.06 + 0.02 stagger) ends before the next one enters,
-     so two statements are never on screen together */
-  beat1: [0.12, 0.4],
-  beat2: [0.49, 0.66],
-  beat3: 0.74,
+  /** product callouts in and out */
+  tags: [0.49, 0.66],
+  /** the Smart Control panel */
+  dock: 0.78,
   end: 1,
 } as const;
 

@@ -20,7 +20,7 @@ type Config = {
   shape: Shape;
   profile: "35" | "50";
   mount: "suspended" | "recessed";
-  diffuser: "opal" | "prismatic" | "honeycomb";
+  diffuser: "imported" | "prismatic" | "german";
   white: "fixed" | "tunable";
   /** rectangle length, square side or curve run, in mm */
   length: number;
@@ -39,7 +39,7 @@ const START: Config = {
   shape: "rectangle",
   profile: "50",
   mount: "suspended",
-  diffuser: "opal",
+  diffuser: "imported",
   white: "tunable",
   length: 2400,
   width: 1200,
@@ -57,7 +57,9 @@ const SHAPES: { id: Shape; label: string; product: string; sheet: string }[] = [
   { id: "honeycomb", label: "Honeycomb", product: "Hexagon Fitting", sheet: "hexagon-fitting" },
 ];
 
-const DIFFUSER = { opal: "High-efficiency opal", prismatic: "Prismatic, glareless", honeycomb: "Honeycomb" };
+/* the diffusers the Indoor profile tables (pp. 177–182) list for the 35 and 50 mm profiles;
+   honeycomb is "NA" on every profile there, so it isn't offered */
+const DIFFUSER = { imported: "Imported", prismatic: "Prismatic, glareless", german: "German, high-efficiency" };
 const isProfile = (s: Shape) => s === "rectangle" || s === "square" || s === "curve";
 const mm = (n: number) => `${Math.round(n).toLocaleString("en-IN")} mm`;
 
@@ -274,9 +276,9 @@ export function Measure() {
                   <Seg
                     value={c.diffuser}
                     options={[
-                      ["opal", "Opal"],
+                      ["imported", "Imported"],
                       ["prismatic", "Prismatic"],
-                      ["honeycomb", "Honeycomb"],
+                      ["german", "German"],
                     ]}
                     onChange={(v) => set("diffuser", v)}
                     label="Diffuser"

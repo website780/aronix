@@ -24,7 +24,7 @@ export const SHAPES: Shape[] = [
     label: "Rectangle",
     product: "Customised Profile",
     line: "Suspended rectangle and square formations in 35 × 75 or 50 × 75 mm aluminium extrusion, made to length.",
-    keys: ["Made to size", "35 × 75 · 50 × 75 mm", "Opal · prismatic · honeycomb"],
+    keys: ["Made to size", "35 × 75 · 50 × 75 mm", "Imported · prismatic · high-efficiency"],
     datasheet: "customised-profile",
     pages: "187–189",
   },

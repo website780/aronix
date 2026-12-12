@@ -65,6 +65,7 @@ export default function RoomLight() {
       },
       uTime: { value: 0 },
       uGain: { value: 1.7 },
+      uBounce: { value: ROOM.bounce },
     }),
     [tex],
   );

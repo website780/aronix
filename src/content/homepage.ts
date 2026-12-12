@@ -107,7 +107,8 @@ export const PROMISES = [
 /** what the range covers, each with its headline figure */
 export const WAYS = [
   { id: "colour", figure: "95+", title: "True colour", body: "CRI 90+ and 95+ options across the COB range." },
-  { id: "beam", figure: "8°–120°", title: "Every beam", body: "From 8° and 15° narrow to 120° wide, with elliptical and asymmetric optics." },
+  // 5°: ACUTA Spectra and Infinity (Outdoor pp. 59–62); 8°: Noctis (Indoor); 120°: Flow, Rays, Optra, Moon
+  { id: "beam", figure: "5°–120°", title: "Every beam", body: "From 5° façade projectors and 8° spots to 120° wide, with elliptical and asymmetric optics." },
   { id: "control", figure: "DT8", title: "Every control", body: "DALI DT6 and DT8, tunable white and one-touch scenes by app, panel or remote." },
   { id: "custom", figure: "To size", title: "Customised profiles", body: "Curves, amoeba and honeycomb formations in aluminium extrusion, recessed or suspended." },
 ] as const;
