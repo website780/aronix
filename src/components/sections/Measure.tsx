@@ -232,7 +232,7 @@ export function Measure() {
             ) : null}
 
             {c.shape === "ring" ? (
-              <Opt label="Diameter">
+              <Opt label="Diameter" wide>
                 <Seg
                   value={String(c.ring)}
                   options={DONUT_SIZES.map(([d], i) => [String(i), String(d)] as [string, string])}
@@ -245,7 +245,7 @@ export function Measure() {
 
             {c.shape === "honeycomb" ? (
               <>
-                <Opt label="Hexagon">
+                <Opt label="Hexagon" wide>
                   <Seg
                     value={String(c.hex)}
                     options={HEXAGON_SIZES.map(([s], i) => [String(i), `${s} mm`] as [string, string])}
@@ -272,18 +272,6 @@ export function Measure() {
 
             {isProfile(c.shape) ? (
               <>
-                <Opt label="Diffuser">
-                  <Seg
-                    value={c.diffuser}
-                    options={[
-                      ["imported", "Imported"],
-                      ["prismatic", "Prismatic"],
-                      ["german", "German"],
-                    ]}
-                    onChange={(v) => set("diffuser", v)}
-                    label="Diffuser"
-                  />
-                </Opt>
                 <Opt label="White">
                   <Seg
                     value={c.white}
@@ -293,6 +281,18 @@ export function Measure() {
                     ]}
                     onChange={(v) => set("white", v)}
                     label="White"
+                  />
+                </Opt>
+                <Opt label="Diffuser" wide>
+                  <Seg
+                    value={c.diffuser}
+                    options={[
+                      ["imported", "Imported"],
+                      ["prismatic", "Prismatic"],
+                      ["german", "German"],
+                    ]}
+                    onChange={(v) => set("diffuser", v)}
+                    label="Diffuser"
                   />
                 </Opt>
               </>
@@ -337,9 +337,10 @@ export function Measure() {
 
 /* ---- controls ------------------------------------------------------------ */
 
-function Opt({ label, children }: { label: string; children: ReactNode }) {
+/** one option; `wide` ones (three or more chips) take the full row when the options pair up */
+function Opt({ label, wide, children }: { label: string; wide?: boolean; children: ReactNode }) {
   return (
-    <div className="mc-opt">
+    <div className={`mc-opt${wide ? " mc-opt--wide" : ""}`}>
       <p className="mc-opt__k">{label}</p>
       <div className="mc-opt__v">{children}</div>
     </div>
