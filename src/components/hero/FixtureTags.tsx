@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ROOM } from "@/content/room";
 
 type Side = "left" | "right" | "below";
-type Spot = { x: number; y: number; show: boolean; side: Side };
+type Spot = { x: number; y: number; show: boolean; side: Side; shift: number };
 /** left, top, right, bottom in px */
 type Box = [number, number, number, number];
 
@@ -30,10 +30,10 @@ function imageToScreen(u: number, v: number, W: number, H: number): [number, num
 }
 
 /** Where a w×h label lands for a dot at (x, y). Offsets mirror .tag__text in globals.css. */
-function labelBox(side: Side, x: number, y: number, w: number, h: number): Box {
+function labelBox(side: Side, x: number, y: number, w: number, h: number, shift = 0): Box {
   if (side === "right") return [x + 69, y - 24, x + 69 + w, y - 24 + h];
   if (side === "left") return [x - 69 - w, y - 24, x - 69, y - 24 + h];
-  return [x - w / 2, y + 61, x + w / 2, y + 61 + h];
+  return [x - w / 2 + shift, y + 61, x + w / 2 + shift, y + 61 + h];
 }
 
 const overlaps = (a: Box, b: Box) =>
@@ -55,11 +55,18 @@ export function FixtureTags() {
       const H = window.innerHeight;
       const margin = Math.min(170, W * 0.2);
 
+      // a dot may sit level with the nav (its label then hangs below), never above
+      const fits = (x: number, y: number) => x > margin && x < W - margin && y > 44 && y < H * 0.62;
       const dots = ROOM.tags.map((t) => {
         const [x, y] = imageToScreen(t.at[0], t.at[1], W, H);
-        // a dot may sit level with the nav (its label then hangs below), never above
-        const inCrop = W >= 768 && x > margin && x < W - margin && y > 44 && y < H * 0.62;
-        return { x, y, inCrop };
+        if (fits(x, y)) return { x, y, inCrop: true, side: t.side as Side };
+        // its fitting is cropped off: try the same product on a fitting nearer the middle
+        const alt = "alt" in t ? t.alt : undefined;
+        if (alt) {
+          const [ax, ay] = imageToScreen(alt.at[0], alt.at[1], W, H);
+          if (fits(ax, ay)) return { x: ax, y: ay, inCrop: true, side: alt.side as Side };
+        }
+        return { x, y, inCrop: false, side: t.side as Side };
       });
 
       // labels keep clear of every visible dot and of labels placed before them
@@ -67,7 +74,7 @@ export function FixtureTags() {
       const next: Record<string, Spot> = {};
 
       ROOM.tags.forEach((t, i) => {
-        const { x, y, inCrop } = dots[i];
+        const { x, y, inCrop, side: preferred } = dots[i];
         const el = tagEls.current[i];
         const text = el?.querySelector<HTMLElement>(".tag__text");
         let w = 0;
@@ -81,15 +88,19 @@ export function FixtureTags() {
           el.hidden = wasHidden;
         }
 
-        const options: Side[] = y < NAV_CLEAR ? ["below"] : [t.side, "below"];
+        const options: Side[] = y < NAV_CLEAR ? ["below"] : [preferred, "below"];
+        // a label hanging below may slide sideways (up to half its width) to stay on screen
+        const slide = (s: Side) =>
+          s === "below" ? Math.min(Math.max(0, EDGE - (x - w / 2)), w / 2) - Math.min(Math.max(0, x + w / 2 - (W - EDGE)), w / 2) : 0;
         const side = inCrop
           ? options.find((s) => {
-              const b = labelBox(s, x, y, w, h);
+              const b = labelBox(s, x, y, w, h, slide(s));
               return b[0] >= EDGE && b[2] <= W - EDGE && !taken.some((o) => overlaps(o, b));
             })
           : undefined;
-        if (side) taken.push(labelBox(side, x, y, w, h));
-        next[t.id] = { x, y, show: side !== undefined, side: side ?? t.side };
+        const shift = side ? slide(side) : 0;
+        if (side) taken.push(labelBox(side, x, y, w, h, shift));
+        next[t.id] = { x, y, show: side !== undefined, side: side ?? preferred, shift };
       });
       setSpots(next);
     };
@@ -118,7 +129,7 @@ export function FixtureTags() {
             className="tag pre"
             data-side={s?.side ?? t.side}
             hidden={!s?.show}
-            style={{ left: s?.x ?? 0, top: s?.y ?? 0 }}
+            style={{ left: s?.x ?? 0, top: s?.y ?? 0, ["--tag-shift" as string]: `${s?.shift ?? 0}px` }}
           >
             <span className="tag__dot" />
             <span className="tag__line" />

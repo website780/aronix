@@ -75,7 +75,9 @@ export const ROOM = {
   /**
    * product callouts pinned to the photo, in reveal order. `side` is where
    * the label sits; a tag whose dot lands up by the nav, or whose label won't
-   * fit, hangs below or hides (FixtureTags).
+   * fit, hangs below or hides (FixtureTags). `alt` is a second fitting of the
+   * same kind nearer the middle of the photo, used when the first is cropped
+   * off (phones and portrait tablets only see the centre of the lobby).
    */
   tags: [
     {
@@ -84,6 +86,8 @@ export const ROOM = {
       name: "Pinnacle COB",
       meta: "Hotel series · UGR < 19",
       side: "right" as const,
+      /** downlight L3, the inner left one */
+      alt: { at: [0.424, 0.285] as [number, number], side: "below" as const },
     },
     {
       /** the corner of the left cove */
@@ -99,6 +103,8 @@ export const ROOM = {
       name: "Zenium Trimless",
       meta: "COB · 12W · CRI 95+",
       side: "left" as const,
+      /** downlight R3, the inner right one */
+      alt: { at: [0.568, 0.285] as [number, number], side: "below" as const },
     },
   ],
 } as const;

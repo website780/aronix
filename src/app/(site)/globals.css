@@ -648,6 +648,16 @@ body {
 .tag[data-side="right"] .tag__line {
   left: 14px;
 }
+/* phones: tighter labels so two tags fit side by side */
+@media (max-width: 767px) {
+  .tag__name {
+    font-size: 12px;
+  }
+  .tag__meta {
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+  }
+}
 .tag[data-side="right"] .tag__text {
   left: 80px;
   top: -17px;
@@ -674,7 +684,8 @@ body {
   top: 68px;
   align-items: center;
   text-align: center;
-  transform: translateX(-50%);
+  /* --tag-shift nudges a label sideways to stay on screen (FixtureTags) */
+  transform: translateX(calc(-50% + var(--tag-shift, 0px)));
 }
 
 /* ---- chapter 02: anatomy (not pinned — it scrolls like any section) ------ */
@@ -3563,14 +3574,20 @@ body {
     max-height: 32svh;
   }
 }
+/* small phones: Honeycomb still fits its tile */
+@media (max-width: 379px) {
+  .mc-shape {
+    font-size: 10px !important;
+  }
+}
 @media (max-width: 767px) {
   .mc-shapes {
     gap: 4px;
   }
   .mc-shape {
     padding: 10px 2px 8px;
-    font-size: 11px;
-    letter-spacing: 0;
+    font-size: 10.5px;
+    letter-spacing: -0.01em;
     text-transform: none;
   }
   .mc-shape__icon {
