@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ROOM } from "@/content/room";
+import { ROOM } from "@/legacy/home-2026-12-21/content/room";
 
 type Side = "left" | "right" | "below";
 type Spot = { x: number; y: number; show: boolean; side: Side; shift: number };

@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { EVENING, FIXTURES, PHASES, clock, phaseAt, schemeLines } from "@/content/villa";
-import { productDatasheet } from "@/content/catalogue";
 import { setVilla, setVillaMarker, villaRuntime } from "@/lib/villa-runtime";
 import { useLight } from "@/lib/light-store";
 import { useSettle } from "@/lib/useSettle";
@@ -19,9 +18,10 @@ const litBy = (t: number) => FIXTURES.filter((f) => t >= f.on).length;
 
 /**
  * After sunset (dark, 3D, not pinned). A normal-height section: as it arrives the evening
- * plays once, from golden hour to night, and the seven outdoor series switch on
- * in turn. Then the visitor drags the evening, and picks a series to see only
- * its light, with its specs and datasheet.
+ * plays once, from golden hour to night, and seven kinds of outdoor light switch
+ * on in turn. Then the visitor drags the evening, and picks one to see only its
+ * light. Only the categories are named, as the client asked (brief, 2026-12-21):
+ * no series or product names; datasheets are on request, through the enquiry.
  */
 export function Villa() {
   const root = useRef<HTMLElement>(null);
@@ -146,7 +146,7 @@ export function Villa() {
             className="v-pin"
             data-state="out"
             aria-pressed={picked === i}
-            aria-label={`${x.series}: ${x.product}, ${x.where.toLowerCase()}`}
+            aria-label={`${x.kind}, ${x.where.toLowerCase()}`}
             onPointerEnter={() => preview(i)}
             onPointerLeave={() => preview(null)}
             onFocus={() => preview(i)}
@@ -155,7 +155,7 @@ export function Villa() {
           >
             <span className="v-pin__dot" aria-hidden />
             <span className="v-pin__tag" aria-hidden>
-              {x.series} · {x.product}
+              {x.kind}
             </span>
           </button>
         ))}
@@ -164,13 +164,10 @@ export function Villa() {
       <div className="v-intro">
         <h2 id="villa-title" className="v-title">
           <span className="ln"><span>After sunset.</span></span>
-          <span className="ln"><span>Seven series, in turn.</span></span>
         </h2>
         <div className="v-intro__more">
           <p className="v-reveal v-lede pre">
-            One villa from golden hour to night. SERA and VARCO on the walls, ORTO along the path, ACUTA on the stone,
-            PASSO under the tree, ACQUA in the pool and URBE at the drive, all at 3000 K. Drag the evening, or pick a
-            series to see only its light.
+            Seven kinds of outdoor light on one villa, all at 3000&nbsp;K. Drag the evening, or pick one to see its light.
           </p>
           <button type="button" className="v-reveal v-enquire pre link-arrow" data-enquire onClick={() => openEnquiry({ topic: "Outdoor scheme: the villa", type: "Façade and landscape", message: body })}>
             Enquire about this scheme
@@ -231,7 +228,7 @@ export function Villa() {
           </div>
         </div>
 
-        <ul className="v-reveal v-series pre" aria-label="The seven series">
+        <ul className="v-reveal v-series pre" aria-label="The outdoor lighting, by kind">
           {FIXTURES.map((x, i) => (
             <li key={x.id}>
               <button
@@ -245,13 +242,10 @@ export function Villa() {
                 onBlur={() => preview(null)}
                 onClick={() => pick(i)}
               >
-                <span className="v-chip__series">
+                <span className="v-chip__kind">
                   <span className="v-chip__led" aria-hidden />
-                  {x.series}
-                  <span className="v-chip__at">{clock(x.on)}</span>
+                  {x.kind}
                 </span>
-                <span className="v-chip__product">{x.product}</span>
-                <span className="v-chip__on">{x.kind}</span>
               </button>
             </li>
           ))}
@@ -259,25 +253,23 @@ export function Villa() {
       </div>
 
       {f ? (
-        <aside className="v-card" data-side={CARD_SIDE[picked!]} aria-live="polite" aria-label={`${f.series} ${f.product}`}>
+        <aside className="v-card" data-side={CARD_SIDE[picked!]} aria-live="polite" aria-label={f.kind}>
           <div className="v-card__head">
             <div>
-              <p className="v-card__series">
-                {f.series} · {f.kind}
-              </p>
-              <p className="v-card__name">{f.product}</p>
+              <p className="v-card__series">Outdoor lighting</p>
+              <p className="v-card__name">{f.kind}</p>
               <p className="v-card__where">
                 Shown: {f.qty} × {f.shown}, {f.where.toLowerCase()}
               </p>
             </div>
-            <button type="button" className="v-card__close" aria-label="Show all seven series" onClick={() => pick(picked!)}>
+            <button type="button" className="v-card__close" aria-label="Show all seven again" onClick={() => pick(picked!)}>
               <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden>
                 <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.5" />
               </svg>
             </button>
           </div>
           <dl className="v-card__specs">
-            {f.specs.map(([k, v]) => (
+            {f.specs.filter(([k, v]) => !/cut-?out/i.test(`${k} ${v}`)).map(([k, v]) => (
               <div key={k}>
                 <dt>{k}</dt>
                 <dd>{v}</dd>
@@ -285,17 +277,22 @@ export function Villa() {
             ))}
           </dl>
           <div className="v-card__actions">
-            <a className="btn-lamp" href={productDatasheet(f.datasheet.file)} target="_blank" rel="noopener">
-              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden>
-                <path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M3 13h10" />
-              </svg>
-              Datasheet
-              <span className="btn-lamp__meta">
-                PDF · {f.datasheet.pages} {f.datasheet.pages > 1 ? "pages" : "page"} · {f.datasheet.kb} KB
-              </span>
-            </a>
+            <button
+              type="button"
+              className="btn-lamp"
+              data-enquire
+              onClick={() =>
+                openEnquiry({
+                  topic: `Outdoor: ${f.kind.toLowerCase()}`,
+                  type: "Façade and landscape",
+                  message: `We'd like to know more about Aronix ${f.kind.toLowerCase()}, with the datasheet, for a project.`,
+                })
+              }
+            >
+              Enquire now
+            </button>
           </div>
-          <p className="v-card__src">Catalogue: {f.source}</p>
+          <p className="v-card__src">In the Outdoor catalogue · datasheets on request</p>
         </aside>
       ) : null}
     </section>

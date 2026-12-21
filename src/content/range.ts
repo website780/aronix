@@ -22,6 +22,9 @@ export type RangeItem = {
   pages: string;
   /** the outdoor series' opening line, from its first catalogue page */
   tagline?: string;
+  /** the outdoor catalogue's series name, for the team's reference only: the
+   *  page names the kind of light (the client's brief, 2026-12-21) */
+  series?: string;
   href: string;
 };
 
@@ -37,26 +40,13 @@ export const INDOOR: RangeItem[] = [
 ];
 
 export const OUTDOOR: RangeItem[] = [
-  { id: "sera", name: "SERA", short: "SERA", kind: "Wall", tagline: "Light as ambience, for the spaces guests remember.", line: "Decorative wall luminaires for hotels, lobbies and premium interiors.", img: { w: 541, h: 204 }, pages: "1–17", href: "#luminaires" },
-  { id: "varco", name: "VARCO", short: "VARCO", kind: "Up-down · bulkhead", tagline: "The light of arriving: gates, walls and entrances.", line: "Up-down lights and bulkheads for boundaries and entries.", img: { w: 190, h: 209 }, pages: "18–34", href: "#luminaires" },
-  { id: "orto", name: "ORTO", short: "ORTO", kind: "Bollard · spike", tagline: "Light that rises from the garden floor.", line: "Bollards, spikes and accents for planting, lawns and approaches.", img: { w: 55, h: 392 }, pages: "35–55", href: "#luminaires" },
-  { id: "acuta", name: "ACUTA", short: "ACUTA", kind: "Façade · projector", tagline: "Light aimed, grazed and washed across a surface.", line: "Adjustable projectors and façade luminaires for elevations and columns.", img: { w: 184, h: 217 }, pages: "56–68", href: "#luminaires" },
-  { id: "passo", name: "PASSO", short: "PASSO", kind: "Footlight · in-ground", tagline: "The path appears. The source disappears.", line: "Footlights and in-ground luminaires for steps, walkways and edges.", img: { w: 154, h: 226 }, pages: "69–87", href: "#luminaires" },
-  { id: "acqua", name: "ACQUA", short: "ACQUA", kind: "Pool · IP68", tagline: "Light made for water, calm and submerged.", line: "Pool, fountain and water-feature luminaires, fully submersible.", img: { w: 160, h: 173 }, pages: "88–95", href: "#luminaires" },
-  { id: "urbe", name: "URBE", short: "URBE", kind: "Post-top · street", tagline: "The considered light of shared space.", line: "Post-top and street luminaires for campuses, parks and townships.", img: { w: 205, h: 234 }, pages: "96–108", href: "#luminaires" },
+  { id: "sera", name: "Wall lights", short: "Wall lights", series: "SERA", kind: "Wall", tagline: "Light as ambience, for the spaces guests remember.", line: "Decorative wall luminaires for hotels, lobbies and premium interiors.", img: { w: 541, h: 204 }, pages: "1–17", href: "#luminaires" },
+  { id: "varco", name: "Up-down and bulkhead lights", short: "Up-down", series: "VARCO", kind: "Up-down · bulkhead", tagline: "The light of arriving: gates, walls and entrances.", line: "Up-down lights and bulkheads for boundaries and entries.", img: { w: 190, h: 209 }, pages: "18–34", href: "#luminaires" },
+  { id: "orto", name: "Bollards and spikes", short: "Bollards", series: "ORTO", kind: "Bollard · spike", tagline: "Light that rises from the garden floor.", line: "Bollards, spikes and accents for planting, lawns and approaches.", img: { w: 55, h: 392 }, pages: "35–55", href: "#luminaires" },
+  { id: "acuta", name: "Façade projectors", short: "Façade", series: "ACUTA", kind: "Façade · projector", tagline: "Light aimed, grazed and washed across a surface.", line: "Adjustable projectors and façade luminaires for elevations and columns.", img: { w: 184, h: 217 }, pages: "56–68", href: "#luminaires" },
+  { id: "passo", name: "Footlights and in-ground", short: "In-ground", series: "PASSO", kind: "Footlight · in-ground", tagline: "The path appears. The source disappears.", line: "Footlights and in-ground luminaires for steps, walkways and edges.", img: { w: 154, h: 226 }, pages: "69–87", href: "#luminaires" },
+  { id: "acqua", name: "Pool and fountain lights", short: "Pool", series: "ACQUA", kind: "Pool · IP68", tagline: "Light made for water, calm and submerged.", line: "Pool, fountain and water-feature luminaires, fully submersible.", img: { w: 160, h: 173 }, pages: "88–95", href: "#luminaires" },
+  { id: "urbe", name: "Post-top and street lights", short: "Post-top", series: "URBE", kind: "Post-top · street", tagline: "The considered light of shared space.", line: "Post-top and street luminaires for campuses, parks and townships.", img: { w: 205, h: 234 }, pages: "96–108", href: "#luminaires" },
 ];
 
 export const rangeImage = (id: string) => `/images/range/${id}.webp`;
-
-/**
- * Figures for the brand intro, each traceable to the catalogues: outdoor
- * index p.2 (124 products, 7 series, IP65–68), indoor pp. 8–9 (CCT bands,
- * >95 CRI tier).
- */
-/** The brand intro's figures, set like a datasheet: what it is, the value, a note. */
-export const FACTS = [
-  { title: "Outdoor range", value: 124, note: "luminaires in seven named series" },
-  { title: "Indoor range", value: 8, note: "families, from COB downlights to custom profiles" },
-  { title: "Colour temperature", value: null, text: "1800–6000", unit: "K", note: "from warm-dim to tunable white" },
-  { title: "Protection", value: null, text: "IP68", note: "fully submersible, for pools and water features in ACQUA" },
-] as const;

@@ -5,11 +5,14 @@ import type * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { PerspectiveCamera } from "@react-three/drei";
 import { useLight } from "@/lib/light-store";
+import { usePrewarm } from "@/lib/usePrewarm";
 import { VillaRig } from "./villa-rig";
 
 /** Mounts chapter 06's imperative rig and drives it from the frame loop. */
 export default function VillaScene() {
   const [rig] = useState(() => new VillaRig());
+  // compile its shaders before the section scrolls in, so its first frame doesn't hitch
+  usePrewarm();
 
   useEffect(() => {
     const el = document.getElementById("villa-view");

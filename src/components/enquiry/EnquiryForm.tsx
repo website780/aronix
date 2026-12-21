@@ -37,17 +37,17 @@ export function EnquiryForm({
     const head = [
       prefill.topic && `About: ${prefill.topic}`,
       `Name: ${v("name")}`,
-      v("company") && `Company: ${v("company")}`,
+      `Company: ${v("company")}`,
       `Role: ${v("role")}`,
       `Email: ${v("email")}`,
-      v("phone") && `Phone: ${v("phone")}`,
+      `Phone: ${v("phone")}`,
       `Project: ${v("type")}${v("city") ? `, ${v("city")}` : ""}`,
       wanted.length > 0 && `Catalogues: ${wanted.join(", ")}`,
     ].filter(Boolean);
     const body = [head.join("\n"), v("message")].filter(Boolean).join("\n\n");
     const subject = prefill.topic
       ? `Project enquiry: ${prefill.topic}`
-      : `Project enquiry: ${v("type")}${v("company") ? `, ${v("company")}` : ""}`;
+      : `Project enquiry: ${v("type")}, ${v("company")}`;
     window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setSent(true);
   };
@@ -56,11 +56,11 @@ export function EnquiryForm({
     <form className={`c-form ${className}`} onSubmit={send} aria-labelledby={labelledBy} data-reveal={reveal || undefined}>
       <div className="c-row">
         <Field label="Name" name="name" required autoComplete="name" />
-        <Field label="Company or practice" name="company" autoComplete="organization" />
+        <Field label="Company or practice" name="company" required autoComplete="organization" />
       </div>
       <div className="c-row">
         <Field label="Email" name="email" type="email" required autoComplete="email" />
-        <Field label="Phone" name="phone" type="tel" autoComplete="tel" />
+        <Field label="Phone" name="phone" type="tel" required autoComplete="tel" />
       </div>
       <div className={compact ? "c-row c-row--3" : "c-row"}>
         <Select label="You are" name="role" options={ROLES} />

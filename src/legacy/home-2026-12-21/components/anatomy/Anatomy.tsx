@@ -7,8 +7,8 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { useSettle } from "@/lib/useSettle";
+import { gsap, ScrollTrigger, useGSAP } from "@/legacy/home-2026-12-21/lib/gsap";
+import { useSettle } from "@/legacy/home-2026-12-21/lib/useSettle";
 import {
   BODY_FINISHES,
   PARTS,
@@ -16,12 +16,12 @@ import {
   REFLECTOR_FINISHES,
   type BodyFinish,
   type ReflectorFinish,
-} from "@/content/anatomy";
-import { anatomyRuntime } from "@/lib/anatomy-runtime";
-import { useLight } from "@/lib/light-store";
-import { AnatomyView } from "@/components/canvas/Stage";
-import { PRODUCTS, productDatasheet } from "@/content/catalogue";
-import { openEnquiry } from "@/lib/enquire";
+} from "@/legacy/home-2026-12-21/content/anatomy";
+import { anatomyRuntime } from "@/legacy/home-2026-12-21/lib/anatomy-runtime";
+import { useLight } from "@/legacy/home-2026-12-21/lib/light-store";
+import { AnatomyView } from "@/legacy/home-2026-12-21/components/canvas/Stage";
+import { PRODUCTS, productDatasheet } from "@/legacy/home-2026-12-21/content/catalogue";
+import { openEnquiry } from "@/legacy/home-2026-12-21/lib/enquire";
 
 type Mode = "exploded" | "installed";
 

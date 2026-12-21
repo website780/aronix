@@ -3,15 +3,7 @@
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, Flip, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import {
-  APPLICATIONS,
-  PRODUCTS,
-  groupOf,
-  productDatasheet,
-  productImage,
-  type Application,
-  type Product,
-} from "@/content/catalogue";
+import { PRODUCTS, groupOf, productImage, type Product } from "@/content/catalogue";
 import { INDOOR, OUTDOOR } from "@/content/range";
 import { FamilyIcon } from "./FamilyIcon";
 import { SpecSheet } from "./SpecSheet";
@@ -19,19 +11,16 @@ import { openEnquiry } from "@/lib/enquire";
 
 const CATALOGUES = [
   { id: "indoor", label: "Indoor", source: "Indoor", families: INDOOR, unit: "families" },
-  { id: "outdoor", label: "Outdoor", source: "Outdoor", families: OUTDOOR, unit: "series" },
+  { id: "outdoor", label: "Outdoor", source: "Outdoor", families: OUTDOOR, unit: "families" },
 ] as const;
 type Cat = (typeof CATALOGUES)[number]["id"];
-/** c: the catalogue tab, g: a range family (or all of the catalogue), a: the kind of space */
-type Filter = { c: Cat; g: string; a: Application | "all" };
-type View = "grid" | "list";
+/** c: the catalogue tab, g: a range family (or all of the catalogue) */
+type Filter = { c: Cat; g: string };
 
 const catOf = (c: Cat) => CATALOGUES.find((x) => x.id === c)!;
 const matches = (p: Product, f: Filter) =>
   p.source.catalogue === catOf(f.c).source &&
-  (f.g === "all" || groupOf(p) === f.g) &&
-  (f.a === "all" || p.applications.includes(f.a));
-const count = (f: Filter) => PRODUCTS.filter((p) => matches(p, f)).length;
+  (f.g === "all" || groupOf(p) === f.g);
 const isCat = (v: string | null | undefined): v is Cat => v === "indoor" || v === "outdoor";
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** cards per page in a long list (in practice the All view); Load more adds the next page */
@@ -45,13 +34,12 @@ const intoView = (el: HTMLElement) => {
 };
 
 /**
- * The range and the finder in one section (white; no pinning). The Indoor and
- * Outdoor catalogues are two tabs; under them every family of the open
- * catalogue is a tile with a section-view pictogram, so the whole range reads
- * at a glance and each tile narrows the index below. Then the kinds of space,
- * a grid/list switch, and the luminaires as grey catalogue tiles or rows to
- * compare. Every luminaire opens a spec sheet and links its PDF datasheet; a
- * last tile asks for the catalogue, which holds the rest of each family.
+ * The range (white; no pinning), kept quiet as the client asked (brief,
+ * 2026-12-21): the Indoor and Outdoor catalogues are two tabs; under them
+ * every family of the open catalogue is a tile with a section-view pictogram,
+ * and each tile narrows the luminaires below. A card is a photo and a name,
+ * and opens a spec sheet; datasheets are on request, so each card asks for an
+ * enquiry instead, and a last tile asks for the full catalogue.
  *
  * Links elsewhere on the page open a tab or a family as they scroll here:
  * data-range="indoor|outdoor" and data-family="<range id>".
@@ -65,28 +53,22 @@ export function Finder() {
   const reveal = useRef<{ from: number; focus: boolean } | null>(null);
   /** cards still rising in (scroll-in and Load more); a flight finishes them first */
   const rising = useRef<gsap.core.Tween[]>([]);
-  const [filter, setFilter] = useState<Filter>({ c: "indoor", g: "all", a: "all" });
+  const [filter, setFilter] = useState<Filter>({ c: "indoor", g: "all" });
   const [limit, setLimit] = useState(PAGE);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [view, setView] = useState<View>("grid");
-  const firstView = useRef(true);
 
   const cat = catOf(filter.c);
   const family = cat.families.find((x) => x.id === filter.g) ?? null;
-  const inCat = PRODUCTS.filter((p) => matches(p, { c: filter.c, g: "all", a: "all" })).length;
   const shown = PRODUCTS.filter((p) => matches(p, filter));
   const visibleIds = new Set(shown.slice(0, limit).map((p) => p.id));
   const remaining = shown.length - visibleIds.size;
-  const filtered = filter.g !== "all" || filter.a !== "all";
 
   const choose = (next: Partial<Filter>) => {
     let f: Filter = { ...filter, ...next };
-    // a new catalogue starts from its whole range
-    if (next.c && next.c !== filter.c) f = { c: next.c, g: next.g ?? "all", a: "all" };
-    // a family the index doesn't hold yet still opens (its catalogue tile says
-    // where it is); otherwise never leave the pair empty: drop the other filter
-    if (count(f) === 0) f = "a" in next ? { ...f, g: "all" } : { ...f, a: "all" };
-    if (f.c === filter.c && f.g === filter.g && f.a === filter.a) return;
+    // a new catalogue starts from its whole range; a family the index doesn't
+    // hold yet still opens (its catalogue tile says where it is)
+    if (next.c && next.c !== filter.c) f = { c: next.c, g: next.g ?? "all" };
+    if (f.c === filter.c && f.g === filter.g) return;
 
     const cards = grid.current?.querySelectorAll<HTMLElement>(".f-card");
     if (cards?.length && !still()) {
@@ -116,30 +98,6 @@ export function Finder() {
     reveal.current = { from: limit, focus: byKeyboard };
     setLimit((l) => l + PAGE);
   };
-
-  /** grid or list: the index fades out, changes layout and fades back in */
-  const switchView = (v: View) => {
-    if (v === view) return;
-    const list = grid.current;
-    flight.current?.progress(1);
-    if (!list || still()) {
-      setView(v);
-      return;
-    }
-    gsap.to(list, { autoAlpha: 0, y: 6, duration: 0.18, ease: "power1.in", onComplete: () => setView(v) });
-  };
-
-  useLayoutEffect(() => {
-    if (firstView.current) {
-      firstView.current = false;
-      return;
-    }
-    const list = grid.current;
-    if (!list) return;
-    if (still()) gsap.set(list, { autoAlpha: 1, y: 0 });
-    else gsap.fromTo(list, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "expo.out" });
-    ScrollTrigger.refresh();
-  }, [view]);
 
   // filter change: fly the grid from its old layout to the new one
   useLayoutEffect(() => {
@@ -197,7 +155,7 @@ export function Finder() {
       const fam = link.getAttribute("data-family");
       if (fam) {
         const c = INDOOR.some((x) => x.id === fam) ? "indoor" : OUTDOOR.some((x) => x.id === fam) ? "outdoor" : null;
-        if (c) chooseRef.current({ c, g: fam, a: "all" });
+        if (c) chooseRef.current({ c, g: fam });
         return;
       }
       const c = link.getAttribute("data-range");
@@ -281,17 +239,9 @@ export function Finder() {
   return (
     <section ref={root} id="range" aria-labelledby="range-title" className="finder surface-white">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
-        <div className="f-head">
-          <h2 id="range-title" className="f-title f-intro">
-            <span className="ln"><span>One maker,</span></span>
-            <span className="ln"><span>indoors and out.</span></span>
-          </h2>
-          <p className="f-reveal f-lede pre">
-            {INDOOR.length === 8 ? "Eight" : INDOOR.length} indoor families and {OUTDOOR.length === 7 ? "seven" : OUTDOOR.length} outdoor
-            series from the 2026 catalogues. Pick a family or a kind of space, open any luminaire for its specifications,
-            or switch to the list to compare them line by line.
-          </p>
-        </div>
+        <h2 id="range-title" className="f-title f-intro">
+          <span className="ln"><span>Explore the range.</span></span>
+        </h2>
 
         <div className="f-reveal pre f-cats">
           <div role="tablist" aria-label="Catalogue" className="f-tabs">
@@ -327,117 +277,26 @@ export function Finder() {
           className="f-reveal pre f-mounts"
           style={{ "--n": cat.families.length + 1 } as React.CSSProperties}
         >
-          {[{ id: "all", short: `All ${cat.label.toLowerCase()}`, kind: `Every ${cat.unit === "series" ? "series" : "family"}` }, ...cat.families].map((m) => {
-            const n = count({ c: filter.c, g: m.id, a: filter.a });
-            // a series with nothing in the index yet is still a real series: it opens
-            // its catalogue tile, so it is only dimmed when a space filter empties it
-            const indexed = count({ c: filter.c, g: m.id, a: "all" }) > 0;
-            return (
-              <button
-                key={`${filter.c}-${m.id}`}
-                type="button"
-                role="radio"
-                aria-checked={filter.g === m.id}
-                aria-label={indexed ? `${m.short}, ${n} luminaires` : `${m.short}, in the catalogue`}
-                className="f-mount"
-                data-empty={n === 0 && indexed ? "" : undefined}
-                title={m.kind}
-                onClick={(e) => {
-                  intoView(e.currentTarget);
-                  choose({ g: m.id });
-                }}
-              >
-                <FamilyIcon id={m.id} />
-                <span className="f-mount__label">{m.short}</span>
-                {indexed ? <span className="f-mount__n">{n}</span> : null}
-              </button>
-            );
-          })}
+          {[{ id: "all", short: `All ${cat.label.toLowerCase()}`, kind: "Every family" }, ...cat.families].map((m) => (
+            <button
+              key={`${filter.c}-${m.id}`}
+              type="button"
+              role="radio"
+              aria-checked={filter.g === m.id}
+              className="f-mount"
+              title={m.kind}
+              onClick={(e) => {
+                intoView(e.currentTarget);
+                choose({ g: m.id });
+              }}
+            >
+              <FamilyIcon id={m.id} />
+              <span className="f-mount__label">{m.short}</span>
+            </button>
+          ))}
         </div>
 
-        <p className="f-reveal pre f-fam" aria-live="polite">
-          {family ? (
-            <>
-              <span className="f-fam__name">{family.name}</span>
-              <span className="f-fam__line">{family.line}</span>
-              <span className="f-fam__pages">
-                {cat.label} catalogue, pp. {family.pages}
-              </span>
-            </>
-          ) : (
-            <>
-              <span className="f-fam__name">The {cat.label.toLowerCase()} range</span>
-              <span className="f-fam__line">
-                {inCat} luminaires to browse here; every {cat.unit === "series" ? "series" : "family"} in full is in the{" "}
-                {cat.label} catalogue.
-              </span>
-            </>
-          )}
-        </p>
-
-        <div className="f-reveal pre f-sub">
-          <div className="f-spaces">
-            <span className="f-sub__label">Space</span>
-            <div role="radiogroup" aria-label="Kind of space" className="f-spaces__row">
-              {[{ id: "all" as const, label: "Any" }, ...APPLICATIONS].map((a) => {
-                const n = count({ c: filter.c, g: filter.g, a: a.id });
-                return (
-                  <button
-                    key={a.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={filter.a === a.id}
-                    className="f-space"
-                    data-empty={n === 0 ? "" : undefined}
-                    onClick={(e) => {
-                      intoView(e.currentTarget);
-                      choose({ a: a.id });
-                    }}
-                  >
-                    {a.label}
-                    <span className="f-space__n">{n}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div className="f-status">
-            <p aria-live="polite" className="readout text-fg/75">
-              {shown.length === inCat ? `${shown.length} luminaires` : `${shown.length} of ${inCat} luminaires`}
-            </p>
-            {filtered ? (
-              <button type="button" className="f-clear" onClick={() => choose({ g: "all", a: "all" })}>
-                Clear
-              </button>
-            ) : null}
-            <div role="group" aria-label="View" className="f-views">
-              <button
-                type="button"
-                className="f-view"
-                aria-pressed={view === "grid"}
-                aria-label="Show as a grid"
-                onClick={() => switchView("grid")}
-              >
-                <svg viewBox="0 0 16 16" aria-hidden>
-                  <path d="M2.5 2.5h4v4h-4zM9.5 2.5h4v4h-4zM2.5 9.5h4v4h-4zM9.5 9.5h4v4h-4z" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className="f-view"
-                aria-pressed={view === "list"}
-                aria-label="Show as a list"
-                onClick={() => switchView("list")}
-              >
-                <svg viewBox="0 0 16 16" aria-hidden>
-                  <path d="M2 3.5h12M2 8h12M2 12.5h12" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <ul ref={grid} id="range-index" className="f-grid" data-view={view}>
+        <ul ref={grid} id="range-index" className="f-grid" aria-live="polite">
           {PRODUCTS.map((p) => {
             const on = visibleIds.has(p.id);
             return (
@@ -469,27 +328,22 @@ export function Finder() {
                     </button>
                   </h3>
                 </div>
-                <ul className="f-card__keys" aria-label="Key specifications">
-                  {p.keys.map((k) => (
-                    <li key={k}>{k}</li>
-                  ))}
-                </ul>
-
                 <div className="f-card__foot">
-                  <a
-                    className="f-card__pdf"
-                    href={productDatasheet(p.id)}
-                    target="_blank"
-                    rel="noopener"
+                  <button
+                    type="button"
+                    className="f-card__enq"
+                    data-enquire
                     tabIndex={on ? 0 : -1}
-                    aria-label={`${p.name} datasheet, PDF, ${p.datasheet.kb} KB`}
+                    aria-label={`Enquire now about the ${p.name}`}
+                    onClick={() =>
+                      openEnquiry({
+                        topic: `${p.name}, ${p.family}`,
+                        message: `We'd like to know more about the ${p.name} (${p.family}), with its datasheet, for a project.`,
+                      })
+                    }
                   >
-                    <svg viewBox="0 0 16 16" aria-hidden>
-                      <path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10" />
-                    </svg>
-                    Datasheet
-                    <span className="f-card__pdf-meta">PDF · {p.datasheet.kb} KB</span>
-                  </a>
+                    Enquire now
+                  </button>
                   <span className="f-card__more" aria-hidden>
                     Specs
                     <svg viewBox="0 0 16 16">

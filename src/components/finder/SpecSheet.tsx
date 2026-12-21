@@ -5,13 +5,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { getLenis } from "@/lib/scroll";
 import { openEnquiry } from "@/lib/enquire";
-import {
-  APPLICATIONS,
-  MOUNTINGS,
-  productDatasheet,
-  productImage,
-  type Product,
-} from "@/content/catalogue";
+import { APPLICATIONS, MOUNTINGS, productImage, type Product } from "@/content/catalogue";
 
 type Props = {
   product: Product | null;
@@ -24,6 +18,8 @@ type Props = {
 
 const appLabel = (id: string) => APPLICATIONS.find((a) => a.id === id)?.label ?? id;
 const mountLabel = (id: string) => MOUNTINGS.find((m) => m.id === id)?.label ?? id;
+/** the client keeps installation detail (cut-outs) for the datasheet, which is on request */
+const shownSpec = ([k]: readonly [string, string]) => !/^cut-?out/i.test(k);
 
 /**
  * The spec sheet: a modal panel from the right. Esc, the close button or a
@@ -139,7 +135,7 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
               </div>
 
               <dl className="sheet__specs">
-                {p.specs.map(([k, v]) => (
+                {p.specs.filter(shownSpec).map(([k, v]) => (
                   <div key={k} className={`sheet__row${v.length > 34 ? " sheet__row--wide" : ""}`}>
                     <dt>{k}</dt>
                     <dd>{v}</dd>
@@ -148,27 +144,36 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
               </dl>
 
               <div className="sheet__actions">
-                <a className="btn-lamp" href={productDatasheet(p.id)} target="_blank" rel="noopener">
-                  <svg viewBox="0 0 16 16" aria-hidden className="h-4 w-4">
-                    <path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10" />
-                  </svg>
-                  Datasheet
-                  <span className="btn-lamp__meta">
-                    PDF · {p.datasheet.kb} KB
-                  </span>
-                </a>
+                <button
+                  type="button"
+                  className="btn-lamp"
+                  data-enquire
+                  onClick={() =>
+                    openEnquiry({
+                      topic: `${p.name}, ${p.family}`,
+                      message: `We'd like to know more about the ${p.name} (${p.family}), with its datasheet, for a project.`,
+                    })
+                  }
+                >
+                  Enquire now
+                </button>
                 <button
                   type="button"
                   className="btn-ghost"
                   data-enquire
-                  onClick={() => openEnquiry({ topic: `${p.name}, ${p.family}` })}
+                  onClick={() =>
+                    openEnquiry({
+                      topic: `${p.source.catalogue} catalogue`,
+                      catalogues: [p.source.catalogue === "Outdoor" ? "outdoor" : "indoor"],
+                    })
+                  }
                 >
-                  Enquire<span className="sheet__more">&nbsp;for a project</span>
+                  Request<span className="sheet__more">&nbsp;the {p.source.catalogue.toLowerCase()}</span>&nbsp;catalogue
                 </button>
               </div>
 
               <p className="sheet__note mt-4 text-[11px] leading-relaxed">
-                Aronix {p.source.catalogue} catalogue 2026, p. {p.source.pages}. Confirm with the datasheet before ordering.
+                Aronix {p.source.catalogue} catalogue 2026, p. {p.source.pages}. Datasheets on request.
               </p>
             </div>
           </>

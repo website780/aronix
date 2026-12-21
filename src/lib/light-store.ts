@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { SCENES, type GroupId, type SceneId } from "@/content/room";
+import { sceneById, type SceneId } from "@/content/room";
 
 /**
  * Shared light state. React components subscribe to it; the WebGL layer reads
@@ -12,9 +12,8 @@ type LightState = {
   dimmer: number;
   /** colour temperature in Kelvin */
   kelvin: number;
-  /** per-group levels set by scenes */
-  groups: Record<GroupId, number>;
-  scene: SceneId | null;
+  /** the scene on the panel, and the photo the hero shows; the sliders adjust it without leaving it */
+  scene: SceneId;
 
   /** the scroll ignition sequence has finished */
   ignited: boolean;
@@ -29,6 +28,7 @@ type LightState = {
   setPower: (v: boolean) => void;
   setDimmer: (v: number) => void;
   setKelvin: (v: number) => void;
+  /** choose a scene, or choose the current one again to undo the sliders */
   applyScene: (id: SceneId) => void;
   setIgnited: (v: boolean) => void;
   setReady: (v: boolean) => void;
@@ -37,12 +37,13 @@ type LightState = {
   setWebgl: (v: boolean) => void;
 };
 
+const first = sceneById("morning");
+
 export const useLight = create<LightState>((set) => ({
   power: true,
-  dimmer: 0.86,
-  kelvin: 3000,
-  groups: { linear: 1, left: 1, right: 1 },
-  scene: null,
+  dimmer: first.dimmer,
+  kelvin: first.kelvin,
+  scene: first.id,
 
   ignited: false,
   ready: false,
@@ -51,12 +52,11 @@ export const useLight = create<LightState>((set) => ({
   webgl: true,
 
   setPower: (power) => set({ power }),
-  setDimmer: (dimmer) => set({ dimmer, scene: null, power: dimmer > 0.01 }),
-  setKelvin: (kelvin) => set({ kelvin, scene: null }),
+  setDimmer: (dimmer) => set({ dimmer, power: dimmer > 0.01 }),
+  setKelvin: (kelvin) => set({ kelvin }),
   applyScene: (id) => {
-    const s = SCENES.find((x) => x.id === id);
-    if (!s) return;
-    set({ scene: id, dimmer: s.dimmer, kelvin: s.kelvin, groups: { ...s.groups }, power: true });
+    const s = sceneById(id);
+    set({ scene: s.id, dimmer: s.dimmer, kelvin: s.kelvin, power: true });
   },
   setIgnited: (ignited) => set({ ignited }),
   setReady: (ready) => set({ ready }),

@@ -1,7 +1,7 @@
 import type { BodyFinish, ReflectorFinish } from "@/content/anatomy";
 
 /**
- * Mutable bridge between the chapter 02 UI (GSAP tweens, pointer handlers) and
+ * Mutable bridge between the customiser UI (GSAP tweens, pointer handlers) and
  * the WebGL frame loop. Never put this in React state.
  */
 export const anatomyRuntime = {
@@ -32,8 +32,16 @@ export const anatomyRuntime = {
   /** share of the stage's width left free beside the copy (1 when stacked) */
   frameFit: 0.58,
 
+  /** the model sits in the middle of its own stage (the customiser), not beside full-width copy */
+  centred: false,
+
   body: "white" as BodyFinish,
   reflector: "chrome" as ReflectorFinish,
+  /** configured light: wattage, Kelvin, beam angle (degrees), trimless mounting */
+  watt: 12,
+  cct: 3000,
+  beam: 24,
+  trimless: false,
 
   /** DOM the frame loop positions */
   markerEls: [] as (HTMLElement | null)[],

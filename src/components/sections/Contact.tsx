@@ -11,7 +11,7 @@ export function Contact() {
   useReveal(root);
 
   return (
-    <section ref={root} id="contact" aria-labelledby="contact-title" className="contact surface-brand">
+    <section ref={root} id="contact" aria-labelledby="contact-title" className="contact surface-white">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
         <div className="c-grid">
           <div className="c-side">
@@ -49,7 +49,7 @@ export function Contact() {
             </dl>
           </div>
 
-          <EnquiryForm className="pre" labelledBy="contact-title" reveal />
+          <EnquiryForm className="pre" labelledBy="contact-title" reveal compact />
         </div>
       </div>
     </section>

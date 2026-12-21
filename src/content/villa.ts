@@ -5,8 +5,8 @@
  * - Specs are copied from the Outdoor catalogue (Oct 2026), pages in `source`.
  * - The scene's choices (which wattage, beam and height of each product, how
  *   many, and the switch-on times) are ours, for the illustration.
- * - Datasheets are the catalogue pages split out (public/datasheets), as in
- *   chapter 04: placeholders for the client's own.
+ * - The page names only the kind of light (the client's brief, 2026-12-21);
+ *   series and product names stay here for the scene and the team's reference.
  */
 
 export type SeriesId = "sera" | "varco" | "orto" | "acuta" | "passo" | "acqua" | "urbe";
@@ -193,6 +193,5 @@ export const clock = (min: number) => {
 
 export const phaseAt = (min: number) => [...PHASES].reverse().find((p) => min >= p.at)?.label ?? PHASES[0].label;
 
-/** the scheme as enquiry lines: "2 × SERA Solis Wall Lamp, 20 W (either side of the front door)" */
-export const schemeLines = () =>
-  FIXTURES.map((f) => `${f.qty} × ${f.series} ${f.product}, ${f.shown} (${f.where.toLowerCase()})`);
+/** the scheme as enquiry lines: "2 × wall lights, 20 W (either side of the front door)" */
+export const schemeLines = () => FIXTURES.map((f) => `${f.qty} × ${f.kind.toLowerCase()}, ${f.shown} (${f.where.toLowerCase()})`);

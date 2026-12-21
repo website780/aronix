@@ -344,7 +344,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "solis-wall-lamp",
     name: "Solis Wall Lamp",
-    family: "Sera series",
+    family: "Wall lights",
     mounting: "outdoor",
     applications: ["landscape", "hospitality"],
     img: { w: 541, h: 207 },
@@ -365,7 +365,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "altis-bollard",
     name: "Altis Bollard",
-    family: "Orto series",
+    family: "Bollards",
     mounting: "outdoor",
     applications: ["landscape", "hospitality", "residential"],
     img: { w: 55, h: 393 },
@@ -386,7 +386,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "spectra",
     name: "Spectra",
-    family: "Acuta series",
+    family: "Façade projectors",
     mounting: "outdoor",
     applications: ["landscape"],
     img: { w: 207, h: 219 },
@@ -406,7 +406,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "torque",
     name: "Torque",
-    family: "Passo series · In-ground",
+    family: "In-ground uplights",
     mounting: "outdoor",
     applications: ["landscape"],
     img: { w: 158, h: 230 },

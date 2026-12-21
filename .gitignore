@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local Claude/editor tooling
 /.claude/
+
+# client briefs and source visuals (kept locally, not published)
+/client-brief/

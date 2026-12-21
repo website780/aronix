@@ -10,7 +10,7 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="site-footer surface-paper relative z-10">
+    <footer className="site-footer surface-brand relative z-10">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
         <div className="ft-grid">
           <div className="ft-brand">

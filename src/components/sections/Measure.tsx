@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { gsap } from "@/lib/gsap";
 import { useReveal } from "@/lib/useReveal";
 import { DONUT_SIZES, HEXAGON_SIZES } from "@/content/made-to-size";
-import { productDatasheet } from "@/content/catalogue";
 import { openEnquiry } from "@/lib/enquire";
 
 /*
@@ -49,12 +48,12 @@ const START: Config = {
   panel: "solid",
 };
 
-const SHAPES: { id: Shape; label: string; product: string; sheet: string }[] = [
-  { id: "rectangle", label: "Rectangle", product: "Customised Profile", sheet: "customised-profile" },
-  { id: "square", label: "Square", product: "Customised Profile", sheet: "customised-profile" },
-  { id: "curve", label: "Curve", product: "Customised Profile", sheet: "customised-profile" },
-  { id: "ring", label: "Ring", product: "Donut Fitting", sheet: "donut-fitting" },
-  { id: "honeycomb", label: "Honeycomb", product: "Hexagon Fitting", sheet: "hexagon-fitting" },
+const SHAPES: { id: Shape; label: string; product: string }[] = [
+  { id: "rectangle", label: "Rectangle", product: "Customised Profile" },
+  { id: "square", label: "Square", product: "Customised Profile" },
+  { id: "curve", label: "Curve", product: "Customised Profile" },
+  { id: "ring", label: "Ring", product: "Donut Fitting" },
+  { id: "honeycomb", label: "Honeycomb", product: "Hexagon Fitting" },
 ];
 
 /* the diffusers the Indoor profile tables (pp. 177–182) list for the 35 and 50 mm profiles;
@@ -314,18 +313,18 @@ export function Measure() {
               <button type="button" className="btn-lamp mc-send" data-enquire onClick={send}>
                 Send this to Aronix
               </button>
-              <a
-                href={productDatasheet(shape.sheet)}
-                target="_blank"
-                rel="noopener"
+              {/* datasheets are on request: the full catalogue instead */}
+              <button
+                type="button"
                 className="link-arrow"
-                aria-label={`${shape.product} datasheet, PDF, opens in a new tab`}
+                data-enquire
+                onClick={() => openEnquiry({ topic: "Indoor catalogue", catalogues: ["indoor"] })}
               >
-                Datasheet
+                The catalogue
                 <svg viewBox="0 0 16 16" aria-hidden>
-                  <path d="M5 11l6-6M6 5h5v5" />
+                  <path d="M3 8h10M9 4l4 4-4 4" />
                 </svg>
-              </a>
+              </button>
             </div>
             <p className="mc-sum__note">Opens the enquiry with these choices filled in.</p>
           </div>

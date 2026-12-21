@@ -166,7 +166,8 @@ const REFLECTOR: Record<
 > = {
   chrome: { color: "#f4f4f4", rough: 0.06, metal: 1, clear: 0 },
   black: { color: "#1c1c1e", rough: 0.1, metal: 1, clear: 0.6 },
-  white: { color: "#f2f0eb", rough: 0.24, metal: 0, clear: 0.9 },
+  "matte-white": { color: "#eeece7", rough: 0.78, metal: 0, clear: 0 },
+  "matte-black": { color: "#191919", rough: 0.82, metal: 0, clear: 0 },
 };
 
 function makeStudioEnvironment(gl: THREE.WebGLRenderer): THREE.Texture {
@@ -174,7 +175,7 @@ function makeStudioEnvironment(gl: THREE.WebGLRenderer): THREE.Texture {
   const disposables: { dispose(): void }[] = [];
   const room = new THREE.Mesh(
     new THREE.BoxGeometry(14, 14, 14),
-    new THREE.MeshBasicMaterial({ color: 0x0b0a09, side: THREE.BackSide }),
+    new THREE.MeshBasicMaterial({ color: 0x3b3936, side: THREE.BackSide }),
   );
   scene.add(room);
   disposables.push(room.geometry, room.material);
@@ -223,9 +224,10 @@ const backdropFragment = /* glsl */ `
     vec2 d = vUv - uCenter;
     d.x *= uAspect;
     float g = smoothstep(1.05, 0.0, length(d));
-    vec3 ink = vec3(0.043, 0.039, 0.035);
-    vec3 umber = vec3(0.105, 0.082, 0.064);
-    vec3 col = mix(ink, umber, g * g) + uLamp * uGlow * pow(g, 3.0) * 0.22;
+    // a paper stage, a little brighter behind the product
+    vec3 edge = vec3(0.80, 0.79, 0.77);
+    vec3 centre = vec3(0.93, 0.925, 0.915);
+    vec3 col = mix(edge, centre, g * g) + uLamp * uGlow * pow(g, 3.0) * 0.12;
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -288,8 +290,6 @@ const DRIVER_ASSEMBLED = new THREE.Vector2(1.95, 0.95);
 const DRIVER_EXPLODED_Y = 3.98;
 const BEAM_ANGLE = 38;
 const CEILING_R = 14;
-
-export type LightInput = { power: boolean; dimmer: number; kelvin: number };
 
 export class DownlightRig {
   readonly object = new THREE.Group();
@@ -356,7 +356,7 @@ export class DownlightRig {
     roughness: 0.45,
   });
   private ceilingMat = new THREE.MeshStandardMaterial({
-    color: "#9a9188",
+    color: "#f1eee9",
     roughness: 0.96,
     envMapIntensity: 0.75,
     transparent: true,
@@ -386,6 +386,7 @@ export class DownlightRig {
   private spin = 0.6;
   private lit = 0;
   private kelvin = 3000;
+  private beamSpread = Math.tan(THREE.MathUtils.degToRad(BEAM_ANGLE / 2));
   private active = -1;
   private meshHover = -1;
   /** the hovered part, held briefly through gaps (fins, the hollow trim, the cable) so the card doesn't flicker */
@@ -570,19 +571,18 @@ export class DownlightRig {
     });
   }
 
-  /** Radial falloff for the ceiling: lit around the fitting, black by ~5 units out (ring UVs span ±CEILING_R). */
+  /** Radial falloff for the ceiling: lit around the fitting, grey by ~5 units out (ring UVs span ±CEILING_R). */
   private static makeFalloffTexture() {
     const c = document.createElement("canvas");
     c.width = c.height = 512;
     const g = c.getContext("2d");
     if (g) {
       const r = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+      // a lit ceiling: bright around the fitting, settling to the stage's grey
       r.addColorStop(0, "#ffffff");
-      r.addColorStop(0.07, "#e6e6e6");
-      r.addColorStop(0.14, "#8a8a8a");
-      r.addColorStop(0.23, "#303030");
-      r.addColorStop(0.33, "#0c0c0c");
-      r.addColorStop(0.5, "#000000");
+      r.addColorStop(0.1, "#f2f2f2");
+      r.addColorStop(0.25, "#d4d4d4");
+      r.addColorStop(0.5, "#c4c4c4");
       g.fillStyle = r;
       g.fillRect(0, 0, 512, 512);
     }
@@ -661,7 +661,7 @@ export class DownlightRig {
     this.reflectorMat.clearcoat = r.clear;
   }
 
-  update(dt: number, camera: THREE.PerspectiveCamera, light: LightInput) {
+  update(dt: number, camera: THREE.PerspectiveCamera) {
     const e = clamp01(rt.explode);
     const inst = clamp01(rt.install);
     const aspect = this.width / this.height;
@@ -690,7 +690,7 @@ export class DownlightRig {
     camera.position.set(0, 0, d);
     const visH = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const visW = visH * aspect;
-    this.root.position.set(mobile ? 0 : 0.16 * visW, 0, 0);
+    this.root.position.set(mobile || rt.centred ? 0 : 0.16 * visW, 0, 0);
 
     // ---- explode
     const ks = 1 - Math.exp(-dt * 10);
@@ -710,6 +710,10 @@ export class DownlightRig {
     const ceil = clamp01(rt.ceiling);
     this.ceiling.visible = ceil > 0.001;
     this.ceilingMat.opacity = ceil;
+    // trimless: plastered in, the ceiling closes over the flange to the opening
+    const flush = rt.trimless ? 1 : 0;
+    this.ceiling.position.y = lerp(0.056, -0.004, flush);
+    this.ceiling.scale.setScalar(lerp(1, 0.715 / 0.93, flush));
     this.ceilingMat.depthWrite = ceil > 0.98;
 
     // ---- finishes (eased)
@@ -728,11 +732,14 @@ export class DownlightRig {
     this.reflectorMat.metalness = lerp(this.reflectorMat.metalness, r.metal, k);
     this.reflectorMat.clearcoat = lerp(this.reflectorMat.clearcoat, r.clear, k);
 
-    // ---- light — follows the room's switch, dimmer and Kelvin
-    const target = clamp01(rt.ignite) * (light.power ? light.dimmer : 0);
+    // ---- light — the configured wattage, Kelvin and beam
+    const target = clamp01(rt.ignite) * (0.55 + 0.45 * clamp01((rt.watt - 7) / 17));
     const kl = 1 - Math.exp(-dt * 5);
     this.lit += (target - this.lit) * kl;
-    this.kelvin += (light.kelvin - this.kelvin) * kl;
+    this.kelvin += (rt.cct - this.kelvin) * kl;
+    this.beamSpread += (Math.tan(THREE.MathUtils.degToRad(rt.beam / 2)) - this.beamSpread) * kl;
+    const spread = this.beamSpread / Math.tan(THREE.MathUtils.degToRad(BEAM_ANGLE / 2));
+    this.beam.scale.set(spread, 1, spread);
     const [cr, cg, cb] = kelvinToSrgb(this.kelvin);
     this.lampColor.setRGB(cr, cg, cb, THREE.SRGBColorSpace);
     const L = this.lit;
@@ -748,9 +755,9 @@ export class DownlightRig {
     this.beam.visible = L > 0.002;
     this.beam.material.uniforms.uColor.value.copy(this.lampColor);
     this.beam.material.uniforms.uI.value = L * 0.16;
-    // light bounced off the floor warms the ceiling a little
-    this.ceilingMat.emissive.copy(this.lampColor);
-    this.ceilingMat.emissiveIntensity = L * 0.05;
+    // a daylit white ceiling, warmed a little by the fitting's own light
+    this.ceilingMat.emissive.setRGB(1, 1, 1).lerp(this.lampColor, 0.3);
+    this.ceilingMat.emissiveIntensity = 0.42 + L * 0.12;
 
     // glow faces the camera
     this.stack.updateWorldMatrix(true, false);

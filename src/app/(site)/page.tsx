@@ -1,6 +1,6 @@
 import { Loader } from "@/components/loader/Loader";
 import { Hero } from "@/components/hero/Hero";
-import { Anatomy } from "@/components/anatomy/Anatomy";
+import { Customiser } from "@/components/anatomy/Customiser";
 import { BrandIntro } from "@/components/sections/BrandIntro";
 import { Villa } from "@/components/villa/Villa";
 import { Finder } from "@/components/finder/Finder";
@@ -13,10 +13,11 @@ import { Footer } from "@/components/layout/Footer";
 import { EnquiryModal } from "@/components/enquiry/EnquiryModal";
 
 /**
- * The homepage: three dark 3D sections (the hero room, the Pinnacle COB anatomy
- * and the villa after sunset) with plain paper, white and photographic
- * business sections around them, closing on catalogues and the enquiry form.
- * The previous all-3D version stays frozen at /home-old.
+ * The homepage, in the order of the client's brief (2026-12-21): the Smart
+ * Control scenes, the villa after sunset, the applications, the downlight
+ * customiser and the brand, then the range, made to measure, projects, why
+ * Aronix, and the enquiry. Earlier versions stay frozen at /home-old and
+ * /home-2026-12-21.
  */
 export default function Home() {
   return (
@@ -24,12 +25,12 @@ export default function Home() {
       <Loader />
       <main className="relative z-10">
         <Hero />
-        <Anatomy />
+        <Villa />
+        <Applications />
+        <Customiser />
         <BrandIntro />
         <Finder />
-        <Villa />
         <Measure />
-        <Applications />
         <Projects />
         <Why />
         <Contact />

@@ -3,8 +3,8 @@
  * the catalogue's own words (Indoor 2026, pp. 3–14 and the product pages;
  * Outdoor p. 2 and the PASSO opener, p. 73); contact details are from the
  * catalogues' back page.
- * Photos are Pexels placeholders (public/images/stock/CREDITS.md) until the
- * client's project photography arrives.
+ * The application photos are the client's own (brief, 2026-12-21), in
+ * public/images/applications at 2560 px with 1280 px copies.
  */
 
 // ---- applications -----------------------------------------------------------
@@ -25,7 +25,7 @@ export const APPLICATIONS: Application[] = [
     quote: "Hospitality sells memory.",
     body: "Warm vertical light, low glare and intimate scenes. Lower luminance invites conversation and slower time; soft vertical light helps people stay longer.",
     families: ["cob-downlights", "wall-washers", "magnetic", "profiles"],
-    photo: "/images/stock/app-hospitality-1600.webp",
+    photo: "/images/applications/hospitality.webp",
   },
   {
     id: "retail",
@@ -33,7 +33,7 @@ export const APPLICATIONS: Application[] = [
     quote: "Retail sells clarity.",
     body: "A crisp hierarchy: product first, circulation second. The right accent ratio makes premium products look premium without adding fixtures.",
     families: ["track", "magnetic", "cob-downlights", "laser-linear"],
-    photo: "/images/stock/app-retail-1600.webp",
+    photo: "/images/applications/retail.webp",
   },
   {
     id: "residential",
@@ -41,7 +41,7 @@ export const APPLICATIONS: Application[] = [
     quote: "Home is not a showroom. It is a rhythm.",
     body: "Ambient for softness, task for the kitchen, vanity and study, accent for art and texture. Downlights make pools, not grids; let shadows exist.",
     families: ["cob-downlights", "profiles", "strip-neon", "wall-washers"],
-    photo: "/images/stock/app-residential-1600.webp",
+    photo: "/images/applications/residential.webp",
   },
   {
     id: "workplace",
@@ -49,7 +49,7 @@ export const APPLICATIONS: Application[] = [
     quote: "Glare is not brightness. It's discomfort.",
     body: "Neutral whites, 4000 K and up, sharpen focus and task accuracy. Deep-recess optics and anti-glare cones keep long hours comfortable.",
     families: ["surface-cylinders", "profiles", "laser-linear", "cob-downlights"],
-    photo: "/images/stock/app-workplace-1600.webp",
+    photo: "/images/applications/workplace.webp",
   },
   {
     id: "facade",
@@ -57,7 +57,7 @@ export const APPLICATIONS: Application[] = [
     quote: "The path appears. The source disappears.",
     body: "Outdoor luminaires that enhance architecture, guide movement and set a premium night-time mood, in warm 3000 K and up to IP68.",
     families: ["acuta", "varco", "orto", "passo", "acqua", "urbe"],
-    photo: "/images/stock/app-facade-1600.webp",
+    photo: "/images/applications/facade.webp",
   },
 ];
 

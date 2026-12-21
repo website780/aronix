@@ -1,109 +1,99 @@
 /**
- * Chapter 02 — Anatomy. Single source for the copy, the part list and the
- * finishes. Specs are from the Oct 2026 indoor catalogue (Pinnacle COB,
- * Hotel series, pp. 49–50).
+ * Product customisation — the COB downlight configurator. Options as listed
+ * by Aronix in the website brief (client-brief/2026-12-21, page 8). The 3D
+ * model is the Pinnacle COB from the indoor catalogue.
  */
 
 export type PartId = "trim" | "reflector" | "optic" | "cob" | "heatsink" | "driver";
 
-export type Part = {
-  id: PartId;
-  n: string;
-  name: string;
-  body: string;
-  specs: [string, string][];
-};
-
-export const PRODUCT = {
-  name: "Pinnacle COB",
-  series: "Hotel series",
-  line: "12W · 75 mm cut-out · 96 mm deep",
-  /** the size shown, as three figures under the finishes */
-  facts: [
-    ["Power", "12 W"],
-    ["Cut-out", "Ø 75 mm"],
-    ["Depth", "96 mm"],
-  ] as [string, string][],
-  /** catalogue id, for the datasheet link */
-  id: "pinnacle-cob",
-};
-
-export const PARTS: Part[] = [
-  {
-    id: "trim",
-    n: "01",
-    name: "Trim",
-    body: "The only part you see. It sits in a 75 mm cut-out and opens from the front, so the optic can be serviced from below.",
-    specs: [
-      ["Cut-out", "55 · 75 · 95 mm"],
-      ["Body", "Black · White"],
-      ["Front", "Openable · Adjustable"],
-    ],
-  },
-  {
-    id: "reflector",
-    n: "02",
-    name: "Reflector",
-    body: "A deep metal reflector sets the source far back in the fitting. From across the room you see the light on the wall, not the point that makes it.",
-    specs: [
-      ["Finish", "Shiny black · White · Chrome"],
-      ["Glare", "UGR < 19"],
-      ["Option", "Honeycomb louver"],
-    ],
-  },
-  {
-    id: "optic",
-    n: "03",
-    name: "Optic",
-    body: "A precision lens sets the beam, from a tight accent on a single artwork to a soft wash across a wall.",
-    specs: [
-      ["Beam", "15° · 24° · 38° · 55°"],
-      ["Option", "Elliptical lens"],
-    ],
-  },
-  {
-    id: "cob",
-    n: "04",
-    name: "COB light engine",
-    body: "One dense point of light, colour-true enough for skin, stone, timber and fabric.",
-    specs: [
-      ["Colour", "True colour · CRI 90+ / 95+"],
-      ["Power", "7 · 12 · 15 · 18 · 24 W"],
-      ["CCT", "Fixed or tunable"],
-    ],
-  },
-  {
-    id: "heatsink",
-    n: "05",
-    name: "Heatsink",
-    body: "Radial fins pull heat away from the chip, so colour and output stay steady year after year.",
-    specs: [
-      ["Cooling", "Passive · silent"],
-      ["Depth", "78 · 96 · 110 mm"],
-    ],
-  },
-  {
-    id: "driver",
-    n: "06",
-    name: "Driver",
-    body: "Dims the light and tunes its colour over the same control line, so every fitting in a scene moves together.",
-    specs: [
-      ["Control", "DALI DT6 · DT8"],
-      ["Works with", "Aronix Smart Control"],
-    ],
-  },
-];
-
 export type BodyFinish = "black" | "white";
-export type ReflectorFinish = "black" | "white" | "chrome";
+export type ReflectorFinish = "chrome" | "black" | "matte-white" | "matte-black";
+
+export const CUSTOMISER = {
+  title: ["Customised to", "your vision."],
+  lede: "From wattage to the finest optical detail, configure your COB downlight to suit your project.",
+  product: "COB downlight",
+  chip: "Bridgelux",
+};
+
+export const GROUPS = [
+  { id: "light", n: "01", name: "Light performance" },
+  { id: "design", n: "02", name: "Design & optics" },
+  { id: "tech", n: "03", name: "Technology" },
+] as const;
+export type GroupId = (typeof GROUPS)[number]["id"];
+
+/** wattage slider, 7 W to 24 W, in the catalogue's steps */
+export const WATTS = [7, 12, 15, 18, 24];
+/** beam angle slider, 5° to 55°, each with a preview */
+export const BEAMS = [5, 15, 24, 38, 55];
+export const CCTS = [2700, 3000, 4000, 6500];
+export const CRIS = [80, 90, 95];
 
 export const BODY_FINISHES: { id: BodyFinish; label: string; swatch: string }[] = [
   { id: "black", label: "Black", swatch: "#161514" },
-  { id: "white", label: "White", swatch: "#ecebe7" },
+  { id: "white", label: "White", swatch: "#f1f0ec" },
 ];
 
 export const REFLECTOR_FINISHES: { id: ReflectorFinish; label: string; swatch: string }[] = [
-  { id: "chrome", label: "Chrome", swatch: "linear-gradient(135deg,#f4f4f4,#8d8f92 45%,#eceded 60%,#6f7174)" },
-  { id: "black", label: "Shiny black", swatch: "linear-gradient(135deg,#3a3a3c,#0b0b0c 50%,#2a2a2c)" },
-  { id: "white", label: "White", swatch: "#f3f1ec" },
+  { id: "chrome", label: "Chrome", swatch: "radial-gradient(circle at 34% 30%, #ffffff 0 12%, #c9cbce 30%, #6d7074 62%, #e9eaeb 86%)" },
+  { id: "black", label: "Shiny black", swatch: "radial-gradient(circle at 34% 30%, #9a9a9c 0 8%, #2a2a2c 30%, #050505 70%, #3a3a3c 92%)" },
+  { id: "matte-white", label: "Matte white", swatch: "radial-gradient(circle at 36% 32%, #ffffff 0 20%, #e7e5e0 55%, #c9c6c0)" },
+  { id: "matte-black", label: "Matte black", swatch: "radial-gradient(circle at 36% 32%, #4a4a4a 0 14%, #222 50%, #111)" },
 ];
+
+export const LENSES = ["Softening", "Penetration", "Elliptical"] as const;
+export const MOUNTINGS = ["Trim", "Trimless"] as const;
+
+export const DRIVERS = [
+  "On/Off",
+  "TRIAC Dimmable",
+  "DALI Dimmable (DT6)",
+  "Bluetooth",
+  "Zigbee",
+  "CCT Tunable – Bluetooth",
+  "CCT Tunable – Zigbee",
+  "CCT Tunable – DALI Compatible (DT8)",
+] as const;
+
+export type Config = {
+  watt: number;
+  beam: number;
+  cct: number;
+  cri: number;
+  body: BodyFinish;
+  reflector: ReflectorFinish;
+  lens: (typeof LENSES)[number];
+  mounting: (typeof MOUNTINGS)[number];
+  driver: (typeof DRIVERS)[number];
+};
+
+export const DEFAULT_CONFIG: Config = {
+  watt: 12,
+  beam: 24,
+  cct: 3000,
+  cri: 90,
+  body: "white",
+  reflector: "chrome",
+  lens: "Softening",
+  mounting: "Trim",
+  driver: "DALI Dimmable (DT6)",
+};
+
+/** the configuration in one line, for the summary and the enquiry */
+export function describe(c: Config): string {
+  const body = BODY_FINISHES.find((f) => f.id === c.body)?.label ?? c.body;
+  const refl = REFLECTOR_FINISHES.find((f) => f.id === c.reflector)?.label ?? c.reflector;
+  return [
+    `${c.watt} W`,
+    `${c.beam}° beam`,
+    `${c.cct}K`,
+    `CRI ${c.cri}`,
+    `${body} body`,
+    `${refl.toLowerCase()} reflector`,
+    `${c.lens.toLowerCase()} lens`,
+    c.mounting.toLowerCase(),
+    `${CUSTOMISER.chip} COB`,
+    c.driver,
+  ].join(" · ");
+}

@@ -50,6 +50,23 @@ export function kelvinTint(kelvin: number, reference = 3400): RGB {
   return [t[0] / l, t[1] / l, t[2] / l];
 }
 
+/**
+ * White-balance shift for a photo whose light was set to `from` K, so it reads
+ * as `to` K. Softer than kelvinTint: the blackbody's empty blue channel below
+ * ~1900K is lifted before dividing, each channel's change is capped (and blue
+ * kept under green when warming, so low Kelvin reads amber, not pink), and
+ * luminance is kept (dimming is handled separately).
+ */
+export function wbShift(to: number, from: number): RGB {
+  const a = kelvinToLinear(to);
+  const b = kelvinToLinear(from);
+  const t = [0, 1, 2].map((i) => Math.min(2.4, Math.max(0.25, (a[i] + 0.06) / (b[i] + 0.06)))) as RGB;
+  // warming, blue never stays above green: that reads pink, not candlelight
+  if (to < from) t[2] = Math.min(t[2], t[1] * 0.8);
+  const l = luminance(t) || 1;
+  return [t[0] / l, t[1] / l, t[2] / l];
+}
+
 /** "r g b" (0–255) for use as `rgb(var(--lamp))` in CSS. Slightly lifted so 6000K still reads as light, not grey. */
 export function kelvinCss(kelvin: number): string {
   const [r, g, b] = kelvinToSrgb(kelvin);

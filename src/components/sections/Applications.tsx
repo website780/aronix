@@ -5,7 +5,8 @@ import { useRef, useState, type CSSProperties } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { scrollToY } from "@/lib/scroll";
 import { APPLICATIONS } from "@/content/homepage";
-import { INDOOR, OUTDOOR, rangeImage } from "@/content/range";
+import { INDOOR, OUTDOOR } from "@/content/range";
+import { FamilyIcon } from "@/components/finder/FamilyIcon";
 import { openEnquiry, type ProjectType } from "@/lib/enquire";
 
 const FAMILIES = new Map([...INDOOR, ...OUTDOOR].map((r) => [r.id, r]));
@@ -198,7 +199,6 @@ export function Applications() {
           const fams = a.families
             .map((id) => FAMILIES.get(id))
             .filter((f) => f !== undefined);
-          const unit = a.id === "facade" ? "series" : "families";
           return (
             <div key={a.id} className="ap-cap">
               <div className="ap-cap__head ap-rise">
@@ -223,7 +223,7 @@ export function Applications() {
                   <p>
                     Specify the look
                     <span>
-                      {fams.length} {unit}
+                      {fams.length} families
                     </span>
                   </p>
                   <a href="#range">
@@ -237,17 +237,11 @@ export function Applications() {
                   {fams.slice(0, SHOW).map((f) => (
                     <li key={f.id}>
                       <a href="#range" data-family={f.id} className="ap-fam">
+                        {/* line drawings, as the client asked, not product photos */}
                         <span className="ap-fam__plate">
-                          <Image
-                            src={rangeImage(f.id)}
-                            width={f.img.w}
-                            height={f.img.h}
-                            alt=""
-                            unoptimized
-                          />
+                          <FamilyIcon id={f.id} />
                         </span>
                         <span className="ap-fam__name">{f.name}</span>
-                        <span className="ap-fam__kind">{f.kind}</span>
                       </a>
                     </li>
                   ))}
