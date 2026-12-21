@@ -807,16 +807,28 @@ main > section:not(.hero, .villa, .cz) {
   /* the model draws in the shared canvas behind the page: only the panel is white */
   background: transparent;
 }
+/* wide screens: the panel's text lines up with the page's 1400 px column, so its left
+   margin grows with the screen; widen the panel with it so the options keep ~26rem */
+@media (min-width: 1600px) {
+  .cz {
+    grid-template-columns:
+      max(36%, calc(50vw - 700px + 2.5rem + 26rem + 3rem))
+      minmax(0, 1fr);
+  }
+}
 .cz__panel {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: clamp(12px, 1.7svh, 18px);
+  container-type: inline-size;
   padding: clamp(5.5rem, 12svh, 7rem) clamp(1.75rem, 3vw, 3rem) clamp(2rem, 5svh, 3rem) max(2.5rem, calc(50vw - 700px + 2.5rem));
   background: rgb(var(--bg));
 }
 .cz-title {
-  font-size: clamp(2.2rem, 3.3vw, 3.3rem);
+  /* sized by the panel as well as the screen: on wide screens the panel stays narrow,
+     and "Customised to" must still fit on one line (it is about 6.9 em wide) */
+  font-size: clamp(2.2rem, min(3.3vw, 14cqi), 3.3rem);
   color: rgb(var(--head));
 }
 .cz__lede {
