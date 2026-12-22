@@ -361,7 +361,7 @@ export function Finder() {
                   {family
                     ? shown.length
                       ? `${family.name}: the rest are in the catalogue`
-                      : `${family.name} is in the ${cat.label} catalogue`
+                      : `${family.name}: see the ${cat.label} catalogue`
                     : `The full ${cat.label.toLowerCase()} catalogue`}
                 </span>
                 <span className="f-ask__body">

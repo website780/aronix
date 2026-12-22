@@ -1579,6 +1579,13 @@ main > section:not(.hero, .villa, .cz) {
   font-size: var(--t-ui);
   white-space: nowrap;
 }
+/* just wide enough for one line each: a little smaller, so the longest name fits */
+@media (min-width: 1280px) and (max-width: 1399px) {
+  .v-chip__kind {
+    gap: 6px;
+    font-size: 12.5px;
+  }
+}
 /* filled once the series is on */
 .v-chip__led {
   flex: none;
@@ -3335,12 +3342,18 @@ main > section:not(.hero, .villa, .cz) {
   .mc-stage {
     position: sticky;
     top: 4.25rem;
+    transition: top 0.4s var(--ease-light);
     z-index: 2;
     background: rgb(var(--bg));
     box-shadow: 0 10px 18px -14px rgb(var(--fg) / 0.25);
   }
   .mc-draw {
     max-height: 32svh;
+  }
+  /* the header slides away on the way down: the drawing takes its place, so no
+     options show above it */
+  body:has(.site-header.is-hidden) .mc-stage {
+    top: 0;
   }
 }
 /* small phones: Honeycomb still fits its tile */
@@ -3351,6 +3364,7 @@ main > section:not(.hero, .villa, .cz) {
 }
 @media (max-width: 767px) {
   .mc-shapes {
+    grid-template-columns: repeat(5, auto); /* as wide as each name needs */
     gap: 4px;
   }
   .mc-shape {
@@ -3738,6 +3752,87 @@ main > section:not(.hero, .villa, .cz) {
   }
   .ap-step {
     padding-block: 8px;
+  }
+  .ap-step__name {
+    display: none;
+  }
+}
+
+/* the smallest phones: 'downlights' still fits under its drawing */
+@media (max-width: 359px) {
+  .ap-fam__name {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
+}
+/* short, narrow phones: the same words, set tighter, so the brief clears the headline */
+@media (max-width: 400px) and (max-height: 660px) {
+  .ap-cap__head {
+    top: 4.6rem;
+  }
+  .ap-cap__title {
+    margin-top: 0.5rem;
+    font-size: 1.75rem;
+  }
+  .ap-cap__side {
+    bottom: calc(4rem + 178px);
+  }
+  .ap-cap__side p {
+    line-height: 1.45;
+  }
+  .ap-cap__side .link-arrow,
+  .ap-look__head p,
+  .ap-look__head a {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+}
+/* a phone held sideways: words on the left, the card on the right, bars only */
+@media (max-width: 1023px) and (max-height: 520px) and (orientation: landscape) {
+  .ap-sticky {
+    min-height: 0;
+  }
+  .ap-cap__head {
+    top: 4.6rem;
+    right: auto;
+    width: 46%;
+  }
+  .ap-cap__title {
+    margin-top: 0.5rem;
+    font-size: 1.75rem;
+  }
+  .ap-cap__side {
+    bottom: 3rem;
+    width: 46%;
+  }
+  .ap-cap__side p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .ap-cap__side .link-arrow {
+    margin-top: 0.6rem;
+  }
+  .ap-look {
+    left: auto;
+    right: var(--ap-x);
+    bottom: 3rem;
+    width: 42%;
+  }
+  .ap-look__head span {
+    display: none;
+  }
+  .ap-look__head p,
+  .ap-look__head a {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .ap-fam__name {
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
+  .ap-steps {
+    bottom: 1rem;
   }
   .ap-step__name {
     display: none;
