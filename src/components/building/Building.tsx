@@ -189,7 +189,7 @@ export function Building() {
         <div className="bd-intro">
           <h2 id="building-title" className="display bd-title">
             <span className="ln"><span>From the gate</span></span>
-            <span className="ln"><span className="text-bone/55">to the rooftop.</span></span>
+            <span className="ln"><span className="text-white/55">to the rooftop.</span></span>
           </h2>
           <p className="bd-reveal pre bd-lede">
             An illustrative hotel, cut through and lit only with Aronix: all eight indoor families and seven outdoor

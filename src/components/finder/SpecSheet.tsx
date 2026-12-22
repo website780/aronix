@@ -122,13 +122,13 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
               </div>
 
               <div className="sheet__id">
-              <p className="eyebrow !text-[10px]">
+              <p className="eyebrow">
                 {mountLabel(p.mounting)} · {p.family}
               </p>
-              <h2 id="sheet-title" className="sheet__title display mt-2 text-[clamp(1.7rem,2.6vw,2.2rem)]">
+              <h2 id="sheet-title" className="sheet__title display mt-2 text-[length:var(--t-title)]">
                 {p.name}
               </h2>
-              <p className="sheet__for mt-2 text-[13px]">
+              <p className="sheet__for mt-2 text-[length:var(--t-note)]">
                 For {p.applications.map(appLabel).join(" · ").toLowerCase()}
               </p>
               </div>
@@ -172,7 +172,7 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
                 </button>
               </div>
 
-              <p className="sheet__note mt-4 text-[11px] leading-relaxed">
+              <p className="sheet__note mt-4 text-[length:var(--t-ui)] leading-relaxed">
                 Aronix {p.source.catalogue} catalogue 2026, p. {p.source.pages}. Datasheets on request.
               </p>
             </div>

@@ -139,7 +139,7 @@ export function Measure() {
   };
 
   return (
-    <section ref={root} id="custom" aria-labelledby="custom-title" className="measure surface-paper">
+    <section ref={root} id="custom" aria-labelledby="custom-title" className="measure surface-white">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
         <div className="m-head">
           <h2 id="custom-title" className="m-title">

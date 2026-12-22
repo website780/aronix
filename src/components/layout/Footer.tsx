@@ -14,7 +14,7 @@ export function Footer() {
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
         <div className="ft-grid">
           <div className="ft-brand">
-            <Logo className="ft-logo h-6 w-auto" />
+            <Logo className="ft-logo h-9 w-auto" />
             <p className="ft-line">Architectural LED lighting, designed and made in Mumbai.</p>
             <p className="ft-contact">
               <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>

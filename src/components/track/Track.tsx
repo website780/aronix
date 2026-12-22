@@ -213,11 +213,11 @@ export function Track() {
         <div className="t-intro">
           <h2 id="track-title" className="display text-[clamp(2.3rem,3.8vw,3.6rem)]">
             <span className="ln"><span>One track.</span></span>
-            <span className="ln"><span className="text-bone/55">Endless compositions.</span></span>
+            <span className="ln"><span className="text-white/55">Endless compositions.</span></span>
           </h2>
         </div>
 
-        <p className="t-reveal t-sub pre mt-5 max-w-md text-[15px] font-light leading-relaxed text-bone/70">
+        <p className="t-reveal t-sub pre mt-5 max-w-md text-[15px] font-light leading-relaxed text-white/70">
           The 48 V magnetic track, 25 mm. Spots, lasers, linear profiles and wallwashers click on by magnet and slide
           along the run, and the ARC turns it through 90° at a 300 mm radius. Compose a layout and take its bill of
           materials into your enquiry.

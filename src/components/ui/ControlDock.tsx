@@ -29,8 +29,8 @@ export function ControlDock({ className = "" }: { className?: string }) {
     <div className={`dock ${className}`} role="group" aria-label="Smart Control">
       <div className="flex items-center justify-between gap-6">
         <div>
-          <p className="eyebrow !text-[10px]">Smart Control</p>
-          <p className="mt-1 hidden text-[13px] text-bone/80 sm:block">One touch. Every luminaire.</p>
+          <p className="eyebrow">Smart Control</p>
+          <p className="mt-1 hidden text-[14px] text-white/80 sm:block">One touch. Every luminaire.</p>
         </div>
         <LightSwitch size="sm" label="Room lights" />
       </div>
@@ -53,7 +53,7 @@ export function ControlDock({ className = "" }: { className?: string }) {
       <div className="dock__sliders mt-3 grid grid-cols-2 gap-x-5 sm:mt-5 lg:grid-cols-1 lg:gap-y-3">
         <div>
           <div className="flex items-baseline justify-between">
-            <label htmlFor={dimId} className="eyebrow !text-[10px]">
+            <label htmlFor={dimId} className="eyebrow">
               Dimmer
             </label>
             <span className="readout">{dimPct}%</span>
@@ -73,12 +73,12 @@ export function ControlDock({ className = "" }: { className?: string }) {
 
         <div>
           <div className="flex items-baseline justify-between gap-3">
-            <label htmlFor={kId} className="eyebrow whitespace-nowrap !text-[10px]">
+            <label htmlFor={kId} className="eyebrow whitespace-nowrap">
               <span className="lg:hidden">Kelvin</span>
               <span className="hidden lg:inline">Colour temperature</span>
             </label>
             <span className="readout whitespace-nowrap">
-              {Math.round(kelvin / 50) * 50}K <span className="hidden text-bone/45 sm:inline">· {kelvinMood(kelvin)}</span>
+              {Math.round(kelvin / 50) * 50}K <span className="hidden text-white/45 sm:inline">· {kelvinMood(kelvin)}</span>
             </span>
           </div>
           <input
@@ -95,7 +95,7 @@ export function ControlDock({ className = "" }: { className?: string }) {
         </div>
       </div>
 
-      <p className="mt-4 hidden border-t border-line pt-4 text-[11px] leading-relaxed text-bone/45 lg:block">
+      <p className="mt-4 hidden border-t border-line pt-4 text-[14px] leading-relaxed text-white/45 lg:block">
         Tunable white over DALI DT8, Zigbee or Bluetooth · app, remote, touch panel or switch.
       </p>
     </div>

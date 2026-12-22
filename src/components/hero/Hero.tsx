@@ -153,7 +153,7 @@ export function Hero() {
         {/* copy */}
         <div className="copy-stack absolute inset-x-5 top-[15svh] md:inset-x-auto md:bottom-[12svh] md:left-24 md:top-auto md:max-w-[min(56vw,820px)]">
           <div className="h-intro">
-            <p className="h-intro-in display text-[clamp(1.9rem,4.4vw,4.1rem)] text-bone/90">
+            <p className="h-intro-in display !font-thin text-[length:var(--t-display)] text-white/90">
               <span className="ln"><span>Light is not what we see.</span></span>
               <span className="ln"><span>It is what we feel before we understand.</span></span>
             </p>
@@ -164,13 +164,13 @@ export function Hero() {
         <div className="h-switch absolute bottom-[12svh] right-1/2 translate-x-1/2 md:right-[8vw] md:translate-x-0">
           <div className="h-switch-in pre flex flex-col items-center gap-5">
             <LightSwitch size="lg" label="Turn on the light" />
-            <p className="text-[11px] uppercase tracking-[0.32em] text-bone/70">Turn on the light</p>
+            <p className="text-[13px] uppercase tracking-[0.14em] text-white/70">Turn on the light</p>
           </div>
         </div>
 
         <div className="h-hint pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2" aria-hidden>
           <div className="h-hint-in pre flex flex-col items-center gap-3">
-            <span className="text-[10px] uppercase tracking-[0.32em] text-bone/45">or scroll</span>
+            <span className="text-[13px] uppercase tracking-[0.14em] text-white/45">or scroll</span>
             <span className="scroll-line" />
           </div>
         </div>

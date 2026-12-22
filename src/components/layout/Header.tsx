@@ -18,7 +18,8 @@ export function Header() {
     <header className="site-header fixed inset-x-0 top-0 z-50">
       <div className="site-header__bar flex items-center justify-between px-5 md:px-10">
         <Link href="/" aria-label="Aronix — home" className="site-logo">
-          <Logo className="h-[17px] w-auto md:h-[19px]" />
+          {/* 122 px wide: the brand book's minimum on screen is 120 */}
+          <Logo className="h-[31px] w-auto" />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">

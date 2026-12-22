@@ -1,62 +1,53 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------------
-   Tokens — from the Oct 2026 catalogues: near-black, warm umber, bone white.
+   Tokens — the brand book's palette: maroon, Limestone Beige, white, dark grey.
    Two surfaces: night (the 3D sections) and paper/white (the business
    sections). Text and hairlines follow --fg, so a section flips by setting
    --fg/--bg. Amber (--lamp, which follows the Kelvin slider) is kept for
    emitted light only: the switch, the room, the light-level sliders.
    ------------------------------------------------------------------------ */
 @theme {
+  /* night: behind photographs and the 3D scenes only */
   --color-ink: #0b0a09;
   --color-umber: #1a130d;
-  --color-bone: #efe9e1;
-  --color-paper: #f3f0eb;
   --color-graphite: #1a1714;
-  /* brand: oxblood, from the logo (#250208), stepped for tints and states */
-  --color-oxblood-50: #fbf5f5;
-  --color-oxblood-100: #f4e8e8;
-  --color-oxblood-200: #e6cdcf;
-  --color-oxblood-300: #cea5a8;
-  --color-oxblood-400: #b2767c;
-  --color-oxblood-500: #934952;
-  --color-oxblood-600: #772936;
-  --color-oxblood-700: #591020;
-  --color-oxblood-800: #3d0512;
-  --color-oxblood: #250208;
-  /* neutrals: white and a barely warm off-white (not beige); text a warm near-black */
+  /* the brand book's four colours (Brand Guidelines, pp. 11-14) */
+  --color-maroon: #37030c;
+  --color-limestone: #e5d8c7;
   --color-white: #ffffff;
-  --color-offwhite: #f7f6f4;
-  --color-offwhite-2: #eeece9;
-  --color-text: #2b2425;
-  --color-text-2: #6e6668;
-  /* secondary: champagne for lines on oxblood, stone and slate for the technical layer */
-  --color-champagne: #b39b76;
-  --color-champagne-ink: #7d6b50;
-  --color-stone: #8c837c;
-  --color-slate: #46505b;
+  --color-grey: #414141;
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
 }
 /* inline: utilities resolve --fg on the element, so text-fg/60 follows its surface */
 @theme inline {
   --color-fg: rgb(var(--fg));
-  --color-line: rgb(var(--fg) / 0.1);
+  --color-line: var(--rule);
 }
 
 :root {
-  /* weights (Montserrat is loaded variable): the big section titles, the smaller
-     headings and names, running text, and small caps labels */
-  --w-display: 240;
-  --w-head: 340;
-  --w-text: 460;
-  --w-label: 560;
+  /* type, from the brand book (Brand Guidelines, typography pages): Montserrat Thin for
+     display lines, Light for section titles, Regular for everything else */
+  --w-thin: 100;
+  --w-display: 300;
+  --w-head: 400;
+  --w-text: 400;
+  --w-label: 400;
+  --t-display: clamp(2.5rem, 4vw, 3.5rem); /* 40 to 56 px */
+  --t-title: clamp(2rem, 3.4vw, 3rem); /* 32 to 48 px */
+  --t-name: clamp(1.375rem, 1.75vw, 1.75rem); /* 22 to 28 px */
+  --t-body: 18px;
+  --t-note: 16px;
+  --t-ui: 14px; /* controls and spec tables, where a whole panel must fit one screen */
+  --t-label: 13px; /* spaced capitals */
   --lamp: 255 214 170;
   --lamp-on: 0;
-  --fg: 239 233 225;
+  --fg: 255 255 255;
   --bg: 11 10 9;
-  --head: 239 233 225;
-  --accent: 239 233 225;
-  --hair: 239 233 225;
+  --head: 255 255 255;
+  --accent: 255 255 255;
+  --hair: 255 255 255;
+  --rule: rgb(255 255 255 / 0.14);
   /* how far muted text is pulled towards full colour (0 on dark grounds; see .surface-paper) */
   --tx: 0;
   --ease-light: cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -66,26 +57,31 @@
 }
 @media (max-width: 767px) {
   :root {
+    --t-body: 16px;
+    --t-note: 14px;
     --section-y: 56px;
   }
 }
 
-/* the business sections: white and off-white, text a warm near-black, headings and
-   chosen states in the brand oxblood */
+/* the business sections: white and Limestone Beige, text in dark grey, headings and
+   chosen states in the brand maroon */
 .surface-paper,
 .surface-white {
-  --fg: 43 36 37;
-  --head: 37 2 8;
-  --accent: 37 2 8;
-  --hair: 43 36 37;
-  /* muted text reads too faint on white: every faded text colour moves 40% of the way to full */
-  --tx: 0.4;
+  --fg: 65 65 65;
+  --head: 55 3 12;
+  --accent: 55 3 12;
+  --hair: 65 65 65;
+  --rule: rgb(229 216 199);
+  /* the book sets notes and captions in solid dark grey: no faded text on light grounds */
+  --tx: 1;
   color: rgb(var(--fg));
   background: rgb(var(--bg));
   color-scheme: light;
 }
 .surface-paper {
-  --bg: 247 246 244;
+  --bg: 229 216 199;
+  /* beige dividers would vanish on beige: maroon hairlines instead */
+  --rule: rgb(55 3 12 / 0.2);
 }
 /* two sections on the same surface read as one band: the second doesn't add a full
    section's space on top of the first one's (Made to measure into Why Aronix) */
@@ -96,19 +92,20 @@
 .surface-white {
   --bg: 255 255 255;
 }
-/* the brand sections (enquiry, footer, the figures band): oxblood, with champagne lines */
+/* the brand sections (enquiry, footer, the figures band): maroon, with beige lines */
 .surface-brand {
-  --bg: 37 2 8;
-  --fg: 246 240 239;
-  --head: 251 247 246;
-  --accent: 246 240 239;
-  --hair: 179 155 118;
+  --bg: 55 3 12;
+  --fg: 255 255 255;
+  --head: 255 255 255;
+  --accent: 255 255 255;
+  --hair: 229 216 199;
+  --rule: rgb(229 216 199 / 0.24);
   color: rgb(var(--fg));
   background: rgb(var(--bg));
   color-scheme: dark;
 }
 .surface-brand .eyebrow {
-  color: rgb(179 155 118);
+  color: rgb(229 216 199);
 }
 
 html {
@@ -131,9 +128,9 @@ body {
 
 /* ---- type ---------------------------------------------------------------- */
 .eyebrow {
-  font-size: 11px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.32em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.55 + 0.45 * var(--tx)));
 }
@@ -141,7 +138,7 @@ body {
 .display {
   font-weight: var(--w-display);
   letter-spacing: -0.02em;
-  line-height: 1.02;
+  line-height: 1.12;
 }
 
 /* line-mask reveal: GSAP moves the inner span */
@@ -179,8 +176,9 @@ main > section:not(.hero, .villa, .cz) {
 .hero {
   height: 350svh; /* pinned scroll length — timings live in content/room.ts */
 }
-/* a phone held sideways is too short for the scroll hint: it would sit in the heading */
-@media (max-height: 520px) and (orientation: landscape) {
+/* too short for the scroll hint: sideways it would sit in the heading, on a small
+   phone in the switch's label */
+@media (max-height: 520px) and (orientation: landscape), (max-width: 767px) and (max-height: 800px) {
   .h-hint {
     display: none;
   }
@@ -299,7 +297,7 @@ main > section:not(.hero, .villa, .cz) {
   transition: height 0.45s var(--ease-light);
 }
 .site-header.is-compact .site-header__bar {
-  height: 60px;
+  height: 64px; /* the logo plus its clear space: half the icon's height each side */
 }
 @media (min-width: 768px) {
   .site-header__bar {
@@ -325,11 +323,11 @@ main > section:not(.hero, .villa, .cz) {
 }
 /* over a paper or white section the header turns light (HeaderTone sets it) */
 .site-header.is-light {
-  --fg: 43 36 37;
-  --tx: 0.4;
+  --fg: 65 65 65;
+  --tx: 1;
   --bg: 255 255 255;
-  --head: 37 2 8;
-  --accent: 37 2 8;
+  --head: 55 3 12;
+  --accent: 55 3 12;
   background: rgb(var(--bg) / 0.88);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
@@ -337,9 +335,9 @@ main > section:not(.hero, .villa, .cz) {
 }
 
 .site-header.is-brand:not(.is-light) {
-  --bg: 37 2 8;
-  background: rgb(37 2 8 / 0.9);
-  border-bottom-color: rgb(179 155 118 / 0.16);
+  --bg: 55 3 12;
+  background: rgb(55 3 12 / 0.9);
+  border-bottom-color: rgb(229 216 199 / 0.16);
 }
 .site-logo {
   color: rgb(var(--head));
@@ -347,8 +345,8 @@ main > section:not(.hero, .villa, .cz) {
 }
 
 .nav-link {
-  font-size: 11px;
-  letter-spacing: 0.2em;
+  font-size: var(--t-label);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.72 + 0.28 * var(--tx)));
   transition: color 0.3s;
@@ -364,8 +362,8 @@ main > section:not(.hero, .villa, .cz) {
   padding: 0 18px;
   border-radius: 999px;
   border: 1px solid rgb(var(--fg) / 0.2);
-  font-size: 11px;
-  letter-spacing: 0.2em;
+  font-size: var(--t-label);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   transition:
     border-color 0.3s,
@@ -415,7 +413,7 @@ main > section:not(.hero, .villa, .cz) {
   height: var(--h);
   border-radius: var(--r);
   background: linear-gradient(160deg, #26221e, #121010 72%);
-  border: 1px solid rgb(var(--fg) / 0.13);
+  border: 1px solid var(--rule);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.07),
     0 24px 40px -18px rgb(0 0 0 / 0.9),
@@ -497,7 +495,7 @@ main > section:not(.hero, .villa, .cz) {
   padding: 22px;
   border-radius: 4px;
   background: rgb(11 10 9 / 0.94);
-  border: 1px solid rgb(var(--fg) / 0.12);
+  border: 1px solid var(--rule);
 }
 @media (max-width: 767px) {
   .dock {
@@ -513,8 +511,8 @@ main > section:not(.hero, .villa, .cz) {
   height: 32px;
   padding: 0 13px;
   border-radius: 2px;
-  border: 1px solid rgb(var(--fg) / 0.14);
-  font-size: 11.5px;
+  border: 1px solid var(--rule);
+  font-size: var(--t-ui);
   letter-spacing: 0.04em;
   color: rgb(var(--fg) / calc(0.74 + 0.26 * var(--tx)));
   transition:
@@ -538,7 +536,7 @@ main > section:not(.hero, .villa, .cz) {
 }
 
 .readout {
-  font-size: 12px;
+  font-size: var(--t-ui);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
   color: rgb(var(--fg));
@@ -653,14 +651,14 @@ main > section:not(.hero, .villa, .cz) {
   text-shadow: 0 1px 12px rgb(0 0 0 / 0.6);
 }
 .tag__name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: var(--w-text);
   letter-spacing: 0.01em;
   color: rgb(var(--fg));
 }
 .tag__meta {
-  font-size: 10px;
-  letter-spacing: 0.22em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.65 + 0.35 * var(--tx)));
 }
@@ -670,11 +668,11 @@ main > section:not(.hero, .villa, .cz) {
 /* phones: tighter labels so two tags fit side by side */
 @media (max-width: 767px) {
   .tag__name {
-    font-size: 12px;
+    font-size: 13px;
   }
   .tag__meta {
-    font-size: 9.5px;
-    letter-spacing: 0.1em;
+    font-size: 11px;
+    letter-spacing: 0.04em;
   }
 }
 .tag[data-side="right"] .tag__text {
@@ -828,21 +826,21 @@ main > section:not(.hero, .villa, .cz) {
 .cz-title {
   /* sized by the panel as well as the screen: on wide screens the panel stays narrow,
      and "Customised to" must still fit on one line (it is about 6.9 em wide) */
-  font-size: clamp(2.2rem, min(3.3vw, 14cqi), 3.3rem);
+  font-size: var(--t-title);
   color: rgb(var(--head));
 }
 .cz__lede {
   max-width: 30rem;
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: var(--t-note);
+  line-height: 1.5;
   color: rgb(var(--fg) / calc(0.7 + 0.3 * var(--tx)));
 }
 
 /* the three groups of the brief, as tabs */
 .cz-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-bottom: 1px solid rgb(var(--fg) / 0.12);
+  grid-template-columns: repeat(3, auto); /* as wide as each name needs: none wraps */
+  border-bottom: 1px solid var(--rule);
 }
 .cz-tab {
   display: flex;
@@ -853,7 +851,7 @@ main > section:not(.hero, .villa, .cz) {
   margin-bottom: -1px;
   border-bottom: 2px solid transparent;
   text-align: left;
-  font-size: 12.5px;
+  font-size: var(--t-ui);
   line-height: 1.25;
   color: rgb(var(--fg) / calc(0.62 + 0.38 * var(--tx)));
   transition:
@@ -861,7 +859,7 @@ main > section:not(.hero, .villa, .cz) {
     border-color 0.3s;
 }
 .cz-tab__n {
-  font-size: 10px;
+  font-size: var(--t-ui);
   font-weight: var(--w-label);
   letter-spacing: 0.22em;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
@@ -896,7 +894,7 @@ main > section:not(.hero, .villa, .cz) {
 .cz-field__label {
   display: block;
   margin-bottom: 6px;
-  font-size: 12px;
+  font-size: var(--t-ui);
   font-weight: var(--w-label);
   color: rgb(var(--fg));
 }
@@ -904,7 +902,7 @@ main > section:not(.hero, .villa, .cz) {
   margin-bottom: 0;
 }
 .cz-field__value {
-  font-size: 13px;
+  font-size: var(--t-ui);
   font-variant-numeric: tabular-nums;
   color: rgb(var(--head));
 }
@@ -913,14 +911,14 @@ main > section:not(.hero, .villa, .cz) {
   grid-template-columns: 3.2em minmax(0, 1fr) 3.2em;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: var(--t-ui);
   font-variant-numeric: tabular-nums;
   color: rgb(var(--fg) / calc(0.6 + 0.4 * var(--tx)));
 }
 .cz-slider > span:last-child {
   text-align: right;
 }
-/* sliders on white: an oxblood fill and a white thumb (no lamp amber) */
+/* sliders on white: an maroon fill and a white thumb (no lamp amber) */
 .cz-range {
   --track: linear-gradient(90deg, rgb(var(--accent)) var(--val), rgb(var(--fg) / 0.14) var(--val));
 }
@@ -941,7 +939,7 @@ main > section:not(.hero, .villa, .cz) {
   align-items: center;
   justify-content: space-between;
   padding: 2px calc(3.2em + 10px - 13px) 0;
-  font-size: 11px;
+  font-size: var(--t-ui);
 }
 .cz-beams > button {
   display: grid;
@@ -985,7 +983,7 @@ main > section:not(.hero, .villa, .cz) {
   padding: 0 12px;
   border: 1px solid rgb(var(--fg) / 0.16);
   border-radius: 2px;
-  font-size: 12px;
+  font-size: var(--t-ui);
   white-space: nowrap;
   color: rgb(var(--fg) / calc(0.78 + 0.22 * var(--tx)));
   transition:
@@ -1038,7 +1036,7 @@ main > section:not(.hero, .villa, .cz) {
   gap: 5px;
   min-width: 70px;
   padding: 3px 2px;
-  font-size: 11.5px;
+  font-size: var(--t-ui);
   color: rgb(var(--fg) / calc(0.7 + 0.3 * var(--tx)));
 }
 .cz-swatch {
@@ -1071,16 +1069,39 @@ main > section:not(.hero, .villa, .cz) {
   flex-direction: column;
   gap: 10px;
   padding-top: 12px;
-  border-top: 1px solid rgb(var(--fg) / 0.1);
+  border-top: 1px solid var(--rule);
 }
 .cz__sum {
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: var(--t-ui);
+  line-height: 1.45;
   color: rgb(var(--fg) / calc(0.62 + 0.38 * var(--tx)));
 }
 .cz__enquire {
   justify-content: space-between;
   border-radius: 2px;
+}
+
+/* short laptop screens: everything, the button included, still shows at once */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .cz__panel {
+    gap: 8px;
+    padding-top: 4.4rem;
+    padding-bottom: 1rem;
+  }
+  .cz-title {
+    font-size: 2rem;
+  }
+  .cz-tab__n {
+    display: none;
+  }
+  .cz__foot {
+    gap: 8px;
+    padding-top: 8px;
+  }
+  .cz__sum {
+    font-size: 13px;
+    line-height: 1.35;
+  }
 }
 
 /* the model's stage */
@@ -1126,7 +1147,7 @@ main > section:not(.hero, .villa, .cz) {
   height: 32px;
   padding: 0 16px;
   border-radius: 2px;
-  font-size: 12px;
+  font-size: var(--t-ui);
   color: rgb(var(--fg) / calc(0.75 + 0.25 * var(--tx)));
   transition:
     background 0.3s,
@@ -1180,7 +1201,7 @@ main > section:not(.hero, .villa, .cz) {
   border-radius: 2px;
   background: rgb(255 255 255 / 0.82);
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: var(--t-ui);
   color: rgb(var(--head));
 }
 
@@ -1287,7 +1308,7 @@ main > section:not(.hero, .villa, .cz) {
     padding-top: clamp(4.5rem, 13svh, calc(var(--section-y) + 1.5rem));
   }
   .villa .v-title {
-    font-size: clamp(2.1rem, min(4.3vw, 7.4svh), 4.2rem);
+    font-size: min(var(--t-title), 7.4svh);
   }
 }
 
@@ -1340,8 +1361,8 @@ main > section:not(.hero, .villa, .cz) {
   padding: 6px 9px 5px;
   border: 1px solid rgb(var(--fg) / 0.16);
   background: rgb(11 10 9 / 0.9);
-  font-size: 10px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
   color: rgb(var(--fg));
@@ -1415,8 +1436,8 @@ main > section:not(.hero, .villa, .cz) {
   color: rgb(var(--fg));
 }
 .v-clock__p {
-  font-size: 10px;
-  letter-spacing: 0.24em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
 }
@@ -1490,8 +1511,8 @@ main > section:not(.hero, .villa, .cz) {
 .v-phase {
   position: absolute;
   top: 30px;
-  font-size: 10px;
-  letter-spacing: 0.22em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
   color: rgb(var(--fg) / calc(0.42 + 0.58 * var(--tx)));
@@ -1508,10 +1529,10 @@ main > section:not(.hero, .villa, .cz) {
   margin-top: 18px;
 }
 .v-series > li {
-  border-top: 1px solid rgb(var(--fg) / 0.14);
+  border-top: 1px solid var(--rule);
 }
 .v-series > li + li {
-  border-left: 1px solid rgb(var(--fg) / 0.14);
+  border-left: 1px solid var(--rule);
 }
 .v-chip {
   position: relative;
@@ -1555,7 +1576,7 @@ main > section:not(.hero, .villa, .cz) {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--t-ui);
   white-space: nowrap;
 }
 /* filled once the series is on */
@@ -1579,7 +1600,7 @@ main > section:not(.hero, .villa, .cz) {
   width: 340px;
   padding: 20px 20px 18px;
   border-radius: 4px;
-  border: 1px solid rgb(var(--fg) / 0.12);
+  border: 1px solid var(--rule);
   background: rgb(11 10 9 / 0.94);
 }
 .v-card[data-side="left"] {
@@ -1595,14 +1616,14 @@ main > section:not(.hero, .villa, .cz) {
   gap: 12px;
 }
 .v-card__series {
-  font-size: 10px;
-  letter-spacing: 0.22em;
+  font-size: var(--t-label);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.55 + 0.45 * var(--tx)));
 }
 .v-card__name {
   margin-top: 8px;
-  font-size: 22px;
+  font-size: var(--t-name);
   font-weight: var(--w-head);
   letter-spacing: -0.01em;
   line-height: 1.1;
@@ -1610,7 +1631,7 @@ main > section:not(.hero, .villa, .cz) {
 }
 .v-card__where {
   margin-top: 6px;
-  font-size: 12px;
+  font-size: var(--t-ui);
   color: rgb(var(--fg) / calc(0.55 + 0.45 * var(--tx)));
 }
 .v-card__close {
@@ -1635,7 +1656,7 @@ main > section:not(.hero, .villa, .cz) {
   gap: 7px;
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid rgb(var(--fg) / 0.1);
+  border-top: 1px solid var(--rule);
 }
 .v-card__specs > div {
   display: grid;
@@ -1644,13 +1665,13 @@ main > section:not(.hero, .villa, .cz) {
 }
 .v-card__specs dt {
   padding-top: 2px;
-  font-size: 10px;
-  letter-spacing: 0.16em;
+  font-size: var(--t-label);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.42 + 0.58 * var(--tx)));
 }
 .v-card__specs dd {
-  font-size: 12.5px;
+  font-size: var(--t-ui);
   line-height: 1.45;
   color: rgb(var(--fg));
 }
@@ -1662,7 +1683,7 @@ main > section:not(.hero, .villa, .cz) {
 }
 .v-card__src {
   margin-top: 12px;
-  font-size: 10.5px;
+  font-size: var(--t-ui);
   color: rgb(var(--fg) / calc(0.38 + 0.62 * var(--tx)));
 }
 
@@ -1673,7 +1694,7 @@ main > section:not(.hero, .villa, .cz) {
   /* seven to a row is narrow here: a long name takes two lines, its dot on the first */
   .v-chip__kind {
     align-items: flex-start;
-    font-size: 12px;
+    font-size: var(--t-ui);
     line-height: 1.35;
     white-space: normal;
   }
@@ -1730,7 +1751,7 @@ main > section:not(.hero, .villa, .cz) {
     padding-bottom: 10px;
   }
   .v-chip__kind {
-    font-size: 13px;
+    font-size: var(--t-ui);
   }
   .v-card {
     order: 4;
@@ -1753,7 +1774,7 @@ main > section:not(.hero, .villa, .cz) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .v-series > li:nth-child(4n + 1) {
-    border-left: 1px solid rgb(var(--fg) / 0.14);
+    border-left: 1px solid var(--rule);
   }
   .v-series > li:nth-child(4n + 1) .v-chip {
     padding-left: 10px;
@@ -1771,8 +1792,8 @@ main > section:not(.hero, .villa, .cz) {
     font-size: 20px;
   }
   .v-phase {
-    font-size: 8.5px;
-    letter-spacing: 0.14em;
+    font-size: 11px;
+    letter-spacing: 0.02em;
   }
   .v-time {
     flex-wrap: wrap;
@@ -1798,9 +1819,9 @@ main > section:not(.hero, .villa, .cz) {
   gap: 10px;
   padding-bottom: 6px;
   border-bottom: 1px solid rgb(var(--fg) / 0.3);
-  font-size: 11.5px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg));
   transition:
@@ -1859,11 +1880,11 @@ main > section:not(.hero, .villa, .cz) {
   inset: auto 0 0 0;
   padding: 4rem 1.6rem 1.4rem;
   background: linear-gradient(to top, rgb(11 10 9 / 0.7), rgb(11 10 9 / 0));
-  font-size: 12px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.22em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgb(239 233 225 / 0.86);
+  color: rgb(255 255 255 / 0.86);
 }
 .i-text {
   grid-column: 6 / span 7;
@@ -1874,22 +1895,22 @@ main > section:not(.hero, .villa, .cz) {
   gap: 3.5rem;
 }
 .i-title {
-  font-size: clamp(2.2rem, 3.4vw, 3.1rem);
+  font-size: var(--t-title);
   font-weight: var(--w-display);
   letter-spacing: -0.02em;
-  line-height: 1.08;
+  line-height: 1.12;
   color: rgb(var(--head));
 }
 /* phones: a touch smaller, so each of the two lines stays one line */
 @media (max-width: 479px) {
   .i-title {
-    font-size: 2rem;
+    font-size: min(8.1vw, 2rem); /* 'Fittings you barely see.' stays on one line at 360 px */;
   }
 }
 .i-lead {
   margin-top: 2rem;
   max-width: 34rem;
-  font-size: clamp(1.15rem, 1.45vw, 1.35rem);
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
   font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.5;
@@ -1898,7 +1919,7 @@ main > section:not(.hero, .villa, .cz) {
 .i-body {
   margin-top: 1.1rem;
   max-width: 34rem;
-  font-size: 15px;
+  font-size: var(--t-body);
   line-height: 1.7;
   color: rgb(var(--fg) / calc(0.64 + 0.36 * var(--tx)));
 }
@@ -1912,7 +1933,7 @@ main > section:not(.hero, .villa, .cz) {
 .i-split {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid rgb(var(--fg) / 0.18);
+  border-top: 1px solid var(--rule);
 }
 .i-col {
   display: flex;
@@ -1923,17 +1944,17 @@ main > section:not(.hero, .villa, .cz) {
 }
 .i-col + .i-col {
   padding-left: 1.5rem;
-  border-left: 1px solid rgb(var(--fg) / 0.12);
+  border-left: 1px solid var(--rule);
 }
 .i-col__kicker {
-  font-size: 10.5px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.22em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
 }
 .i-col__title {
-  font-size: clamp(1.4rem, 1.9vw, 1.75rem);
+  font-size: var(--t-name);
   font-weight: var(--w-head);
   letter-spacing: -0.015em;
   line-height: 1.15;
@@ -1941,7 +1962,7 @@ main > section:not(.hero, .villa, .cz) {
 }
 .i-col__body {
   max-width: 19rem;
-  font-size: 14px;
+  font-size: var(--t-note);
   line-height: 1.6;
   color: rgb(var(--fg) / calc(0.62 + 0.38 * var(--tx)));
 }
@@ -1972,20 +1993,20 @@ main > section:not(.hero, .villa, .cz) {
 }
 @media (max-width: 767px) {
   .i-layout {
-    gap: 2rem;
+    gap: 2rem 0; /* twelve columns' gaps alone are wider than a small phone */
   }
   .i-figure {
     aspect-ratio: 4 / 5;
   }
   .i-tagline {
     padding: 3rem 1.1rem 1rem;
-    font-size: 10.5px;
+    font-size: var(--t-label);
   }
   .i-lead {
     margin-top: 1.5rem;
   }
   .i-body {
-    font-size: 14.5px;
+    font-size: var(--t-note);
   }
   /* phones: architecture above landscape, each full width */
   .i-split {
@@ -1997,13 +2018,13 @@ main > section:not(.hero, .villa, .cz) {
   .i-col + .i-col {
     padding-left: 0;
     border-left: 0;
-    border-top: 1px solid rgb(var(--fg) / 0.12);
+    border-top: 1px solid var(--rule);
   }
   .i-col__title {
-    font-size: 1.3rem;
+    font-size: var(--t-name);
   }
   .i-col__body {
-    font-size: 13.5px;
+    font-size: var(--t-note);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2037,7 +2058,7 @@ main > section:not(.hero, .villa, .cz) {
   gap: 18px;
   min-height: 112px;
   padding: 16px 16px 14px;
-  border: 1px solid rgb(var(--fg) / 0.14);
+  border: 1px solid var(--rule);
   color: rgb(var(--fg) / calc(0.72 + 0.28 * var(--tx)));
   text-align: left;
   transition:
@@ -2051,18 +2072,18 @@ main > section:not(.hero, .villa, .cz) {
 }
 /* the chosen mounting: a dark tile, its light switched on */
 .f-mount[aria-checked="true"] {
-  border-color: var(--color-oxblood);
-  background: var(--color-oxblood);
-  color: var(--color-bone);
+  border-color: var(--color-maroon);
+  background: var(--color-maroon);
+  color: var(--color-white);
 }
 .f-mount:focus-visible {
   outline: 2px solid rgb(var(--fg));
   outline-offset: 2px;
 }
 .f-mount__label {
-  font-size: 10.5px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .f-ico {
@@ -2122,8 +2143,9 @@ main > section:not(.hero, .villa, .cz) {
   position: relative;
   display: flex;
   flex-direction: column;
-  background: rgb(var(--fg) / 0.045);
-  transition: background 0.45s var(--ease-light);
+  background: #fff;
+  border: 1px solid var(--rule);
+  transition: border-color 0.45s var(--ease-light);
 }
 /* out of the current filter (Flip briefly shows it again to fade it out) */
 .f-grid .f-card[data-out] {
@@ -2131,7 +2153,7 @@ main > section:not(.hero, .villa, .cz) {
 }
 .f-card:hover,
 .f-card:focus-within {
-  background: rgb(var(--fg) / 0.08);
+  border-color: rgb(var(--accent) / 0.45);
 }
 .f-card__stage {
   position: relative;
@@ -2157,9 +2179,9 @@ main > section:not(.hero, .villa, .cz) {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 10px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.24em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg));
 }
@@ -2174,15 +2196,15 @@ main > section:not(.hero, .villa, .cz) {
   padding: 0 18px 22px;
 }
 .f-card__family {
-  font-size: 10px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.22em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.48 + 0.52 * var(--tx)));
 }
 .f-card__name {
   margin-top: 7px;
-  font-size: 21px;
+  font-size: var(--t-name);
   font-weight: var(--w-text);
   letter-spacing: -0.015em;
   line-height: 1.15;
@@ -2210,7 +2232,7 @@ main > section:not(.hero, .villa, .cz) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid rgb(var(--fg) / 0.1);
+  border-top: 1px solid var(--rule);
 }
 /* datasheets are on request: each card asks for an enquiry */
 .f-card__enq {
@@ -2221,9 +2243,9 @@ main > section:not(.hero, .villa, .cz) {
   gap: 7px;
   padding-bottom: 3px;
   border-bottom: 1px solid rgb(var(--accent) / 0.35);
-  font-size: 10.5px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--accent));
   transition: border-color 0.3s;
@@ -2248,9 +2270,9 @@ main > section:not(.hero, .villa, .cz) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10.5px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
   transition:
@@ -2269,7 +2291,7 @@ main > section:not(.hero, .villa, .cz) {
   justify-content: space-between;
   gap: 1rem;
   padding-top: 1.25rem;
-  border-top: 1px solid rgb(var(--fg) / 0.12);
+  border-top: 1px solid var(--rule);
 }
 .f-more__btn {
   display: inline-flex;
@@ -2278,12 +2300,12 @@ main > section:not(.hero, .villa, .cz) {
   height: 46px;
   padding: 0 10px 0 22px;
   border-radius: 999px;
-  background: var(--color-oxblood);
-  font-size: 11px;
+  background: var(--color-maroon);
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-bone);
+  color: var(--color-white);
   transition: background 0.3s;
 }
 .f-more__n {
@@ -2293,8 +2315,8 @@ main > section:not(.hero, .villa, .cz) {
   height: 28px;
   padding: 0 8px;
   border-radius: 999px;
-  background: rgb(239 233 225 / 0.14);
-  font-size: 11px;
+  background: rgb(255 255 255 / 0.14);
+  font-size: var(--t-ui);
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
 }
@@ -2359,7 +2381,7 @@ main > section:not(.hero, .villa, .cz) {
     padding: 0 14px 16px;
   }
   .f-card__name {
-    font-size: 16px;
+    font-size: var(--t-name);
   }
   .f-card__foot {
     margin-inline: 14px;
@@ -2385,12 +2407,13 @@ main > section:not(.hero, .villa, .cz) {
   padding: 0;
   border: 0;
   background: transparent;
-  --fg: 43 36 37;
-  --tx: 0.4;
+  --fg: 65 65 65;
+  --tx: 1;
   --bg: 255 255 255;
-  --head: 37 2 8;
-  --accent: 37 2 8;
-  --hair: 43 36 37;
+  --head: 55 3 12;
+  --accent: 55 3 12;
+  --hair: 65 65 65;
+  --rule: rgb(229 216 199);
   color: rgb(var(--fg));
   overflow: visible;
 }
@@ -2412,7 +2435,7 @@ main > section:not(.hero, .villa, .cz) {
   overflow-y: auto;
   overscroll-behavior: contain;
   background: rgb(var(--bg));
-  border-left: 1px solid rgb(var(--fg) / 0.09);
+  border-left: 1px solid var(--rule);
   box-shadow: -40px 0 80px -30px rgb(0 0 0 / 0.35);
 }
 .sheet__bar {
@@ -2475,7 +2498,7 @@ main > section:not(.hero, .villa, .cz) {
   justify-content: center;
   border-radius: 4px;
   background: #fff;
-  border: 1px solid rgb(var(--fg) / 0.08);
+  border: 1px solid var(--rule);
 }
 .sheet__head {
   margin-top: 14px;
@@ -2508,29 +2531,29 @@ main > section:not(.hero, .villa, .cz) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 20px;
-  border-top: 1px solid rgb(var(--fg) / 0.14);
+  border-top: 1px solid var(--rule);
 }
 .sheet__row {
   display: grid;
   gap: 3px;
   padding: 9px 0 10px;
-  border-bottom: 1px solid rgb(var(--fg) / 0.12);
-  font-size: 13.5px;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--t-ui);
   line-height: 1.4;
 }
 .sheet__row dt {
-  font-size: 10px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgb(110 102 104);
+  color: rgb(65 65 65);
 }
 .sheet__title {
   color: rgb(var(--head));
 }
 .sheet__for,
 .sheet__note {
-  color: rgb(110 102 104);
+  color: rgb(65 65 65);
 }
 .sheet__row--wide {
   grid-column: 1 / -1;
@@ -2558,9 +2581,9 @@ main > section:not(.hero, .villa, .cz) {
   border-radius: 999px;
   background: rgb(var(--accent));
   color: rgb(var(--bg));
-  font-size: 11px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   transition:
     background 0.3s,
@@ -2599,7 +2622,7 @@ main > section:not(.hero, .villa, .cz) {
     column-gap: 14px;
   }
   .sheet__row {
-    font-size: 13px;
+    font-size: var(--t-ui);
   }
   /* the two buttons share one row on phones */
   .sheet__actions {
@@ -2694,7 +2717,7 @@ main > section:not(.hero, .villa, .cz) {
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem 2rem;
-  border-bottom: 1px solid rgb(var(--fg) / 0.12);
+  border-bottom: 1px solid var(--rule);
 }
 .f-cats .link-arrow {
   margin-bottom: 14px;
@@ -2711,7 +2734,7 @@ main > section:not(.hero, .villa, .cz) {
   padding-bottom: 14px;
   border-bottom: 1px solid transparent;
   font-size: clamp(1.5rem, 2.1vw, 2rem);
-  font-weight: var(--w-head);
+  font-weight: var(--w-display);
   letter-spacing: -0.02em;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
   transition:
@@ -2731,9 +2754,9 @@ main > section:not(.hero, .villa, .cz) {
 }
 .f-tab__n {
   white-space: nowrap;
-  font-size: 10.5px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.45 + 0.55 * var(--tx)));
 }
@@ -2757,8 +2780,8 @@ main > section:not(.hero, .villa, .cz) {
 /* the last tile: the rest of the range is in the catalogue */
 .f-ask {
   display: grid;
-  background: var(--color-oxblood);
-  color: var(--color-bone);
+  background: var(--color-maroon);
+  color: var(--color-white);
 }
 .f-ask__link {
   width: 100%;
@@ -2774,15 +2797,15 @@ main > section:not(.hero, .villa, .cz) {
   outline-offset: 2px;
 }
 .f-ask__title {
-  font-size: 21px;
+  font-size: var(--t-name);
   font-weight: var(--w-head);
   letter-spacing: -0.01em;
   line-height: 1.25;
 }
 .f-ask__body {
-  font-size: 13.5px;
+  font-size: var(--t-note);
   line-height: 1.6;
-  color: rgb(239 233 225 / 0.62);
+  color: rgb(255 255 255 / 0.62);
 }
 .f-ask__cta {
   margin-top: auto;
@@ -2790,9 +2813,9 @@ main > section:not(.hero, .villa, .cz) {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .f-ask__cta svg {
@@ -2856,16 +2879,11 @@ main > section:not(.hero, .villa, .cz) {
 .f-title,
 .fc-title,
 .m-title {
-  font-size: clamp(2.3rem, 4.3vw, 4.2rem);
+  font-size: var(--t-title);
   font-weight: var(--w-display);
   letter-spacing: -0.02em;
-  line-height: 1.06;
+  line-height: 1.12;
   color: rgb(var(--head));
-}
-@media (max-width: 479px) {
-  .m-title {
-    font-size: 2.1rem;
-  }
 }
 .g-head,
 .w-head,
@@ -2893,12 +2911,22 @@ main > section:not(.hero, .villa, .cz) {
 .fc-lede,
 .m-lede {
   max-width: 26rem;
-  font-size: 15.5px;
+  font-size: var(--t-body);
   line-height: 1.7;
   color: rgb(var(--fg) / calc(0.7 + 0.3 * var(--tx)));
 }
 
-/* ---- made to measure (paper): a configurator for the custom pieces ------- */
+/* its intro is the longest: a wider column keeps it to four lines */
+@media (min-width: 1024px) {
+  .m-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+  }
+  .m-lede {
+    max-width: 32rem;
+  }
+}
+
+/* ---- made to measure (white): a configurator for the custom pieces ------- */
 .measure {
   --m-light: 255 178 104;
   position: relative;
@@ -2915,7 +2943,7 @@ main > section:not(.hero, .villa, .cz) {
     "stage sum";
   grid-template-rows: auto 1fr;
   column-gap: clamp(2rem, 4vw, 4.5rem);
-  border-top: 1px solid rgb(var(--fg) / 0.14);
+  border-top: 1px solid var(--rule);
 }
 .mc-build {
   display: contents;
@@ -2927,7 +2955,7 @@ main > section:not(.hero, .villa, .cz) {
 .mc-stage {
   grid-area: stage;
   margin-top: 1.5rem;
-  border: 1px solid rgb(var(--fg) / 0.12);
+  border: 1px solid var(--rule);
   border-radius: 4px;
   background: rgb(var(--fg) / 0.018);
 }
@@ -2937,7 +2965,7 @@ main > section:not(.hero, .villa, .cz) {
   flex-direction: column;
   margin-top: 0.5rem;
   padding-top: 1.2rem;
-  border-top: 1px solid rgb(var(--fg) / 0.14);
+  border-top: 1px solid var(--rule);
 }
 /* on the side-by-side layout the drawing fills whatever height the options take,
    so neither column ends early */
@@ -2968,11 +2996,11 @@ main > section:not(.hero, .villa, .cz) {
   align-items: center;
   gap: 6px;
   padding: 9px 4px 8px;
-  border: 1px solid rgb(var(--fg) / 0.14);
+  border: 1px solid var(--rule);
   border-radius: 2px;
-  font-size: 10.5px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.12em;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.7 + 0.3 * var(--tx)));
   transition:
@@ -3013,12 +3041,12 @@ main > section:not(.hero, .villa, .cz) {
   gap: 1rem;
   align-items: center;
   padding: 0.85rem 0;
-  border-top: 1px solid rgb(var(--fg) / 0.1);
+  border-top: 1px solid var(--rule);
 }
 .mc-opt__k {
-  font-size: 10.5px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
 }
@@ -3043,7 +3071,7 @@ main > section:not(.hero, .villa, .cz) {
   }
 }
 .mc-note {
-  font-size: 13.5px;
+  font-size: var(--t-note);
   color: rgb(var(--fg) / calc(0.7 + 0.3 * var(--tx)));
 }
 .mc-seg {
@@ -3056,7 +3084,7 @@ main > section:not(.hero, .villa, .cz) {
   padding: 0 13px;
   border: 1px solid rgb(var(--fg) / 0.16);
   border-radius: 2px;
-  font-size: 11px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -3121,11 +3149,11 @@ main > section:not(.hero, .villa, .cz) {
 }
 .mc-step input {
   height: 100%;
-  border-inline: 1px solid rgb(var(--fg) / 0.1);
+  border-inline: 1px solid var(--rule);
   background: none;
   text-align: right;
   padding: 0 4px 0 8px;
-  font-size: 15px;
+  font-size: var(--t-body);
   font-variant-numeric: tabular-nums;
   color: rgb(var(--fg));
   outline: none;
@@ -3135,7 +3163,7 @@ main > section:not(.hero, .villa, .cz) {
 }
 .mc-step__unit {
   padding: 0 10px 0 2px;
-  font-size: 12px;
+  font-size: var(--t-ui);
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
 }
 
@@ -3200,13 +3228,13 @@ main > section:not(.hero, .villa, .cz) {
 }
 .mc-dim path {
   fill: none;
-  stroke: rgb(70 80 91 / 0.6);
+  stroke: rgb(65 65 65 / 0.6);
   stroke-width: 0.8;
 }
 .mc-dim text {
   font-size: 11px;
   letter-spacing: 0.12em;
-  fill: rgb(70 80 91);
+  fill: rgb(65 65 65);
   font-variant-numeric: tabular-nums;
 }
 .mc-in {
@@ -3226,7 +3254,7 @@ main > section:not(.hero, .villa, .cz) {
 
 /* what you've made: the product, the choices, and the way to send it */
 .mc-sum__product {
-  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  font-size: var(--t-name);
   font-weight: var(--w-head);
   letter-spacing: -0.01em;
 }
@@ -3243,14 +3271,14 @@ main > section:not(.hero, .villa, .cz) {
   gap: 0.55rem;
 }
 .mc-sum__rows dt {
-  font-size: 10px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.48 + 0.52 * var(--tx)));
 }
 .mc-sum__rows dd {
-  font-size: 14px;
+  font-size: var(--t-ui);
   color: rgb(var(--fg) / calc(0.85 + 0.15 * var(--tx)));
 }
 .mc-sum__actions {
@@ -3268,15 +3296,20 @@ main > section:not(.hero, .villa, .cz) {
 }
 .mc-sum__note {
   margin-top: 0.7rem;
-  font-size: 12.5px;
+  font-size: var(--t-ui);
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
 }
 
 /* small laptops: the options column is narrow, so the shape names drop their caps */
 @media (min-width: 1024px) and (max-width: 1279px) {
+  /* each button as wide as its name needs: 'Honeycomb' is the longest */
+  .mc-shapes {
+    grid-template-columns: repeat(5, auto);
+  }
   .mc-shape {
     padding: 11px 2px 9px;
     font-size: 11px;
+    padding-inline: 5px;
     letter-spacing: 0;
     text-transform: none;
   }
@@ -3322,7 +3355,7 @@ main > section:not(.hero, .villa, .cz) {
   }
   .mc-shape {
     padding: 10px 2px 8px;
-    font-size: 10.5px;
+    font-size: var(--t-label);
     letter-spacing: -0.01em;
     text-transform: none;
   }
@@ -3353,7 +3386,7 @@ main > section:not(.hero, .villa, .cz) {
   height: 100svh;
   min-height: 600px;
   overflow: hidden;
-  color: var(--color-bone);
+  color: var(--color-white);
 }
 .ap-slides,
 .ap-slide {
@@ -3421,18 +3454,18 @@ main > section:not(.hero, .villa, .cz) {
   width: min(56vw, 860px);
 }
 .ap-cap__tag {
-  font-size: 10.5px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.26em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgb(239 233 225 / 0.72);
+  color: rgb(255 255 255 / 0.72);
 }
 .ap-cap__title {
   margin-top: 1rem;
-  font-size: clamp(2.6rem, 5.4vw, 5.6rem);
-  font-weight: var(--w-head);
-  letter-spacing: -0.035em;
-  line-height: 1.02;
+  font-size: var(--t-display);
+  font-weight: var(--w-thin);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   text-wrap: balance;
 }
 .ap-cap__side {
@@ -3442,9 +3475,9 @@ main > section:not(.hero, .villa, .cz) {
   width: 22rem;
 }
 .ap-cap__side p {
-  font-size: 15px;
+  font-size: var(--t-body);
   line-height: 1.7;
-  color: rgb(239 233 225 / 0.86);
+  color: rgb(255 255 255 / 0.86);
 }
 /* the photos are bright in places: keep the brief readable over a lit wall */
 .ap-cap__side,
@@ -3464,7 +3497,7 @@ main > section:not(.hero, .villa, .cz) {
   bottom: 6.4rem;
   width: 476px;
   padding: 14px 14px 12px;
-  border: 1px solid rgb(239 233 225 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.12);
   border-radius: 4px;
   background: rgb(11 10 9 / 0.86);
   pointer-events: auto;
@@ -3476,9 +3509,9 @@ main > section:not(.hero, .villa, .cz) {
   padding: 0 2px 12px;
 }
 .ap-look__head p {
-  font-size: 10.5px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .ap-look__head span {
@@ -3486,24 +3519,24 @@ main > section:not(.hero, .villa, .cz) {
   font-weight: var(--w-text);
   letter-spacing: 0.08em;
   text-transform: none;
-  color: rgb(239 233 225 / 0.45);
+  color: rgb(255 255 255 / 0.45);
 }
 .ap-look__head a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10.5px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgb(239 233 225 / 0.7);
+  color: rgb(255 255 255 / 0.7);
   transition:
     color 0.3s,
     gap 0.4s var(--ease-light);
 }
 .ap-look__head a:hover,
 .ap-look__head a:focus-visible {
-  color: var(--color-bone);
+  color: var(--color-white);
   gap: 10px;
 }
 .ap-look__head svg,
@@ -3534,8 +3567,8 @@ main > section:not(.hero, .villa, .cz) {
   aspect-ratio: 1;
   margin-bottom: 7px;
   overflow: hidden;
-  background: var(--color-paper);
-  color: rgb(43 36 37);
+  background: var(--color-white);
+  color: rgb(65 65 65);
 }
 .ap-fam__plate .f-ico {
   width: 66%;
@@ -3557,13 +3590,13 @@ main > section:not(.hero, .villa, .cz) {
   opacity: 0.3;
 }
 .ap-fam:focus-visible {
-  outline: 2px solid var(--color-bone);
+  outline: 2px solid var(--color-white);
   outline-offset: 3px;
 }
 .ap-fam__name {
-  font-size: 12px;
+  font-size: var(--t-ui);
   line-height: 1.3;
-  color: var(--color-bone);
+  color: var(--color-white);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -3589,14 +3622,14 @@ main > section:not(.hero, .villa, .cz) {
   text-align: left;
 }
 .ap-step__name {
-  font-size: 10.5px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: rgb(239 233 225 / 0.5);
+  color: rgb(255 255 255 / 0.5);
   transition: color 0.3s;
 }
 .ap-step__short {
@@ -3612,25 +3645,25 @@ main > section:not(.hero, .villa, .cz) {
 }
 .ap-step:hover .ap-step__name,
 .ap-step[aria-current] .ap-step__name {
-  color: var(--color-bone);
+  color: var(--color-white);
 }
 .ap-step__bar {
   position: relative;
   height: 2px;
-  background: rgb(239 233 225 / 0.22);
+  background: rgb(255 255 255 / 0.22);
   overflow: hidden;
 }
 .ap-step__fill {
   position: absolute;
   inset: 0;
-  background: var(--color-bone);
+  background: var(--color-white);
   transform-origin: left;
 }
 .ap-step:not(:first-child) .ap-step__fill {
   transform: scaleX(0);
 }
 .ap-step:focus-visible {
-  outline: 2px solid var(--color-bone);
+  outline: 2px solid var(--color-white);
   outline-offset: 4px;
 }
 
@@ -3670,13 +3703,13 @@ main > section:not(.hero, .villa, .cz) {
     top: 5.5rem;
   }
   .ap-cap__title {
-    font-size: clamp(2.1rem, 9.4vw, 2.8rem);
+    font-size: var(--t-display);
   }
   .ap-cap__side {
     bottom: calc(4.4rem + 200px);
   }
   .ap-cap__side p {
-    font-size: 13.5px;
+    font-size: var(--t-note);
     line-height: 1.6;
   }
   .ap-cap__side .link-arrow {
@@ -3696,7 +3729,8 @@ main > section:not(.hero, .villa, .cz) {
     gap: 6px;
   }
   .ap-fam__name {
-    font-size: 10.5px;
+    font-size: 12px;
+    letter-spacing: -0.01em;
   }
   .ap-steps {
     bottom: 1.4rem;
@@ -3714,7 +3748,7 @@ main > section:not(.hero, .villa, .cz) {
 .projects {
   padding: var(--section-y) 0;
   background: var(--color-ink);
-  border-top: 1px solid rgb(var(--fg) / 0.08);
+  border-top: 1px solid var(--rule);
 }
 .pj-head {
   display: flex;
@@ -3749,12 +3783,12 @@ main > section:not(.hero, .villa, .cz) {
 .pj-name {
   display: block;
   margin-top: 1rem;
-  font-size: 1.15rem;
+  font-size: var(--t-name);
 }
 .pj-meta {
   display: block;
   margin-top: 0.3rem;
-  font-size: 13px;
+  font-size: var(--t-note);
   color: rgb(var(--fg) / calc(0.55 + 0.45 * var(--tx)));
 }
 @media (max-width: 1023px) {
@@ -3824,7 +3858,7 @@ main > section:not(.hero, .villa, .cz) {
 /* the three promises */
 .w-rows {
   margin-top: 4.5rem;
-  border-top: 1px solid rgb(var(--fg) / 0.16);
+  border-top: 1px solid var(--rule);
 }
 .w-row {
   display: grid;
@@ -3832,7 +3866,7 @@ main > section:not(.hero, .villa, .cz) {
   align-items: center;
   gap: 1.5rem 3.5rem;
   padding: 2.4rem 0;
-  border-bottom: 1px solid rgb(var(--fg) / 0.16);
+  border-bottom: 1px solid var(--rule);
 }
 .w-row .w-ico {
   width: 128px;
@@ -3840,14 +3874,14 @@ main > section:not(.hero, .villa, .cz) {
   color: rgb(var(--fg) / calc(0.6 + 0.4 * var(--tx)));
 }
 .w-row__title {
-  font-size: clamp(1.8rem, 3vw, 2.9rem);
-  font-weight: var(--w-head);
-  letter-spacing: -0.03em;
-  line-height: 1.08;
+  font-size: clamp(1.5rem, 2.6vw, 2.5rem);
+  font-weight: var(--w-display);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
 }
 .w-row__body {
   max-width: 30rem;
-  font-size: 15.5px;
+  font-size: var(--t-body);
   line-height: 1.7;
   color: rgb(var(--fg) / calc(0.7 + 0.3 * var(--tx)));
 }
@@ -3859,41 +3893,41 @@ main > section:not(.hero, .villa, .cz) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-radius: 4px;
   background: #fff;
-  border: 1px solid rgb(43 36 37 / 0.1);
-  color: var(--color-text);
+  border: 1px solid var(--rule);
+  color: var(--color-grey);
 }
 .w-cap {
   padding: 2.2rem 2rem 2.4rem;
 }
 .w-cap + .w-cap {
-  border-left: 1px solid rgb(43 36 37 / 0.1);
+  border-left: 1px solid var(--rule);
 }
 .w-cap .w-ico {
   width: 88px;
   height: 66px;
-  color: rgb(110 102 104 / 0.75);
+  color: rgb(65 65 65 / 0.75);
 }
 .w-cap__num {
   margin-top: 2.2rem;
   font-size: clamp(2.4rem, 3.6vw, 3.6rem);
   font-weight: var(--w-display);
   letter-spacing: -0.03em;
-  color: var(--color-oxblood);
+  color: var(--color-maroon);
   line-height: 1;
   white-space: nowrap;
 }
 .w-cap__title {
   margin-top: 1.1rem;
-  font-size: 11px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-champagne-ink);
+  color: var(--color-grey);
 }
 .w-cap__body {
   margin-top: 0.7rem;
   max-width: 18rem;
-  font-size: 14px;
+  font-size: var(--t-note);
   line-height: 1.6;
   color: rgb(var(--fg) / calc(0.68 + 0.32 * var(--tx)));
 }
@@ -3921,7 +3955,7 @@ main > section:not(.hero, .villa, .cz) {
     border-left: 0;
   }
   .w-cap:nth-child(n + 3) {
-    border-top: 1px solid rgb(43 36 37 / 0.1);
+    border-top: 1px solid var(--rule);
   }
 }
 @media (max-width: 639px) {
@@ -3949,7 +3983,7 @@ main > section:not(.hero, .villa, .cz) {
   }
   .w-cap + .w-cap {
     border-left: 0;
-    border-top: 1px solid rgb(43 36 37 / 0.1);
+    border-top: 1px solid var(--rule);
   }
   .w-cap .w-ico {
     grid-column: 2;
@@ -3968,7 +4002,7 @@ main > section:not(.hero, .villa, .cz) {
   }
 }
 
-/* ---- the enquiry (white; the oxblood band is the footer under it) ---------- */
+/* ---- the enquiry (white; the maroon band is the footer under it) ---------- */
 .contact {
   position: relative;
   padding: var(--section-y) 0;
@@ -3991,7 +4025,7 @@ main > section:not(.hero, .villa, .cz) {
   margin-top: 3rem;
   display: grid;
   gap: 1.2rem;
-  font-size: 14.5px;
+  font-size: var(--t-note);
   line-height: 1.6;
 }
 .c-details > div {
@@ -3999,13 +4033,13 @@ main > section:not(.hero, .villa, .cz) {
   grid-template-columns: 8.5rem minmax(0, 1fr);
   gap: 1rem;
   padding-top: 1.2rem;
-  border-top: 1px solid rgb(var(--fg) / 0.1);
+  border-top: 1px solid var(--rule);
 }
 .c-details dt {
   padding-top: 0.2rem;
-  font-size: 11px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
 }
@@ -4036,9 +4070,9 @@ main > section:not(.hero, .villa, .cz) {
   gap: 0.45rem;
 }
 .c-label {
-  font-size: 11px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.6 + 0.4 * var(--tx)));
 }
@@ -4056,7 +4090,7 @@ main > section:not(.hero, .villa, .cz) {
   border-bottom: 1px solid rgb(var(--fg) / 0.22);
   border-radius: 0;
   background: transparent;
-  font-size: 15px;
+  font-size: var(--t-body);
   color: rgb(var(--fg));
   transition: border-color 0.3s;
 }
@@ -4076,17 +4110,17 @@ main > section:not(.hero, .villa, .cz) {
   resize: vertical;
 }
 .c-textarea::placeholder {
-  color: rgb(var(--fg) / calc(0.35 + 0.65 * var(--tx)));
+  color: rgb(var(--fg) / 0.72); /* a hint, not an answer: lighter than typed text */
 }
 .c-select {
   appearance: none;
   padding-right: 1.6rem;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23efe9e1' stroke-opacity='.65' stroke-width='1.3'/%3E%3C/svg%3E")
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23ffffff' stroke-opacity='.65' stroke-width='1.3'/%3E%3C/svg%3E")
     no-repeat right 2px center / 12px;
 }
 .c-select option {
-  background: var(--color-oxblood);
-  color: var(--color-bone);
+  background: var(--color-maroon);
+  color: var(--color-white);
 }
 .c-fieldset {
   margin: 0;
@@ -4103,14 +4137,14 @@ main > section:not(.hero, .villa, .cz) {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: 14.5px;
+  font-size: var(--t-note);
   color: rgb(var(--fg) / calc(0.82 + 0.18 * var(--tx)));
   cursor: pointer;
 }
 .c-check input {
   width: 18px;
   height: 18px;
-  accent-color: var(--color-bone);
+  accent-color: var(--color-white);
 }
 .c-send {
   display: flex;
@@ -4121,7 +4155,7 @@ main > section:not(.hero, .villa, .cz) {
 }
 .c-note {
   max-width: 22rem;
-  font-size: 13px;
+  font-size: var(--t-note);
   line-height: 1.55;
   color: rgb(var(--fg) / calc(0.5 + 0.5 * var(--tx)));
 }
@@ -4130,13 +4164,13 @@ main > section:not(.hero, .villa, .cz) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* on white the form sits in an off-white panel, set tight: city shares the
+/* on white the form sits in a beige outline, set tight: city shares the
    role and project row, the message starts three lines tall */
 .contact .c-form {
   gap: 1.1rem;
   padding: 1.9rem 2rem 1.8rem;
-  border-color: rgb(var(--fg) / 0.08);
-  background: rgb(247 246 244);
+  border-color: var(--rule);
+  background: #fff;
 }
 .contact .c-row {
   gap: 1.25rem;
@@ -4177,7 +4211,7 @@ main > section:not(.hero, .villa, .cz) {
 }
 
 /* ---- footer ---------------------------------------------------------------- */
-/* oxblood, with the logo in white and the column titles in champagne */
+/* maroon, with the logo in white and the column titles in beige */
 .site-footer {
   padding: var(--section-y) 0 2.2rem;
 }
@@ -4192,7 +4226,7 @@ main > section:not(.hero, .villa, .cz) {
 .ft-line {
   margin-top: 1.2rem;
   max-width: 18rem;
-  font-size: 14px;
+  font-size: var(--t-note);
   line-height: 1.6;
   color: rgb(var(--fg));
 }
@@ -4200,7 +4234,7 @@ main > section:not(.hero, .villa, .cz) {
   margin-top: 1.4rem;
   display: grid;
   gap: 0.3rem;
-  font-size: 14px;
+  font-size: var(--t-note);
 }
 .ft-contact a,
 .ft-col a,
@@ -4220,9 +4254,9 @@ main > section:not(.hero, .villa, .cz) {
   text-decoration-thickness: 1px
 }
 .ft-title {
-  font-size: 11px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.24em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--hair));
 }
@@ -4230,7 +4264,7 @@ main > section:not(.hero, .villa, .cz) {
   margin-top: 1.1rem;
   display: grid;
   gap: 0.65rem;
-  font-size: 14px;
+  font-size: var(--t-note);
 }
 .ft-base {
   margin-top: 4rem;
@@ -4239,8 +4273,8 @@ main > section:not(.hero, .villa, .cz) {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.6rem 2rem;
-  border-top: 1px solid rgb(var(--fg) / 0.14);
-  font-size: 12px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--t-ui);
   color: rgb(var(--fg) / 0.62);
 }
 .ft-top {
@@ -4264,7 +4298,7 @@ main > section:not(.hero, .villa, .cz) {
   }
 }
 
-/* ---- enquiry popup (EnquiryModal): oxblood side, white form ------------------ */
+/* ---- enquiry popup (EnquiryModal): maroon side, white form ------------------ */
 [data-enquire] {
   cursor: pointer;
 }
@@ -4323,67 +4357,67 @@ main > section:not(.hero, .villa, .cz) {
   color: rgb(var(--fg));
 }
 .eq__eyebrow {
-  font-size: 11px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.28em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-champagne);
+  color: var(--color-limestone);
 }
 .eq__title {
   margin-top: 1.1rem;
   max-width: 14ch;
-  font-size: clamp(2rem, 3vw, 2.8rem);
+  font-size: var(--t-title);
   font-weight: var(--w-display);
   letter-spacing: -0.02em;
-  line-height: 1.06;
+  line-height: 1.12;
   text-wrap: balance;
   color: rgb(var(--head));
 }
 .eq__lede {
   margin-top: 1.2rem;
   max-width: 22rem;
-  font-size: 15px;
+  font-size: var(--t-body);
   line-height: 1.6;
   color: rgb(var(--fg) / calc(0.8 + 0.2 * var(--tx)));
 }
 .eq__topic {
   margin-top: 1.6rem;
   padding: 14px 16px;
-  border: 1px solid rgb(179 155 118 / 0.42);
+  border: 1px solid rgb(229 216 199 / 0.42);
   border-radius: 4px;
-  font-size: 15px;
+  font-size: var(--t-body);
   line-height: 1.45;
   color: rgb(var(--fg));
 }
 .eq__topic span {
   display: block;
   margin-bottom: 5px;
-  font-size: 10px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.24em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-champagne);
+  color: var(--color-limestone);
 }
 .eq__contact {
   margin-top: auto;
   padding-top: 2rem;
   display: grid;
   gap: 14px;
-  border-top: 1px solid rgb(179 155 118 / 0.24);
+  border-top: 1px solid rgb(229 216 199 / 0.24);
 }
 .eq__contact > div:first-child {
   padding-top: 1.4rem;
 }
 .eq__contact dt {
-  font-size: 10px;
+  font-size: var(--t-label);
   font-weight: var(--w-label);
-  letter-spacing: 0.24em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgb(var(--fg) / calc(0.62 + 0.38 * var(--tx)));
 }
 .eq__contact dd {
   margin-top: 4px;
-  font-size: 14px;
+  font-size: var(--t-note);
 }
 .eq__contact a:hover,
 .eq__contact a:focus-visible {
@@ -4414,11 +4448,11 @@ main > section:not(.hero, .villa, .cz) {
 .surface-white .c-select option,
 .surface-paper .c-select option {
   background: #fff;
-  color: var(--color-text);
+  color: var(--color-grey);
 }
 .surface-white .c-check input,
 .surface-paper .c-check input {
-  accent-color: var(--color-oxblood);
+  accent-color: var(--color-maroon);
 }
 .eq__close {
   position: absolute;
@@ -4430,15 +4464,15 @@ main > section:not(.hero, .villa, .cz) {
   width: 38px;
   height: 38px;
   border-radius: 999px;
-  border: 1px solid rgb(43 36 37 / 0.16);
+  border: 1px solid rgb(65 65 65 / 0.16);
   background: #fff;
-  color: var(--color-text);
+  color: var(--color-grey);
   cursor: pointer;
   transition: border-color 0.3s;
 }
 .eq__close:hover,
 .eq__close:focus-visible {
-  border-color: var(--color-oxblood);
+  border-color: var(--color-maroon);
 }
 .eq__close svg {
   width: 15px;
@@ -4473,7 +4507,7 @@ main > section:not(.hero, .villa, .cz) {
     margin-top: 0.6rem;
     padding-right: 48px;
     max-width: none;
-    font-size: 1.75rem;
+    font-size: var(--t-title);
   }
   .eq__lede,
   .eq__contact {
@@ -4482,7 +4516,7 @@ main > section:not(.hero, .villa, .cz) {
   .eq__topic {
     margin-top: 0.9rem;
     padding: 10px 12px;
-    font-size: 14px;
+    font-size: var(--t-note);
   }
   .eq__main {
     flex: 1 1 0;

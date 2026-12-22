@@ -17,7 +17,7 @@ export default function GlobalNotFound() {
           <div>
             <p className="eyebrow">404</p>
             <h1 className="display mt-5 text-[clamp(2rem,4vw,3.2rem)]">This page is off.</h1>
-            <p className="mt-4 text-[15px] text-bone/60">The address may have changed while the new site is being built.</p>
+            <p className="mt-4 text-[15px] text-white/60">The address may have changed while the new site is being built.</p>
             <Link href="/" className="mt-8 inline-block border-b border-bone/40 pb-1 text-[14px] tracking-wide">
               Back to the homepage
             </Link>

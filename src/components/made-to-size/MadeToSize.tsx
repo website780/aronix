@@ -110,7 +110,7 @@ export function MadeToSize() {
         <div className="mts-intro">
           <h2 id="mts-title" className="display mts-title">
             <span className="ln"><span>Made to size,</span></span>
-            <span className="ln"><span className="text-bone/55">for the room.</span></span>
+            <span className="ln"><span className="text-white/55">for the room.</span></span>
           </h2>
           <p className="mts-reveal pre mts-lede">
             Customised profile lights in aluminium extrusion: rectangles, curves, rings and honeycomb clusters,

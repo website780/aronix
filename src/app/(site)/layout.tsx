@@ -9,7 +9,7 @@ import { Header } from "@/components/layout/Header";
 import { HeaderTone } from "@/components/layout/HeaderTone";
 
 // Montserrat — the catalogues' typeface, for continuity between print and web. Loaded
-// as the variable font, so text can sit between the stock weights (see --w-text).
+// as the variable font: the brand book uses Thin, Light and Regular (see --w-thin on).
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0a09",
+  themeColor: "#37030c",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

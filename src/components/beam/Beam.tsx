@@ -147,11 +147,11 @@ export function Beam() {
         <div className="b-intro">
           <h2 id="beam-title" className="display text-[clamp(2.3rem,3.8vw,3.6rem)]">
             <span className="ln"><span>The beam is</span></span>
-            <span className="ln"><span className="text-bone/55">the brushstroke.</span></span>
+            <span className="ln"><span className="text-white/55">the brushstroke.</span></span>
           </h2>
         </div>
 
-        <p className="b-reveal b-sub pre mt-5 max-w-md text-[15px] font-light leading-relaxed text-bone/70">
+        <p className="b-reveal b-sub pre mt-5 max-w-md text-[15px] font-light leading-relaxed text-white/70">
           Specify the beam before the ceiling is cut. The same Pinnacle COB, tilted {ROOM.tilt}° at a painting: choose an
           optic and a ceiling height to see the pool of light and the numbers for that layout.
         </p>
@@ -196,19 +196,19 @@ export function Beam() {
         <div className="b-reveal pre b-result mt-5">
           <div aria-live="polite">
             <p className="eyebrow !text-[10px]">Beam at the painting</p>
-            <p className="mt-2 text-[34px] font-extralight leading-none tracking-[-0.02em] text-bone">
+            <p className="mt-2 text-[34px] font-extralight leading-none tracking-[-0.02em] text-white">
               Ø {fmtM(geo.diameter)}
             </p>
-            <p className="mt-2 text-[12px] tracking-[0.04em] text-bone/55">
+            <p className="mt-2 text-[12px] tracking-[0.04em] text-white/55">
               Throw {fmtM(geo.throwD)} · {ROOM.tilt}° tilt · {BEAMS.find((b) => b.deg === beam)?.name}
             </p>
-            <p className="mt-4 text-[14px] text-bone">{verdict.label}</p>
-            <p className="mt-1 text-[13px] font-light leading-relaxed text-bone/60">{verdict.body}</p>
+            <p className="mt-4 text-[14px] text-white">{verdict.label}</p>
+            <p className="mt-1 text-[13px] font-light leading-relaxed text-white/60">{verdict.body}</p>
           </div>
           <SectionDiagram ceiling={ceiling} beam={beam} />
         </div>
 
-        <p className="b-reveal b-note pre mt-4 max-w-md text-[11px] leading-relaxed text-bone/40">
+        <p className="b-reveal b-note pre mt-4 max-w-md text-[11px] leading-relaxed text-white/40">
           Beam angle is where the light falls to half its centre brightness. Ø is measured across the beam at the centre of a{" "}
           {Math.round(ROOM.art.w * 100)} × {Math.round(ROOM.art.h * 100)} cm canvas hung at {ROOM.aim} m.
         </p>
