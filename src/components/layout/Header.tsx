@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
+import { MobileMenu } from "@/components/layout/MobileMenu";
 import { EnquireButton } from "@/components/enquiry/EnquireButton";
 import type { EnquiryPrefill } from "@/lib/enquire";
 
@@ -33,7 +34,19 @@ export function Header() {
           </EnquireButton>
         </nav>
 
-        <EnquireButton className="btn-ghost inline-flex">Enquire</EnquireButton>
+        <div className="flex items-center gap-2 md:gap-3">
+          <EnquireButton className="btn-ghost inline-flex">Enquire</EnquireButton>
+          <MobileMenu>
+            {NAV.map(([label, href, tab]) => (
+              <a key={label} href={href} data-range={tab} className="menu-link">
+                {label}
+              </a>
+            ))}
+            <EnquireButton className="menu-link" prefill={CATALOGUES_PREFILL}>
+              Catalogue
+            </EnquireButton>
+          </MobileMenu>
+        </div>
       </div>
     </header>
   );
