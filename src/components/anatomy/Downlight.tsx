@@ -5,7 +5,31 @@ import type * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera } from "@react-three/drei";
 import { usePrewarm } from "@/lib/usePrewarm";
+import { anatomyRuntime } from "@/lib/anatomy-runtime";
 import { DownlightRig } from "./downlight-rig";
+
+/** after drei's <View>, which draws at priority 1 */
+const AFTER_VIEW = 2;
+
+/**
+ * Copies the view out of the shared canvas into the stage's own one. The shared
+ * canvas sits behind the page, so anything scrolling under a pinned stage would
+ * cover the model; the copy is solid and sits above it. Must run in the same
+ * frame as the draw: the WebGL buffer is cleared afterwards.
+ */
+function mirror(source: HTMLCanvasElement) {
+  const el = anatomyRuntime.mirrorEl;
+  if (!el || !anatomyRuntime.stacked) return;
+  const from = source.getBoundingClientRect();
+  const to = el.getBoundingClientRect();
+  if (!to.width || !from.width || to.bottom <= from.top || to.top >= from.bottom) return;
+  const k = source.width / from.width;
+  const w = Math.round(to.width * k);
+  const h = Math.round(to.height * k);
+  if (el.width !== w) el.width = w;
+  if (el.height !== h) el.height = h;
+  el.getContext("2d", { alpha: true })?.drawImage(source, (to.left - from.left) * k, (to.top - from.top) * k, w, h, 0, 0, w, h);
+}
 
 /** Mounts the imperative downlight rig and drives it from the frame loop. */
 export default function Downlight() {
@@ -36,6 +60,8 @@ export default function Downlight() {
   useFrame((state, delta) => {
     rig.update(Math.min(delta, 0.1), state.camera as THREE.PerspectiveCamera);
   });
+
+  useFrame((state) => mirror(state.gl.domElement), AFTER_VIEW);
 
   return (
     <>

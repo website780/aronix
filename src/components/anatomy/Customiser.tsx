@@ -147,6 +147,7 @@ export function Customiser() {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const chipLabel = useRef<HTMLDivElement>(null);
+  const mirror = useRef<HTMLCanvasElement>(null);
   const modeTl = useRef<gsap.core.Timeline | null>(null);
   const drag = useRef<{ x: number; t: number; id: number } | null>(null);
 
@@ -163,6 +164,7 @@ export function Customiser() {
     rt.frameFit = 1;
     rt.markerEls = Array.from({ length: 6 }, (_, i) => (i === COB ? chipLabel.current : null));
     rt.cardEl = null;
+    rt.mirrorEl = mirror.current;
     rt.leadEl = null;
     rt.onActive = null;
     const mq = window.matchMedia(STACKED);
@@ -173,8 +175,9 @@ export function Customiser() {
       mq.removeEventListener("change", measure);
       rt.centred = false;
       rt.markerEls = [];
+      rt.mirrorEl = null;
     };
-  }, []);
+  }, [webgl]);
 
   useEffect(() => {
     Object.assign(anatomyRuntime, {
@@ -436,6 +439,7 @@ export function Customiser() {
 
       <div ref={stage} className="cz__stage" data-gl={webgl ? "on" : "off"}>
         {webgl ? <AnatomyView /> : null}
+        {webgl ? <canvas ref={mirror} className="cz__mirror" aria-hidden /> : null}
         {webgl ? (
           <div
             className="cz__drag absolute inset-0"

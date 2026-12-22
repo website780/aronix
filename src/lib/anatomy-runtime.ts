@@ -29,6 +29,8 @@ export const anatomyRuntime = {
 
   /** the copy sits under the stage (phones, portrait tablets): centre the model */
   stacked: false,
+  /** stacked only: a solid copy of the view, so the options can scroll under the pinned stage */
+  mirrorEl: null as HTMLCanvasElement | null,
   /** share of the stage's width left free beside the copy (1 when stacked) */
   frameFit: 0.58,
 

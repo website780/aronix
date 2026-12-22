@@ -690,7 +690,9 @@ export class DownlightRig {
     camera.position.set(0, 0, d);
     const visH = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const visW = visH * aspect;
-    this.root.position.set(mobile || rt.centred ? 0 : 0.16 * visW, 0, 0);
+    // stacked: apart, it stands left of centre, clear of the view switch in the corner
+    const aside = rt.stacked && rt.centred ? -0.15 * visW * e * (1 - inst) : 0;
+    this.root.position.set(mobile || rt.centred ? aside : 0.16 * visW, 0, 0);
 
     // ---- explode
     const ks = 1 - Math.exp(-dt * 10);
