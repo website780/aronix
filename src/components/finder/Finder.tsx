@@ -4,14 +4,13 @@ import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, Flip, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { PRODUCTS, groupOf, productImage, type Product } from "@/content/catalogue";
-import { INDOOR, OUTDOOR } from "@/content/range";
-import { FamilyIcon } from "./FamilyIcon";
+import { INDOOR, OUTDOOR, rangeImage } from "@/content/range";
 import { SpecSheet } from "./SpecSheet";
 import { openEnquiry } from "@/lib/enquire";
 
 const CATALOGUES = [
-  { id: "indoor", label: "Indoor", source: "Indoor", families: INDOOR, unit: "families" },
-  { id: "outdoor", label: "Outdoor", source: "Outdoor", families: OUTDOOR, unit: "families" },
+  { id: "indoor", label: "Architecture", source: "Indoor", families: INDOOR },
+  { id: "outdoor", label: "Landscape", source: "Outdoor", families: OUTDOOR },
 ] as const;
 type Cat = (typeof CATALOGUES)[number]["id"];
 /** c: the catalogue tab, g: a range family (or all of the catalogue) */
@@ -23,7 +22,7 @@ const matches = (p: Product, f: Filter) =>
   (f.g === "all" || groupOf(p) === f.g);
 const isCat = (v: string | null | undefined): v is Cat => v === "indoor" || v === "outdoor";
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-/** cards per page in a long list (in practice the All view); Load more adds the next page */
+/** cards per page in a long list (in practice the All view); Show more adds the next page */
 const PAGE = 8;
 
 /** on phones the tab row scrolls sideways: keep the chosen tab in view */
@@ -34,12 +33,12 @@ const intoView = (el: HTMLElement) => {
 };
 
 /**
- * The range (white; no pinning), kept quiet as the client asked (brief,
- * 2026-12-21): the Indoor and Outdoor catalogues are two tabs; under them
- * every family of the open catalogue is a tile with a section-view pictogram,
- * and each tile narrows the luminaires below. A card is a photo and a name,
- * and opens a spec sheet; datasheets are on request, so each card asks for an
- * enquiry instead, and a last tile asks for the full catalogue.
+ * The range (white; no pinning), kept quiet as the client asked (review,
+ * 2026-12-22): Architecture (the Indoor catalogue) and Landscape (Outdoor) are
+ * two tabs; under them every family of the open one is a word that narrows the
+ * products below. A card is a photo and a name, and opens the product's
+ * details, where the one "Enquire now" is. One line at the end says the rest
+ * is in the catalogue.
  *
  * Links elsewhere on the page open a tab or a family as they scroll here:
  * data-range="indoor|outdoor" and data-family="<range id>".
@@ -51,7 +50,7 @@ export function Finder() {
   const flight = useRef<gsap.core.Timeline | null>(null);
   const gridHeight = useRef(0);
   const reveal = useRef<{ from: number; focus: boolean } | null>(null);
-  /** cards still rising in (scroll-in and Load more); a flight finishes them first */
+  /** cards still rising in (scroll-in and Show more); a flight finishes them first */
   const rising = useRef<gsap.core.Tween[]>([]);
   const [filter, setFilter] = useState<Filter>({ c: "indoor", g: "all" });
   const [limit, setLimit] = useState(PAGE);
@@ -75,7 +74,7 @@ export function Finder() {
       // land a flight still in the air before measuring the next one
       flight.current?.progress(1);
       // every card is set at rest first: cards still rising in (scroll reveal or
-      // Load more) so no other tween fights the flight, and hidden cards too,
+      // Show more) so no other tween fights the flight, and hidden cards too,
       // because Flip restores each card's inline opacity when it lands; a card
       // that was never shown would fall back to .pre (opacity 0) and vanish
       // (staggered tweens ignore killTweensOf with a property list, so each one
@@ -106,10 +105,6 @@ export function Finder() {
     if (!state || !list) return;
     flipState.current = null;
     const to = list.offsetHeight;
-    // the catalogue tile isn't flown: while the cards fly absolutely it would sit
-    // in the first cell, so it stays hidden until they have landed, then fades in
-    const ask = list.querySelector(".f-ask");
-    if (ask) gsap.set(ask, { autoAlpha: 0 });
     // Flip measures where every card lands right here, so the grid must still
     // be at its natural height: a held height squeezes the rows and the cards
     // would fly to squashed, overlapping spots
@@ -132,7 +127,6 @@ export function Finder() {
       // the grid's height is released only once every card has landed
       onComplete: () => {
         gsap.set(list, { clearProps: "height" });
-        if (ask) gsap.to(ask, { autoAlpha: 1, duration: 0.45, ease: "power2.out" });
         ScrollTrigger.refresh();
       },
     });
@@ -165,7 +159,7 @@ export function Finder() {
     return () => document.removeEventListener("click", onClick);
   }, []);
 
-  // Load more: the new page rises in below the cards already on screen
+  // Show more: the new page rises in below the cards already on screen
   useLayoutEffect(() => {
     const r = reveal.current;
     const list = grid.current;
@@ -217,7 +211,7 @@ export function Finder() {
         start: "top 92%",
         once: true,
         onEnter: (batch) => {
-          // cards beyond the first page wait for Load more, which animates them in
+          // cards beyond the first page wait for Show more, which animates them in
           const fresh = (batch as HTMLElement[]).filter((c) => !c.dataset.shown && !("out" in c.dataset));
           fresh.forEach((c) => (c.dataset.shown = "1"));
           rising.current.push(
@@ -236,6 +230,20 @@ export function Finder() {
     setActiveId(shown[(activeIndex + dir + shown.length) % shown.length].id);
   };
 
+  const request = (
+    <button
+      type="button"
+      className="link-arrow"
+      data-enquire
+      onClick={() => openEnquiry({ topic: family ? `${family.name}, ${cat.label} catalogue` : `${cat.label} catalogue`, catalogues: [filter.c] })}
+    >
+      Request the catalogue
+      <svg viewBox="0 0 16 16" aria-hidden>
+        <path d="M3 8h10M9 4l4 4-4 4" />
+      </svg>
+    </button>
+  );
+
   return (
     <section ref={root} id="range" aria-labelledby="range-title" className="finder surface-white">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
@@ -243,55 +251,36 @@ export function Finder() {
           <span className="ln"><span>Explore the range.</span></span>
         </h2>
 
-        <div className="f-reveal pre f-cats">
-          <div role="tablist" aria-label="Catalogue" className="f-tabs">
-            {CATALOGUES.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                role="tab"
-                aria-selected={filter.c === c.id}
-                aria-controls="range-index"
-                className="f-tab"
-                onClick={() => choose({ c: c.id })}
-              >
-                {c.label}
-                <span className="f-tab__n">
-                  {c.families.length}
-                  <span className="f-tab__unit"> {c.unit}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          <button type="button" className="link-arrow" data-enquire onClick={() => openEnquiry({ topic: "Indoor and outdoor catalogues", catalogues: ["indoor", "outdoor"] })}>
-            Request the catalogues
-            <svg viewBox="0 0 16 16" aria-hidden>
-              <path d="M3 8h10M9 4l4 4-4 4" />
-            </svg>
-          </button>
+        <div role="tablist" aria-label="Range" className="f-reveal pre f-tabs">
+          {CATALOGUES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              role="tab"
+              aria-selected={filter.c === c.id}
+              aria-controls="range-index"
+              className="f-tab"
+              onClick={() => choose({ c: c.id })}
+            >
+              {c.label}
+            </button>
+          ))}
         </div>
 
-        <div
-          role="radiogroup"
-          aria-label={`${cat.label} ${cat.unit}`}
-          className="f-reveal pre f-mounts"
-          style={{ "--n": cat.families.length + 1 } as React.CSSProperties}
-        >
-          {[{ id: "all", short: `All ${cat.label.toLowerCase()}`, kind: "Every family" }, ...cat.families].map((m) => (
+        <div role="radiogroup" aria-label={`${cat.label} families`} className="f-reveal pre f-fams">
+          {[{ id: "all", short: "All" }, ...cat.families].map((m) => (
             <button
               key={`${filter.c}-${m.id}`}
               type="button"
               role="radio"
               aria-checked={filter.g === m.id}
-              className="f-mount"
-              title={m.kind}
+              className="f-fam"
               onClick={(e) => {
                 intoView(e.currentTarget);
                 choose({ g: m.id });
               }}
             >
-              <FamilyIcon id={m.id} />
-              <span className="f-mount__label">{m.short}</span>
+              {m.short}
             </button>
           ))}
         </div>
@@ -311,84 +300,68 @@ export function Finder() {
                     className="f-card__img"
                     style={{ maxWidth: `${(p.fit?.[0] ?? 0.62) * 100}%`, maxHeight: `${(p.fit?.[1] ?? 0.66) * 100}%` }}
                   />
-                  {p.isNew ? <span className="f-new">New</span> : null}
                 </div>
-
-                <div className="f-card__body">
-                  <p className="f-card__family">{p.family}</p>
-                  <h3 className="f-card__name">
-                    <button
-                      type="button"
-                      className="f-card__open"
-                      aria-haspopup="dialog"
-                      tabIndex={on ? 0 : -1}
-                      onClick={() => setActiveId(p.id)}
-                    >
-                      {p.name}
-                    </button>
-                  </h3>
-                </div>
-                <div className="f-card__foot">
+                <h3 className="f-card__name">
                   <button
                     type="button"
-                    className="f-card__enq"
-                    data-enquire
+                    className="f-card__open"
+                    aria-haspopup="dialog"
                     tabIndex={on ? 0 : -1}
-                    aria-label={`Enquire now about the ${p.name}`}
-                    onClick={() =>
-                      openEnquiry({
-                        topic: `${p.name}, ${p.family}`,
-                        message: `We'd like to know more about the ${p.name} (${p.family}), with its datasheet, for a project.`,
-                      })
-                    }
+                    onClick={() => setActiveId(p.id)}
                   >
-                    Enquire now
+                    {p.name}
                   </button>
-                  <span className="f-card__more" aria-hidden>
-                    Specs
-                    <svg viewBox="0 0 16 16">
-                      <path d="M3 8h10M9 4l4 4-4 4" />
-                    </svg>
-                  </span>
-                </div>
+                </h3>
               </li>
             );
           })}
-          {remaining === 0 ? (
-            <li key={`ask-${filter.c}-${filter.g}`} className="f-ask">
-              <button type="button" className="f-ask__link" data-enquire onClick={() => openEnquiry({ topic: family ? `${family.name}, ${cat.label} catalogue` : `${cat.label} catalogue`, catalogues: [filter.c] })}>
-                <span className="f-ask__title">
-                  {family
-                    ? shown.length
-                      ? `${family.name}: the rest are in the catalogue`
-                      : `${family.name}: see the ${cat.label} catalogue`
-                    : `The full ${cat.label.toLowerCase()} catalogue`}
-                </span>
-                <span className="f-ask__body">
-                  {family
-                    ? `${family.line} Every size, wattage and beam is on pp. ${family.pages}.`
-                    : "Every luminaire with its dimensions, wattages and beam angles."}
-                </span>
-                <span className="f-ask__cta">
-                  Request it
-                  <svg viewBox="0 0 16 16" aria-hidden>
-                    <path d="M3 8h10M9 4l4 4-4 4" />
-                  </svg>
-                </span>
-              </button>
-            </li>
-          ) : null}
         </ul>
 
         {remaining > 0 ? (
           <div className="f-more">
-            <p className="readout text-fg/70">
+            <p>
               Showing {visibleIds.size} of {shown.length}
             </p>
-            <button type="button" className="f-more__btn" onClick={(e) => loadMore(e.detail === 0)}>
-              Load more
-              <span className="f-more__n">+{Math.min(PAGE, remaining)}</span>
+            <button type="button" className="link-arrow" onClick={(e) => loadMore(e.detail === 0)}>
+              Show more
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="M8 3v10M4 9l4 4 4-4" />
+              </svg>
             </button>
+          </div>
+        ) : null}
+
+        {/* the rest of the family, or of the whole range, is in the catalogue */}
+        {remaining === 0 && (shown.length > 0 || !family) ? (
+          <div className="f-rest">
+            <p className="f-rest__text">
+              {family
+                ? `Every size, wattage and beam is in the ${cat.label} catalogue, pp. ${family.pages}.`
+                : `Every luminaire, with its dimensions, wattages and beam angles, is in the ${cat.label} catalogue.`}
+            </p>
+            {request}
+          </div>
+        ) : null}
+        {family && shown.length === 0 ? (
+          <div className="f-rest f-rest--family">
+            <div className="f-card__stage">
+              <Image
+                src={rangeImage(family.id)}
+                width={family.img.w}
+                height={family.img.h}
+                alt={family.name}
+                unoptimized
+                className="f-card__img"
+                style={{ maxWidth: "62%", maxHeight: "66%" }}
+              />
+            </div>
+            <div className="f-rest__body">
+              <h3 className="f-rest__name">{family.name}</h3>
+              <p className="f-rest__text">
+                {family.line} See the {cat.label} catalogue, pp. {family.pages}.
+              </p>
+              {request}
+            </div>
           </div>
         ) : null}
       </div>

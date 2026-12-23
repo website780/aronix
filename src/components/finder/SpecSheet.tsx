@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
-import { getLenis } from "@/lib/scroll";
+import { holdPage, releasePage } from "@/lib/scroll";
 import { openEnquiry } from "@/lib/enquire";
 import { APPLICATIONS, MOUNTINGS, productImage, type Product } from "@/content/catalogue";
 
@@ -22,7 +22,8 @@ const mountLabel = (id: string) => MOUNTINGS.find((m) => m.id === id)?.label ?? 
 const shownSpec = ([k]: readonly [string, string]) => !/^cut-?out/i.test(k);
 
 /**
- * The spec sheet: a modal panel from the right. Esc, the close button or a
+ * The product's details: a modal panel from the right, with the one "Enquire
+ * now" of the range (the client's review, 2026-12-22). Esc, the close button or a
  * click on the backdrop close it; the page stays still behind it.
  */
 export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
@@ -36,8 +37,8 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
     if (!d || !product) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!d.open) {
+      holdPage();
       d.showModal();
-      getLenis()?.stop();
       if (!still) gsap.fromTo(panel.current, { xPercent: 100 }, { xPercent: 0, duration: 0.8, ease: "expo.out" });
     } else {
       // stepping to the next product: the panel stays, the contents change
@@ -77,7 +78,7 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
         close();
       }}
       onClose={() => {
-        getLenis()?.start();
+        releasePage();
         onClosed();
       }}
       // the panel fills the dialog, so only a click on the backdrop lands here
@@ -97,7 +98,7 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
                 <button type="button" className="sheet__btn" onClick={() => onStep(1)} aria-label="Next luminaire" disabled={total < 2}>
                   <svg viewBox="0 0 16 16" aria-hidden><path d="M6 3l5 5-5 5" /></svg>
                 </button>
-                <button type="button" className="sheet__btn sheet__btn--close" onClick={close} aria-label="Close spec sheet">
+                <button type="button" className="sheet__btn sheet__btn--close" onClick={close} aria-label="Close product details">
                   <svg viewBox="0 0 16 16" aria-hidden><path d="M4 4l8 8M12 4l-8 8" /></svg>
                 </button>
               </div>
@@ -156,19 +157,6 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
                   }
                 >
                   Enquire now
-                </button>
-                <button
-                  type="button"
-                  className="btn-ghost"
-                  data-enquire
-                  onClick={() =>
-                    openEnquiry({
-                      topic: `${p.source.catalogue} catalogue`,
-                      catalogues: [p.source.catalogue === "Outdoor" ? "outdoor" : "indoor"],
-                    })
-                  }
-                >
-                  Request<span className="sheet__more">&nbsp;the {p.source.catalogue.toLowerCase()}</span>&nbsp;catalogue
                 </button>
               </div>
 

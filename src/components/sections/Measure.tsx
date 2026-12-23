@@ -147,8 +147,8 @@ export function Measure() {
             <span className="ln"><span>Shaped to the room.</span></span>
           </h2>
           <p className="m-lede pre" data-reveal>
-            Rectangles, squares and curves in aluminium profile, made to length; rings in eleven diameters; hexagons in
-            five sizes. Choose one and size it: the drawing follows, and the enquiry fills itself in.
+            Aluminium profiles made to length, rings in eleven diameters, hexagons in five sizes. Choose a shape and
+            size it.
           </p>
         </div>
 
@@ -318,7 +318,7 @@ export function Measure() {
                 type="button"
                 className="link-arrow"
                 data-enquire
-                onClick={() => openEnquiry({ topic: "Indoor catalogue", catalogues: ["indoor"] })}
+                onClick={() => openEnquiry({ topic: "Architecture catalogue", catalogues: ["indoor"] })}
               >
                 The catalogue
                 <svg viewBox="0 0 16 16" aria-hidden>
@@ -326,7 +326,6 @@ export function Measure() {
                 </svg>
               </button>
             </div>
-            <p className="mc-sum__note">Opens the enquiry with these choices filled in.</p>
           </div>
         </div>
       </div>

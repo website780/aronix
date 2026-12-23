@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { useReveal } from "@/lib/useReveal";
 import { CONTACT } from "@/content/homepage";
-import { EnquiryForm } from "@/components/enquiry/EnquiryForm";
+import { CatalogueForm, EnquiryForm } from "@/components/enquiry/EnquiryForm";
 
-/** Catalogues and enquiry, the page's close. */
+/** The showroom, the project form and the catalogue form: the page's close. */
 export function Contact() {
   const root = useRef<HTMLElement>(null);
+  const id = useId();
   useReveal(root);
 
   return (
@@ -20,8 +21,25 @@ export function Contact() {
               <span className="ln"><span>with Aronix.</span></span>
             </h2>
             <p className="c-lede pre" data-reveal>
-              Tell us about the space and what it needs. Ask for either catalogue while you’re here.
+              Tell us about the space and what it needs.
             </p>
+
+            <div className="c-centre pre" data-reveal>
+              <h3 className="c-sub">{CONTACT.centre.name}</h3>
+              <address>
+                {CONTACT.centre.address.map((l) => (
+                  <span key={l} className="block">
+                    {l}
+                  </span>
+                ))}
+              </address>
+              <a href={CONTACT.centre.map} target="_blank" rel="noopener noreferrer" className="link-arrow">
+                Get directions on Google Maps
+                <svg viewBox="0 0 16 16" aria-hidden>
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </a>
+            </div>
 
             <dl className="c-details pre" data-reveal>
               <div>
@@ -36,20 +54,19 @@ export function Contact() {
                   <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
                 </dd>
               </div>
-              <div>
-                <dt>Studio</dt>
-                <dd>
-                  {CONTACT.address.map((l) => (
-                    <span key={l} className="block">
-                      {l}
-                    </span>
-                  ))}
-                </dd>
-              </div>
             </dl>
           </div>
 
-          <EnquiryForm className="pre" labelledBy="contact-title" reveal compact />
+          <div className="c-card pre" data-reveal>
+            <h3 id={`${id}-project`} className="c-sub">
+              Project enquiry
+            </h3>
+            <EnquiryForm labelledBy={`${id}-project`} />
+            <h3 id={`${id}-catalogue`} className="c-sub c-sub--next">
+              Catalogue request
+            </h3>
+            <CatalogueForm labelledBy={`${id}-catalogue`} quiet />
+          </div>
         </div>
       </div>
     </section>

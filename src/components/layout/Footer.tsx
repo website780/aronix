@@ -3,9 +3,9 @@ import { CONTACT } from "@/content/homepage";
 import { EnquireButton } from "@/components/enquiry/EnquireButton";
 
 const COLUMNS = [
-  { title: "Indoor", links: [["COB downlights", "#range"], ["Lasers and wall washers", "#range"], ["Track and magnetic", "#range"], ["Strip, neon and profiles", "#range"]] },
-  { title: "Outdoor", links: [["Façade and wall", "#range"], ["Bollards and paths", "#range"], ["Pool and in-ground", "#range"], ["Street and post-top", "#range"]] },
-  { title: "Aronix", links: [["About", "#about"], ["Applications", "#applications"]] },
+  { title: "Architecture", range: "indoor", links: [["COB downlights", "#range"], ["Lasers and wall washers", "#range"], ["Track and magnetic", "#range"], ["Strip, neon and profiles", "#range"]] },
+  { title: "Landscape", range: "outdoor", links: [["Façade and wall", "#range"], ["Bollards and paths", "#range"], ["Pool and in-ground", "#range"], ["Street and post-top", "#range"]] },
+  { title: "Aronix", range: undefined, links: [["About", "#about"], ["Applications", "#applications"]] },
 ] as const;
 
 export function Footer() {
@@ -16,6 +16,15 @@ export function Footer() {
           <div className="ft-brand">
             <Logo className="ft-logo h-9 w-auto" />
             <p className="ft-line">Architectural LED lighting, designed and made in Mumbai.</p>
+            <address className="ft-contact ft-centre">
+              <span>{CONTACT.centre.name}</span>
+              {CONTACT.centre.address.map((l) => (
+                <span key={l}>{l}</span>
+              ))}
+              <a href={CONTACT.centre.map} target="_blank" rel="noopener noreferrer">
+                Get directions on Google Maps
+              </a>
+            </address>
             <p className="ft-contact">
               <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
               <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
@@ -27,14 +36,14 @@ export function Footer() {
               <ul>
                 {c.links.map(([label, href]) => (
                   <li key={label}>
-                    <a href={href} data-range={c.title === "Indoor" || c.title === "Outdoor" ? c.title.toLowerCase() : undefined}>
+                    <a href={href} data-range={c.range}>
                       {label}
                     </a>
                   </li>
                 ))}
                 {c.title === "Aronix" ? (
                   <li>
-                    <EnquireButton prefill={{ topic: "Indoor and outdoor catalogues", catalogues: ["indoor", "outdoor"] }}>Catalogues</EnquireButton>
+                    <EnquireButton prefill={{ topic: "Architecture and Landscape catalogues", catalogues: ["indoor", "outdoor"] }}>Catalogues</EnquireButton>
                   </li>
                 ) : null}
               </ul>

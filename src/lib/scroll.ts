@@ -8,6 +8,27 @@ export const setLenis = (l: Lenis | null) => {
 
 export const getLenis = () => instance;
 
+/**
+ * Hold the page still, behind the loader or a popup. Lenis hides the scrollbar while it is
+ * stopped, which would widen the page and nudge everything sideways, so its
+ * width is kept free as --sb (used in globals.css and by the 3D canvas).
+ */
+export function holdPage() {
+  if (!instance) return; // reduced motion: the scrollbar stays
+  if (!instance.isStopped) {
+    const de = document.documentElement;
+    de.style.setProperty("--sb", `${Math.max(0, window.innerWidth - de.clientWidth)}px`);
+  }
+  instance.stop();
+}
+
+/** Let the page go again, once the last popup has closed. */
+export function releasePage() {
+  if (document.querySelector("dialog[open]")) return;
+  instance?.start();
+  document.documentElement.style.removeProperty("--sb");
+}
+
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;

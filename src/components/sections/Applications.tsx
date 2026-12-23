@@ -19,7 +19,7 @@ const APP_TYPE: Record<string, ProjectType> = {
   workplace: "Workplace",
   facade: "Façade and landscape",
 };
-/** families drawn on a space's card; any more are counted in its header */
+/** families drawn for a space */
 const SHOW = 4;
 /** timeline units per space: the wipe to space k starts at STEP·k − 1.5 */
 const STEP = 2;
@@ -30,9 +30,9 @@ const still = () =>
  * Applications: five kinds of project, a screen each. The section is five
  * screens tall around a sticky, full-bleed stage. The page scrolls as usual
  * (nothing is pinned or locked); scrolling wipes the next space up over the
- * last, its lights come up as it settles, and its line, its brief and its
- * "specify the look" card change with it. The bar along the foot shows where
- * you are and jumps to any space.
+ * last, its lights come up as it settles, and its words and the families we
+ * would specify change with it. The lines along the foot show where you are
+ * and jump to any space.
  */
 export function Applications() {
   const root = useRef<HTMLElement>(null);
@@ -203,49 +203,44 @@ export function Applications() {
             <div key={a.id} className="ap-cap">
               <div className="ap-cap__head ap-rise">
                 <p className="ap-cap__tag">{a.name}</p>
-                <h3 className="ap-cap__title">{a.quote}</h3>
+                {/* a sentence to a line */}
+                <h3 className="ap-cap__title">
+                  {a.quote.split(/(?<=\.) /).map((line) => (
+                    <span key={line}>{line} </span>
+                  ))}
+                </h3>
               </div>
 
-              <div className="ap-cap__side ap-rise">
-                <p>{a.body}</p>
-                <button type="button" className="link-arrow" data-enquire onClick={() => openEnquiry({ topic: `${a.name} project`, type: APP_TYPE[a.id] })}>
-                  Discuss a{" "}
-                  {a.id === "facade" ? "landscape" : a.name.toLowerCase()}{" "}
-                  project
-                  <svg viewBox="0 0 16 16" aria-hidden>
-                    <path d="M3 8h10M9 4l4 4-4 4" />
-                  </svg>
-                </button>
-              </div>
-
-              <div className="ap-look ap-rise">
-                <div className="ap-look__head">
-                  <p>
-                    Specify the look
-                    <span>
-                      {fams.length} families
-                    </span>
-                  </p>
-                  <a href="#range">
-                    The range
+              <div className="ap-foot">
+                <div className="ap-cap__brief ap-rise">
+                  <p>{a.body}</p>
+                  <button type="button" className="link-arrow" data-enquire onClick={() => openEnquiry({ topic: `${a.name} project`, type: APP_TYPE[a.id] })}>
+                    Discuss a{" "}
+                    {a.id === "facade" ? "landscape" : a.name.toLowerCase()}{" "}
+                    project
                     <svg viewBox="0 0 16 16" aria-hidden>
                       <path d="M3 8h10M9 4l4 4-4 4" />
                     </svg>
-                  </a>
+                  </button>
                 </div>
-                <ul className="ap-look__list">
-                  {fams.slice(0, SHOW).map((f) => (
-                    <li key={f.id}>
-                      <a href="#range" data-family={f.id} className="ap-fam">
-                        {/* line drawings, as the client asked, not product photos */}
-                        <span className="ap-fam__plate">
+
+                <div className="ap-look ap-rise">
+                  <p className="ap-look__title">Specify the look</p>
+                  <ul className="ap-look__list">
+                    {fams.slice(0, SHOW).map((f) => (
+                      <li key={f.id}>
+                        <a href="#range" data-family={f.id} className="ap-fam">
+                          {/* line drawings, as the client asked, not product photos */}
                           <FamilyIcon id={f.id} />
-                        </span>
-                        <span className="ap-fam__name">{f.name}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                          <span className="ap-fam__name">
+                            <span className="ap-fam__long">{f.name}</span>
+                            <span className="ap-fam__short">{f.short}</span>
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
           );

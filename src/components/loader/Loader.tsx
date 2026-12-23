@@ -67,7 +67,7 @@ export function Loader() {
     <div
       ref={ref}
       aria-hidden
-      className="fixed inset-0 z-[100] grid place-items-center bg-maroon"
+      className="fixed inset-0 z-[100] grid place-items-center bg-maroon pr-[var(--sb,0px)]"
       style={{ clipPath: "inset(0% 0% 0% 0%)" }}
     >
       <div className="ld-inner flex flex-col items-center">

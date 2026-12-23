@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { setLenis } from "@/lib/scroll";
+import { holdPage, releasePage, setLenis } from "@/lib/scroll";
 import { useLight } from "@/lib/light-store";
 
 /** Lenis on GSAP's ticker, so ScrollTrigger and smooth scroll share one clock. */
@@ -23,13 +23,14 @@ export function SmoothScroll() {
     gsap.ticker.lagSmoothing(0);
 
     // hold the page still until the loader has gone
-    if (!useLight.getState().introDone) lenis.stop();
+    if (!useLight.getState().introDone) holdPage();
     const unsub = useLight.subscribe((s, prev) => {
-      if (s.introDone && !prev.introDone) lenis.start();
+      if (s.introDone && !prev.introDone) releasePage();
     });
 
     return () => {
       unsub();
+      releasePage();
       gsap.ticker.remove(tick);
       lenis.destroy();
       setLenis(null);

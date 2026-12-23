@@ -7,22 +7,27 @@ import {
   BEAMS,
   BODY_FINISHES,
   CCTS,
+  CONTROLS,
   CRIS,
   CUSTOMISER,
   DEFAULT_CONFIG,
-  DRIVERS,
   GROUPS,
   LENSES,
   MOUNTINGS,
   REFLECTOR_FINISHES,
+  TUNABLE,
+  TUNABLE_RANGE,
   WATTS,
-  describe,
+  canTune,
+  specification,
+  summary,
   type Config,
+  type ControlId,
   type GroupId,
+  type White,
 } from "@/content/anatomy";
 import { anatomyRuntime } from "@/lib/anatomy-runtime";
 import { useLight } from "@/lib/light-store";
-import { kelvinCss } from "@/lib/kelvin";
 import { AnatomyView } from "@/components/canvas/Stage";
 import { openEnquiry } from "@/lib/enquire";
 
@@ -31,7 +36,7 @@ type Mode = "exploded" | "installed";
 /**
  * The view that shows each option's change: the light (wattage, beam, Kelvin,
  * colour rendering) and the ceiling cut-out (mounting) installed and lit; the
- * finishes, lens and driver taken apart.
+ * finishes, lens and control taken apart.
  */
 const VIEW_FOR: Record<keyof Config, Mode> = {
   watt: "installed",
@@ -42,7 +47,9 @@ const VIEW_FOR: Record<keyof Config, Mode> = {
   body: "exploded",
   reflector: "exploded",
   lens: "exploded",
-  driver: "exploded",
+  control: "exploded",
+  white: "installed",
+  preview: "installed",
 };
 /** the view each group of options opens on */
 const VIEW_FOR_GROUP: Record<GroupId, Mode> = { light: "installed", design: "exploded", tech: "exploded" };
@@ -53,26 +60,29 @@ const COB = 3; // the COB's index in the rig's parts
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** a row of choices, one of them on */
+/** a row of words, one of them on */
 function Choice<T extends string | number>({
   label,
   options,
   value,
   onChange,
   format = (v) => String(v),
+  off,
 }: {
   label: string;
   options: readonly T[];
   value: T;
   onChange: (v: T) => void;
   format?: (v: T) => string;
+  /** an option the rest of the configuration rules out */
+  off?: (v: T) => boolean;
 }) {
   return (
     <div className="cz-field">
       <p className="cz-field__label">{label}</p>
-      <div role="radiogroup" aria-label={label} className="cz-opts">
+      <div role="radiogroup" aria-label={label} className="mc-seg">
         {options.map((o) => (
-          <button key={String(o)} type="button" role="radio" aria-checked={value === o} onClick={() => onChange(o)}>
+          <button key={String(o)} type="button" role="radio" aria-checked={value === o} disabled={off?.(o)} onClick={() => onChange(o)}>
             {format(o)}
           </button>
         ))}
@@ -110,10 +120,6 @@ function Steps({
         </span>
       </div>
       <div className="cz-slider">
-        <span>
-          {steps[0]}
-          {unit}
-        </span>
         <input
           id={id}
           type="range"
@@ -126,12 +132,33 @@ function Steps({
           className="range cz-range"
           style={{ ["--val" as string]: `${pct}%` }}
         />
-        <span>
-          {steps[steps.length - 1]}
-          {unit}
-        </span>
+        <div className="cz-slider__ends" aria-hidden>
+          <span>
+            {steps[0]}
+            {unit}
+          </span>
+          <span>
+            {steps[steps.length - 1]}
+            {unit}
+          </span>
+        </div>
       </div>
     </div>
+  );
+}
+
+const PREVIEW_STEPS = Array.from({ length: (TUNABLE.max - TUNABLE.min) / TUNABLE.step + 1 }, (_, i) => TUNABLE.min + i * TUNABLE.step);
+
+/** tunable white: the range the fitting supports, apart from the white the model is showing */
+function Tunable({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  return (
+    <>
+      <div className="cz-field cz-field__head">
+        <span className="cz-field__label">Supported range</span>
+        <span className="cz-field__value">{TUNABLE_RANGE}</span>
+      </div>
+      <Steps label="Preview temperature" steps={PREVIEW_STEPS} value={value} unit="K" onChange={onChange} />
+    </>
   );
 }
 
@@ -140,7 +167,7 @@ function Steps({
  * arrives; the visitor configures it in three groups (light performance,
  * design and optics, technology). Each choice turns the model to the view that
  * shows it: installed in a ceiling and lit at the chosen wattage, Kelvin and
- * beam, or taken apart for the finishes, lens and driver. The visitor can also
+ * beam, or taken apart for the finishes, lens and control. The visitor can also
  * switch views by hand, and sends the configuration as an enquiry.
  */
 export function Customiser() {
@@ -184,7 +211,7 @@ export function Customiser() {
       body: cfg.body,
       reflector: cfg.reflector,
       watt: cfg.watt,
-      cct: cfg.cct,
+      cct: cfg.white === "tunable" ? cfg.preview : cfg.cct,
       beam: cfg.beam,
       trimless: cfg.mounting === "Trimless",
     });
@@ -221,8 +248,11 @@ export function Customiser() {
         onEnter: () => {
           gsap.fromTo(".cz-title .ln > span", { yPercent: 110, y: 0 }, { yPercent: 0, duration: 1.3, stagger: 0.1, ease: "expo.out" });
           gsap.fromTo(".cz-reveal", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.06, ease: "expo.out", delay: 0.3 });
-          gsap.to(rt, { explode: 1, duration: 1.9, ease: "power3.inOut", delay: 0.25, overwrite: "auto" });
-          gsap.to(rt, { markers: 1, duration: 0.6, delay: 1.8, overwrite: "auto" });
+          // the model comes apart, unless a view was already picked; picking one stops it (show)
+          modeTl.current ??= gsap
+            .timeline()
+            .to(rt, { explode: 1, duration: 1.9, ease: "power3.inOut" }, 0.25)
+            .to(rt, { markers: 1, duration: 0.6 }, 1.8);
         },
       });
 
@@ -259,9 +289,14 @@ export function Customiser() {
     setCfg((c) => ({ ...c, [k]: v }));
     show(VIEW_FOR[k]);
   };
-  const pickGroup = (g: GroupId) => {
+  // a control that can't tune takes the fitting back to a fixed white
+  const setControl = (id: ControlId) => {
+    if (!canTune(id)) setCfg((c) => ({ ...c, white: "fixed" }));
+    set("control", id);
+  };
+  const pickGroup = (g: GroupId, view: Mode = VIEW_FOR_GROUP[g]) => {
     setGroup(g);
-    show(VIEW_FOR_GROUP[g]);
+    show(view);
   };
 
   // drag to turn the model
@@ -282,7 +317,7 @@ export function Customiser() {
     drag.current = null;
   };
 
-  const beamMax = Math.tan((BEAMS[BEAMS.length - 1] / 2) * (Math.PI / 180));
+  const widest = BEAMS[BEAMS.length - 1];
 
   return (
     <section ref={root} id="customise" aria-labelledby="cz-title" className="cz surface-white">
@@ -294,7 +329,6 @@ export function Customiser() {
             </span>
           ))}
         </h2>
-        <p className="cz-reveal pre cz__lede">{CUSTOMISER.lede}</p>
 
         <div role="tablist" aria-label="Options" className="cz-reveal pre cz-tabs">
           {GROUPS.map((g) => (
@@ -308,8 +342,8 @@ export function Customiser() {
               onClick={() => pickGroup(g.id)}
               className="cz-tab"
             >
-              <span className="cz-tab__n">{g.n}</span>
               {g.name}
+              {g.rest ? <span className="cz-tab__rest">{g.rest}</span> : null}
             </button>
           ))}
         </div>
@@ -323,28 +357,34 @@ export function Customiser() {
           {group === "light" ? (
             <>
               <Steps label="Wattage" steps={WATTS} value={cfg.watt} unit=" W" onChange={(v) => set("watt", v)} />
-              <div className="cz-beam">
-                <Steps label="Beam angle" steps={BEAMS} value={cfg.beam} unit="°" onChange={(v) => set("beam", v)} />
-                <div role="radiogroup" aria-label="Beam angle preview" className="cz-beams">
-                  {BEAMS.map((b) => {
-                    const r = Math.tan((b / 2) * (Math.PI / 180)) / beamMax;
-                    return (
-                      <button
-                        key={b}
-                        type="button"
-                        role="radio"
-                        aria-checked={cfg.beam === b}
-                        aria-label={`${b}° beam`}
-                        onClick={() => set("beam", b)}
-                        style={{ ["--d" as string]: `${Math.round(8 + 30 * r)}px`, ["--glow" as string]: kelvinCss(cfg.cct) } as CSSProperties}
-                      >
-                        <span />
-                      </button>
-                    );
-                  })}
+              <div className="cz-field">
+                <p className="cz-field__label">Beam angle</p>
+                <div role="radiogroup" aria-label="Beam angle" className="cz-beams">
+                  {BEAMS.map((b) => (
+                    <button
+                      key={b}
+                      type="button"
+                      role="radio"
+                      aria-checked={cfg.beam === b}
+                      onClick={() => set("beam", b)}
+                      style={{ ["--d" as string]: `${Math.round(6 + 32 * (b / widest))}px` } as CSSProperties}
+                    >
+                      <span aria-hidden />
+                      <span>{b}°</span>
+                    </button>
+                  ))}
                 </div>
               </div>
-              <Choice label="Colour temperature" options={CCTS} value={cfg.cct} onChange={(v) => set("cct", v)} format={(v) => `${v}K`} />
+              {cfg.white === "tunable" ? (
+                <div className="cz-field cz-field__head">
+                  <span className="cz-field__label">Colour temperature</span>
+                  <button type="button" className="cz-field__value cz-field__link" onClick={() => pickGroup("tech", "installed")}>
+                    Tunable, {TUNABLE_RANGE}
+                  </button>
+                </div>
+              ) : (
+                <Choice label="Colour temperature" options={CCTS} value={cfg.cct} onChange={(v) => set("cct", v)} format={(v) => `${v}K`} />
+              )}
               <Choice label="True colour (CRI)" options={CRIS} value={cfg.cri} onChange={(v) => set("cri", v)} />
             </>
           ) : null}
@@ -395,28 +435,37 @@ export function Customiser() {
           {group === "tech" ? (
             <>
               <div className="cz-field">
-                <p className="cz-field__label">LED chip</p>
-                <div className="cz-opts">
-                  <span className="cz-fixed">{CUSTOMISER.chip}</span>
-                </div>
+                <p className="cz-field__label">LED</p>
+                <p className="cz-field__value">{CUSTOMISER.chip}</p>
               </div>
-              <div className="cz-field">
-                <p className="cz-field__label">Driver and control</p>
-                <div role="radiogroup" aria-label="Driver and control" className="cz-opts cz-opts--list">
-                  {DRIVERS.map((d) => (
-                    <button key={d} type="button" role="radio" aria-checked={cfg.driver === d} onClick={() => set("driver", d)}>
-                      {d}
-                    </button>
-                  ))}
-                </div>
+              <Choice<ControlId>
+                label="Control"
+                options={CONTROLS.map((c) => c.id)}
+                value={cfg.control}
+                onChange={setControl}
+                format={(id) => CONTROLS.find((c) => c.id === id)!.label}
+              />
+              <div className="cz-stack">
+                <Choice<White>
+                  label="White light"
+                  options={["fixed", "tunable"]}
+                  value={cfg.white}
+                  onChange={(v) => set("white", v)}
+                  format={(v) => (v === "fixed" ? "Fixed" : "Tunable")}
+                  off={(v) => v === "tunable" && !canTune(cfg.control)}
+                />
+                {canTune(cfg.control) ? null : <p className="cz-field__note">Tunable white works with DALI, Bluetooth or Zigbee.</p>}
               </div>
+              {cfg.white === "tunable" ? <Tunable value={cfg.preview} onChange={(v) => set("preview", v)} /> : null}
             </>
           ) : null}
         </div>
 
         <div className="cz-reveal pre cz__foot">
           <p className="cz__sum" aria-live="polite">
-            {describe(cfg)}
+            {summary(cfg).map((line) => (
+              <span key={line}>{line}</span>
+            ))}
           </p>
           <button
             type="button"
@@ -425,7 +474,7 @@ export function Customiser() {
             onClick={() =>
               openEnquiry({
                 topic: `${CUSTOMISER.product}, configured`,
-                message: `${CUSTOMISER.product}: ${describe(cfg)}.`,
+                message: specification(cfg),
               })
             }
           >
@@ -454,7 +503,7 @@ export function Customiser() {
         <div ref={chipLabel} className="cz-chip" aria-hidden>
           <span className="cz-chip__dot" />
           <span className="cz-chip__line" />
-          <span className="cz-chip__text">{CUSTOMISER.chip} COB</span>
+          <span className="cz-chip__text">{CUSTOMISER.chip}</span>
         </div>
 
         <div role="radiogroup" aria-label="View" className="cz-reveal pre cz-view">

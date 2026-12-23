@@ -2,7 +2,7 @@
 
 | File | Source | Licence |
 |---|---|---|
-| `living-night.webp`, `living-night-1280.webp` | Pexels photo #23916869 — living room at night (the frozen /home-old hero) — https://www.pexels.com/photo/23916869/ | Pexels licence (free for commercial use, no attribution required) |
+| `living-night.webp`, `living-night-1280.webp` | Pexels photo #23916869 — living room at night (the frozen /home-2026-12-09 hero) — https://www.pexels.com/photo/23916869/ | Pexels licence (free for commercial use, no attribution required) |
 | `hotel-lobby.webp`, `hotel-lobby-1280.webp` | Pexels photo #17264519 — hotel lobby lounge, graded to evening for the hero — https://www.pexels.com/photo/17264519/ | Pexels licence (free for commercial use, no attribution required) |
 | `app-hospitality-1600.webp` | Pexels photo #29033154 — restaurant interior — https://www.pexels.com/photo/29033154/ | Pexels licence (free for commercial use, no attribution required) |
 | `app-retail-1600.webp` | Pexels photo #5531709 — boutique interior — https://www.pexels.com/photo/5531709/ | Pexels licence (free for commercial use, no attribution required) |

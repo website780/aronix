@@ -4,20 +4,21 @@ import { MobileMenu } from "@/components/layout/MobileMenu";
 import { EnquireButton } from "@/components/enquiry/EnquireButton";
 import type { EnquiryPrefill } from "@/lib/enquire";
 
-// Indoor/Outdoor/Smart Control become inner pages; for now they land on the homepage sections
+// Architecture and Landscape become inner pages; for now they land on the homepage sections.
+// The client's names (2026-12-22) for the indoor and outdoor halves of the range.
 const NAV = [
-  ["Indoor", "#range", "indoor"],
-  ["Outdoor", "#range", "outdoor"],
+  ["Architecture", "#range", "indoor"],
+  ["Landscape", "#range", "outdoor"],
   ["Applications", "#applications", undefined],
   ["About", "#about", undefined],
 ] as const;
 
-const CATALOGUES_PREFILL = { topic: "Indoor and outdoor catalogues", catalogues: ["indoor", "outdoor"] } satisfies EnquiryPrefill;
+const CATALOGUES_PREFILL = { topic: "Architecture and Landscape catalogues", catalogues: ["indoor", "outdoor"] } satisfies EnquiryPrefill;
 
 export function Header() {
   return (
     <header className="site-header fixed inset-x-0 top-0 z-50">
-      <div className="site-header__bar flex items-center justify-between px-5 md:px-10">
+      <div className="site-header__bar flex items-center justify-between">
         <Link href="/" aria-label="Aronix — home" className="site-logo">
           {/* 122 px wide: the brand book's minimum on screen is 120 */}
           <Logo className="h-[31px] w-auto" />

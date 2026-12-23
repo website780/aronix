@@ -5,7 +5,7 @@ export type ProjectType = (typeof PROJECT_TYPES)[number];
 
 /** What an enquire button already knows: the product, scheme or space it sits next to. */
 export type EnquiryPrefill = {
-  /** shown at the top of the popup and used in the email subject */
+  /** shown at the top of the popup */
   topic?: string;
   /** written into "About the project" */
   message?: string;

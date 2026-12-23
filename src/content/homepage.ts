@@ -23,7 +23,7 @@ export const APPLICATIONS: Application[] = [
     id: "hospitality",
     name: "Hospitality",
     quote: "Hospitality sells memory.",
-    body: "Warm vertical light, low glare and intimate scenes. Lower luminance invites conversation and slower time; soft vertical light helps people stay longer.",
+    body: "Warm vertical light, low glare and intimate scenes that invite conversation and slower time.",
     families: ["cob-downlights", "wall-washers", "magnetic", "profiles"],
     photo: "/images/applications/hospitality.webp",
   },
@@ -31,7 +31,7 @@ export const APPLICATIONS: Application[] = [
     id: "retail",
     name: "Retail",
     quote: "Retail sells clarity.",
-    body: "A crisp hierarchy: product first, circulation second. The right accent ratio makes premium products look premium without adding fixtures.",
+    body: "A crisp hierarchy: product first, circulation second, without adding fixtures.",
     families: ["track", "magnetic", "cob-downlights", "laser-linear"],
     photo: "/images/applications/retail.webp",
   },
@@ -39,7 +39,7 @@ export const APPLICATIONS: Application[] = [
     id: "residential",
     name: "Residential",
     quote: "Home is not a showroom. It is a rhythm.",
-    body: "Ambient for softness, task for the kitchen, vanity and study, accent for art and texture. Downlights make pools, not grids; let shadows exist.",
+    body: "Ambient for softness, task for the kitchen and study, accent for art and texture.",
     families: ["cob-downlights", "profiles", "strip-neon", "wall-washers"],
     photo: "/images/applications/residential.webp",
   },
@@ -47,7 +47,7 @@ export const APPLICATIONS: Application[] = [
     id: "workplace",
     name: "Workplace",
     quote: "Glare is not brightness. It's discomfort.",
-    body: "Neutral whites, 4000 K and up, sharpen focus and task accuracy. Deep-recess optics and anti-glare cones keep long hours comfortable.",
+    body: "Neutral whites at 4000 K and up, with deep-recess optics that keep long hours comfortable.",
     families: ["surface-cylinders", "profiles", "laser-linear", "cob-downlights"],
     photo: "/images/applications/workplace.webp",
   },
@@ -55,7 +55,7 @@ export const APPLICATIONS: Application[] = [
     id: "facade",
     name: "Façade and landscape",
     quote: "The path appears. The source disappears.",
-    body: "Outdoor luminaires that enhance architecture, guide movement and set a premium night-time mood, in warm 3000 K and up to IP68.",
+    body: "Luminaires that enhance architecture and guide movement, in warm 3000 K and up to IP68.",
     families: ["acuta", "varco", "orto", "passo", "acqua", "urbe"],
     photo: "/images/applications/facade.webp",
   },
@@ -98,19 +98,23 @@ export const GUIDE: GuideTopic[] = [
 ];
 
 // ---- why Aronix ----------------------------------------------------------------
+// \u2060 (word joiner) after a hyphen keeps the word from splitting at the line's end
 export const PROMISES = [
-  { id: "optics", title: "Optical discipline", body: "Precise beams and controlled cut-off, so light lands where it is meant to and nowhere else." },
+  { id: "optics", title: "Optical discipline", body: "Precise beams and controlled cut-\u2060off, so light lands where it is meant to and nowhere else." },
   { id: "comfort", title: "Visual comfort", body: "Minimal glare and calm ceilings: housings that recede and let materials, art and architecture lead." },
   { id: "stability", title: "Long-term stability", body: "Reliable drivers, consistent colour and durable finishes, so the project looks the same in year five." },
 ] as const;
 
-/** what the range covers, each with its headline figure */
+/**
+ * The feature cards, in the client's words (brief, 2026-12-22, p. 5). They ask for
+ * "DALI-compatible" here; DT6/DT8 and driver details stay with each fitting.
+ */
 export const WAYS = [
-  { id: "colour", figure: "95+", title: "True colour", body: "CRI 90+ and 95+ options across the COB range." },
+  { id: "colour", title: "True Colour", figure: "CRI 95+", body: "CRI 90+ and 95+ options on selected Aronix light fixtures." },
   // 5°: ACUTA Spectra and Infinity (Outdoor pp. 59–62); 8°: Noctis (Indoor); 120°: Flow, Rays, Optra, Moon
-  { id: "beam", figure: "5°–120°", title: "Every beam", body: "From 5° façade projectors and 8° spots to 120° wide, with elliptical and asymmetric optics." },
-  { id: "control", figure: "DT8", title: "Every control", body: "DALI DT6 and DT8, tunable white and one-touch scenes by app, panel or remote." },
-  { id: "custom", figure: "To size", title: "Customised profiles", body: "Curves, amoeba and honeycomb formations in aluminium extrusion, recessed or suspended." },
+  { id: "beam", title: "Beam Options", figure: "5°–120°", body: "From 5° façade projectors and 8° spots to 120° wide beams. Elliptical and asymmetric optics available." },
+  { id: "control", title: "Flexible Control", body: "Dimming, tunable white, Zigbee, Bluetooth and DALI-\u2060compatible options." },
+  { id: "custom", title: "Customised Profiles", figure: "Made to Size", body: "Custom aluminium profiles for recessed or suspended installation." },
 ] as const;
 
 // ---- projects (shown only once real ones exist) --------------------------------
@@ -128,18 +132,22 @@ export type Project = {
 /** Empty until the client sends real projects; the section renders nothing without them. */
 export const PROJECTS: Project[] = [];
 
-// ---- contact (catalogue back page) ---------------------------------------------
+// ---- contact (address and map listing: the client's brief, 2026-12-22, p. 6) ------
 export const CONTACT = {
   phone: "+91 91676 98274",
   phoneHref: "tel:+919167698274",
   email: "aronixled@gmail.com",
-  address: ["Unit BU/28, Vaishali Diamond Arch", "Mhatre Wadi Lane, off Balkrishna Tawde Road", "Dahisar (West), Mumbai 400068"],
+  centre: {
+    name: "Aronix Experience Centre",
+    address: ["31-F, Laxmi Industrial Estate, Link Road", "Lower Oshiwara, Andheri West, Mumbai 400053"],
+    map: "https://www.google.com/maps/search/?api=1&query=Aronix%20LED%20Products%20Experience%20Center&query_place_id=ChIJH7F5ZQ635zsR8v-77YKGb3Q",
+  },
 } as const;
 
+/** Architecture is the printed Indoor catalogue, Landscape the Outdoor one (both Oct 2026) */
 export const CATALOGUES = [
-  { id: "indoor", name: "Indoor 2026", pages: 193, cover: "/images/catalogue/indoor-cover.webp" },
-  { id: "outdoor", name: "Outdoor 2026", pages: 114, cover: "/images/catalogue/outdoor-cover.webp" },
+  { id: "indoor", name: "Architecture", pages: 193, cover: "/images/catalogue/indoor-cover.webp" },
+  { id: "outdoor", name: "Landscape", pages: 114, cover: "/images/catalogue/outdoor-cover.webp" },
 ] as const;
 
-export const ROLES = ["Architect", "Interior designer", "Lighting consultant", "Developer", "Contractor", "Other"] as const;
 export const PROJECT_TYPES = ["Hospitality", "Retail", "Residential", "Workplace", "Façade and landscape", "Other"] as const;

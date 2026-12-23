@@ -96,7 +96,7 @@ export function ControlDock({ className = "" }: { className?: string }) {
       </div>
 
       <p className="mt-4 hidden border-t border-line pt-4 text-[14px] leading-relaxed text-white/45 lg:block">
-        Tunable white over DALI DT8, Zigbee or Bluetooth · app, remote, touch panel or switch.
+        Tunable white over Zigbee, Bluetooth or DALI-{"\u2060"}compatible control · app, remote, touch panel or switch.
       </p>
     </div>
   );

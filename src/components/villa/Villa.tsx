@@ -167,9 +167,9 @@ export function Villa() {
         </h2>
         <div className="v-intro__more">
           <p className="v-reveal v-lede pre">
-            Seven kinds of outdoor light on one villa, all at 3000&nbsp;K. Drag the evening, or pick one to see its light.
+            Seven kinds of landscape light on one villa, all at 3000&nbsp;K. Drag the evening, or pick one.
           </p>
-          <button type="button" className="v-reveal v-enquire pre link-arrow" data-enquire onClick={() => openEnquiry({ topic: "Outdoor scheme: the villa", type: "Façade and landscape", message: body })}>
+          <button type="button" className="v-reveal v-enquire pre link-arrow" data-enquire onClick={() => openEnquiry({ topic: "Landscape scheme: the villa", type: "Façade and landscape", message: body })}>
             Enquire about this scheme
             <svg viewBox="0 0 16 16" aria-hidden>
               <path d="M3 8h10M9 4l4 4-4 4" />
@@ -228,7 +228,7 @@ export function Villa() {
           </div>
         </div>
 
-        <ul className="v-reveal v-series pre" aria-label="The outdoor lighting, by kind">
+        <ul className="v-reveal v-series pre" aria-label="Landscape lighting, by kind">
           {FIXTURES.map((x, i) => (
             <li key={x.id}>
               <button
@@ -256,7 +256,7 @@ export function Villa() {
         <aside className="v-card" data-side={CARD_SIDE[picked!]} aria-live="polite" aria-label={f.kind}>
           <div className="v-card__head">
             <div>
-              <p className="v-card__series">Outdoor lighting</p>
+              <p className="v-card__series">Landscape</p>
               <p className="v-card__name">{f.kind}</p>
               <p className="v-card__where">
                 Shown: {f.qty} × {f.shown}, {f.where.toLowerCase()}
@@ -283,7 +283,7 @@ export function Villa() {
               data-enquire
               onClick={() =>
                 openEnquiry({
-                  topic: `Outdoor: ${f.kind.toLowerCase()}`,
+                  topic: `Landscape: ${f.kind.toLowerCase()}`,
                   type: "Façade and landscape",
                   message: `We'd like to know more about Aronix ${f.kind.toLowerCase()}, with the datasheet, for a project.`,
                 })
@@ -292,7 +292,7 @@ export function Villa() {
               Enquire now
             </button>
           </div>
-          <p className="v-card__src">In the Outdoor catalogue · datasheets on request</p>
+          <p className="v-card__src">Datasheets on request</p>
         </aside>
       ) : null}
     </section>

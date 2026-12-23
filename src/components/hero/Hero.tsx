@@ -151,26 +151,32 @@ export function Hero() {
         <h1 className="sr-only">Aronix: architectural LED luminaires, designed and made in Mumbai</h1>
 
         {/* copy */}
-        <div className="copy-stack absolute inset-x-5 top-[15svh] md:inset-x-auto md:bottom-[12svh] md:left-24 md:top-auto md:max-w-[min(56vw,820px)]">
-          <div className="h-intro">
-            <p className="h-intro-in display !font-thin text-[length:var(--t-display)] text-white/90">
-              <span className="ln"><span>Light is not what we see.</span></span>
-              <span className="ln"><span>It is what we feel before we understand.</span></span>
+        <div className="h-copy">
+          <div className="h-intro h-intro-in">
+            <p className="h-title">
+              <span className="ln"><span>Where Light Meets</span></span>
+              <span className="ln"><span>Architecture.</span></span>
+            </p>
+            <p className="h-what">
+              <span className="ln"><span>Optics • Design • Engineering</span></span>
+            </p>
+            <p className="h-where">
+              <span className="ln"><span>India | Worldwide</span></span>
             </p>
           </div>
         </div>
 
         {/* the switch */}
-        <div className="h-switch absolute bottom-[12svh] right-1/2 translate-x-1/2 md:right-[8vw] md:translate-x-0">
+        <div className="h-switch absolute bottom-[17svh] md:bottom-[12svh] right-1/2 translate-x-1/2 md:right-[var(--page-x)] md:translate-x-0">
           <div className="h-switch-in pre flex flex-col items-center gap-5">
             <LightSwitch size="lg" label="Turn on the light" />
-            <p className="text-[13px] uppercase tracking-[0.14em] text-white/70">Turn on the light</p>
+            <p className="text-[length:var(--t-label)] text-white/85">Turn on the light</p>
           </div>
         </div>
 
         <div className="h-hint pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2" aria-hidden>
           <div className="h-hint-in pre flex flex-col items-center gap-3">
-            <span className="text-[13px] uppercase tracking-[0.14em] text-white/45">or scroll</span>
+            <span className="text-[length:var(--t-label)] text-white/60">or scroll</span>
             <span className="scroll-line" />
           </div>
         </div>

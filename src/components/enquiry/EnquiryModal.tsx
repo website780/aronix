@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CONTACT } from "@/content/homepage";
 import { ENQUIRE_EVENT, type EnquiryPrefill } from "@/lib/enquire";
-import { getLenis } from "@/lib/scroll";
-import { EnquiryForm } from "./EnquiryForm";
+import { holdPage, releasePage } from "@/lib/scroll";
+import { CatalogueForm, EnquiryForm } from "./EnquiryForm";
 
 /**
  * The enquiry popup every Enquire button opens (see openEnquiry). The oxblood
  * side says what the enquiry is about; the white side is the same form as the
- * Contact section, pre-filled with what the visitor was looking at.
+ * Contact section, pre-filled with what the visitor was looking at. A catalogue
+ * button opens the short catalogue form instead.
  */
 export function EnquiryModal() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -25,8 +26,8 @@ export function EnquiryModal() {
       setPrefill((e as CustomEvent<EnquiryPrefill>).detail ?? {});
       setRound((r) => r + 1);
       if (!d.open) {
+        holdPage();
         d.showModal();
-        getLenis()?.stop();
       }
       d.classList.remove("is-closing");
     };
@@ -34,10 +35,10 @@ export function EnquiryModal() {
     return () => window.removeEventListener(ENQUIRE_EVENT, onEnquire);
   }, []);
 
-  // start them on their name once the new form is in
+  // start them on the first field once the new form is in
   useEffect(() => {
     if (round === 0) return;
-    const id = window.setTimeout(() => dialog.current?.querySelector<HTMLInputElement>("input[name=name]")?.focus({ preventScroll: true }), 60);
+    const id = window.setTimeout(() => dialog.current?.querySelector<HTMLInputElement>(".c-form input.c-input")?.focus({ preventScroll: true }), 60);
     return () => window.clearTimeout(id);
   }, [round]);
 
@@ -54,20 +55,19 @@ export function EnquiryModal() {
   }, []);
 
   const { topic } = prefill;
+  const catalogue = Boolean(prefill.catalogues?.length);
 
   return (
     <dialog
       ref={dialog}
-      className="eq"
+      className={catalogue ? "eq eq--short" : "eq"}
       aria-labelledby="eq-title"
       onCancel={(e) => {
         e.preventDefault();
         close();
       }}
-      onClose={() => {
-        // the spec sheet may still be open underneath and keeps the page held
-        if (!document.querySelector("dialog[open]")) getLenis()?.start();
-      }}
+      // the spec sheet may still be open underneath and keeps the page held
+      onClose={releasePage}
       onClick={(e) => e.target === e.currentTarget && close()}
     >
       <div className="eq__panel">
@@ -78,17 +78,19 @@ export function EnquiryModal() {
         </button>
 
         <aside className="eq__side surface-brand">
-          <p className="eq__eyebrow">Enquiry</p>
+          <p className="eq__eyebrow">{catalogue ? "Catalogue" : "Enquiry"}</p>
           <h2 id="eq-title" className="eq__title">
-            Start a project with Aronix.
+            {catalogue ? "Request a catalogue." : "Start a project with Aronix."}
           </h2>
-          {topic ? (
+          {catalogue ? (
+            <p className="eq__lede">Architecture covers indoor lighting, Landscape covers outdoor.</p>
+          ) : topic ? (
             <p className="eq__topic">
               <span>About</span>
               {topic}
             </p>
           ) : (
-            <p className="eq__lede">Tell us about the space and what it needs. Ask for either catalogue while you’re here.</p>
+            <p className="eq__lede">Tell us about the space and what it needs.</p>
           )}
           <dl className="eq__contact">
             <div>
@@ -107,7 +109,11 @@ export function EnquiryModal() {
         </aside>
 
         <div className="eq__main surface-white" data-lenis-prevent>
-          <EnquiryForm key={round} prefill={prefill} labelledBy="eq-title" className="eq__form" compact />
+          {catalogue ? (
+            <CatalogueForm key={round} prefill={prefill} labelledBy="eq-title" className="eq__form" />
+          ) : (
+            <EnquiryForm key={round} prefill={prefill} labelledBy="eq-title" className="eq__form" />
+          )}
         </div>
       </div>
     </dialog>

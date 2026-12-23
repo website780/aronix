@@ -1,7 +1,8 @@
 /**
  * Product customisation — the COB downlight configurator. Options as listed
- * by Aronix in the website brief (client-brief/2026-12-21, page 8). The 3D
- * model is the Pinnacle COB from the indoor catalogue.
+ * by Aronix in the website brief (client-brief/2026-12-21, page 8) and
+ * regrouped after its review of 2026-12-22 (page 3). The 3D model is the
+ * Pinnacle COB from the indoor catalogue (pp. 49–50).
  */
 
 export type PartId = "trim" | "reflector" | "optic" | "cob" | "heatsink" | "driver";
@@ -10,24 +11,27 @@ export type BodyFinish = "black" | "white";
 export type ReflectorFinish = "chrome" | "black" | "matte-white" | "matte-black";
 
 export const CUSTOMISER = {
-  title: ["Customised to", "your vision."],
-  lede: "From wattage to the finest optical detail, configure your COB downlight to suit your project.",
+  title: ["Configure your", "COB downlight."],
   product: "COB downlight",
-  chip: "Bridgelux",
+  /** the client's name for the LED: no chip maker is named on the site */
+  chip: "Precision COB LED",
 };
 
+/** `rest` is dropped where three full names don't fit side by side (narrow phones) */
 export const GROUPS = [
-  { id: "light", n: "01", name: "Light performance" },
-  { id: "design", n: "02", name: "Design & optics" },
-  { id: "tech", n: "03", name: "Technology" },
+  { id: "light", name: "Light", rest: " performance" },
+  { id: "design", name: "Design", rest: " & optics" },
+  { id: "tech", name: "Technology", rest: "" },
 ] as const;
 export type GroupId = (typeof GROUPS)[number]["id"];
 
 /** wattage slider, 7 W to 24 W, in the catalogue's steps */
 export const WATTS = [7, 12, 15, 18, 24];
-/** beam angle slider, 5° to 55°, each with a preview */
+/** beam angles, each drawn as a circle that grows with it */
 export const BEAMS = [5, 15, 24, 38, 55];
 export const CCTS = [2700, 3000, 4000, 6500];
+/** tunable white: the range the catalogue gives its COB fittings (Indoor 2026, PDF p. 23), in the preview's steps */
+export const TUNABLE = { min: 1800, max: 4000, step: 100 };
 export const CRIS = [80, 90, 95];
 
 export const BODY_FINISHES: { id: BodyFinish; label: string; swatch: string }[] = [
@@ -45,27 +49,31 @@ export const REFLECTOR_FINISHES: { id: ReflectorFinish; label: string; swatch: s
 export const LENSES = ["Softening", "Penetration", "Elliptical"] as const;
 export const MOUNTINGS = ["Trim", "Trimless"] as const;
 
-export const DRIVERS = [
-  "On/Off",
-  "TRIAC Dimmable",
-  "DALI Dimmable (DT6)",
-  "Bluetooth",
-  "Zigbee",
-  "CCT Tunable – Bluetooth",
-  "CCT Tunable – Zigbee",
-  "CCT Tunable – DALI Compatible (DT8)",
+/** how the fitting is controlled; tunable white needs one that can carry a second channel */
+export const CONTROLS = [
+  { id: "onoff", label: "On/Off", tunable: false },
+  { id: "triac", label: "TRIAC", tunable: false },
+  { id: "dali", label: "DALI", tunable: true },
+  { id: "bluetooth", label: "Bluetooth", tunable: true },
+  { id: "zigbee", label: "Zigbee", tunable: true },
 ] as const;
+export type ControlId = (typeof CONTROLS)[number]["id"];
+export type White = "fixed" | "tunable";
 
 export type Config = {
   watt: number;
   beam: number;
+  /** the fixed white's temperature */
   cct: number;
   cri: number;
   body: BodyFinish;
   reflector: ReflectorFinish;
   lens: (typeof LENSES)[number];
   mounting: (typeof MOUNTINGS)[number];
-  driver: (typeof DRIVERS)[number];
+  control: ControlId;
+  white: White;
+  /** tunable white: the temperature the model is showing, not part of the specification */
+  preview: number;
 };
 
 export const DEFAULT_CONFIG: Config = {
@@ -77,23 +85,49 @@ export const DEFAULT_CONFIG: Config = {
   reflector: "chrome",
   lens: "Softening",
   mounting: "Trim",
-  driver: "DALI Dimmable (DT6)",
+  control: "dali",
+  white: "fixed",
+  preview: 3000,
 };
 
-/** the configuration in one line, for the summary and the enquiry */
-export function describe(c: Config): string {
-  const body = BODY_FINISHES.find((f) => f.id === c.body)?.label ?? c.body;
-  const refl = REFLECTOR_FINISHES.find((f) => f.id === c.reflector)?.label ?? c.reflector;
+export const canTune = (id: ControlId) => CONTROLS.find((c) => c.id === id)?.tunable ?? false;
+export const TUNABLE_RANGE = `${TUNABLE.min}–${TUNABLE.max}K`;
+
+const label = <T extends { id: string; label: string }>(list: readonly T[], id: string) => list.find((x) => x.id === id)?.label ?? id;
+
+/** DT6 dims a fixed white, DT8 also tunes it; "DALI-compatible" is the client's wording */
+function control(c: Config): string {
+  if (c.control === "triac") return "TRIAC dimming";
+  if (c.control === "dali") return `DALI-compatible (${c.white === "tunable" ? "DT8" : "DT6"})`;
+  return label(CONTROLS, c.control);
+}
+
+/** the configuration in three short lines, one per group of options */
+export function summary(c: Config): string[] {
   return [
-    `${c.watt} W`,
-    `${c.beam}° beam`,
-    `${c.cct}K`,
-    `CRI ${c.cri}`,
-    `${body} body`,
-    `${refl.toLowerCase()} reflector`,
-    `${c.lens.toLowerCase()} lens`,
-    c.mounting.toLowerCase(),
-    `${CUSTOMISER.chip} COB`,
-    c.driver,
-  ].join(" · ");
+    [`${c.watt} W`, `${c.beam}° beam`, c.white === "tunable" ? `Tunable ${TUNABLE_RANGE}` : `${c.cct}K`, `CRI ${c.cri}`].join("\u00a0· "),
+    [
+      `${label(BODY_FINISHES, c.body)} body`,
+      `${label(REFLECTOR_FINISHES, c.reflector).toLowerCase()} reflector`,
+      `${c.lens.toLowerCase()} lens`,
+      c.mounting.toLowerCase(),
+    ].join("\u00a0· "),
+    `${CUSTOMISER.chip} · ${control(c)}`,
+  ];
+}
+
+/** the configuration written out for the enquiry, a line per choice */
+export function specification(c: Config): string {
+  return [
+    `Wattage: ${c.watt} W`,
+    `Beam angle: ${c.beam}°`,
+    ...(c.white === "tunable"
+      ? [`Colour temperature: tunable white, ${TUNABLE_RANGE}`, `Preview temperature: ${c.preview}K`]
+      : [`Colour temperature: ${c.cct}K`]),
+    `CRI: ${c.cri}`,
+    `Finish: ${label(BODY_FINISHES, c.body).toLowerCase()} body, ${label(REFLECTOR_FINISHES, c.reflector).toLowerCase()} reflector`,
+    `Lens and mounting: ${c.lens.toLowerCase()}, ${c.mounting.toLowerCase()}`,
+    `LED: ${CUSTOMISER.chip}`,
+    `Control: ${control(c)}`,
+  ].join("\n");
 }

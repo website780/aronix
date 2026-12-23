@@ -10,15 +10,13 @@ const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matche
 const SIDES = [
   {
     id: "indoor",
-    kicker: "Architecture",
-    title: "Indoor lighting",
+    title: "Architecture",
     body: "Downlights, spotlights, linear profiles and magnetic systems.",
     link: "Explore Architecture",
   },
   {
     id: "outdoor",
-    kicker: "Landscape",
-    title: "Outdoor lighting",
+    title: "Landscape",
     body: "Bollards, garden spikes, façade and underwater lighting.",
     link: "Explore Landscape",
   },
@@ -113,7 +111,6 @@ export function BrandIntro() {
             <div className="i-split">
               {SIDES.map((c) => (
                 <div key={c.id} className="i-col pre">
-                  <p className="i-col__kicker">{c.kicker}</p>
                   <h3 className="i-col__title">{c.title}</h3>
                   <p className="i-col__body">{c.body}</p>
                   <a href="#range" data-range={c.id} className="link-arrow">

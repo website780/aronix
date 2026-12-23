@@ -16,8 +16,8 @@ import { EnquiryModal } from "@/components/enquiry/EnquiryModal";
  * The homepage, in the order of the client's brief (2026-12-21): the Smart
  * Control scenes, the villa after sunset, the applications, the downlight
  * customiser and the brand, then the range, made to measure, projects, why
- * Aronix, and the enquiry. Earlier versions stay frozen at /home-old and
- * /home-2026-12-21.
+ * Aronix, and the enquiry. Earlier versions stay frozen at /home-old (23 Dec),
+ * /home-2026-12-21 and /home-2026-12-09.
  */
 export default function Home() {
   return (

@@ -50,6 +50,7 @@ export default function StageCanvas() {
       style={{
         position: "fixed",
         inset: 0,
+        width: "calc(100% - var(--sb, 0px))", // keeps its size behind a popup
         zIndex: 0,
         pointerEvents: "none",
         opacity: visible ? 1 : 0,

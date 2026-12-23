@@ -11,9 +11,9 @@ const o = (v: number) => ({ "--o": v }) as CSSProperties;
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Why Aronix: the catalogue's three promises as wide rows, each with a line
- * pictogram of what it means in light, then four figures from the range on a
- * flat ink band. The light in each pictogram comes on as its row scrolls in.
+ * Why Aronix: the catalogue's three promises side by side, each with a line
+ * pictogram of what it means in light, then the client's four feature cards on
+ * one white panel. The light in each pictogram comes on as it scrolls in.
  */
 export function Why() {
   const root = useRef<HTMLElement>(null);
@@ -64,12 +64,12 @@ export function Why() {
           ))}
         </ul>
 
-        <ul className="w-band" aria-label="What the range covers">
+        <ul className="w-band" aria-label="What the range offers">
           {WAYS.map((w) => (
             <li key={w.id} className="w-cap pre" data-batch>
               <Pictogram id={w.id} />
-              <p className="w-cap__num">{w.figure}</p>
               <h3 className="w-cap__title">{w.title}</h3>
+              {"figure" in w ? <p className="w-cap__num">{w.figure}</p> : null}
               <p className="w-cap__body">{w.body}</p>
             </li>
           ))}
