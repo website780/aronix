@@ -4206,10 +4206,11 @@ main > section:not(.hero, .villa, .cz) {
   }
   /* two fields don't need the whole screen; high up, clear of the keyboard */
   .eq--short {
+    --top: max(16px, min(24dvh - 74px, 6rem)); /* 16px on a phone held sideways */
     width: calc(100vw - 32px);
     height: fit-content;
-    max-height: calc(100dvh - 32px);
-    margin: min(12dvh, 6rem) auto auto;
+    max-height: calc(100dvh - var(--top) - 16px);
+    margin: var(--top) auto auto;
     border-radius: 6px;
   }
   @starting-style {
@@ -4251,7 +4252,7 @@ main > section:not(.hero, .villa, .cz) {
   /* as tall as its two fields: the form no longer shares out a full screen */
   .eq--short .eq__panel {
     height: auto;
-    max-height: calc(100dvh - 32px);
+    max-height: calc(100dvh - var(--top) - 16px);
   }
   .eq--short .eq__main {
     flex: 0 1 auto;
