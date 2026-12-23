@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { gsap, useGSAP } from "@/legacy/home-old/lib/gsap";
 import { useLight } from "@/legacy/home-old/lib/light-store";
-import { MARK_PATHS } from "@/legacy/home-old/components/brand/Logo";
+import { STACKED_MARK, STACKED_VIEWBOX, STACKED_WORD } from "@/legacy/home-old/components/brand/Logo";
 
 /**
  * The monogram is drawn like a laser line while the counter warms from
@@ -30,12 +30,7 @@ export function Loader() {
         .timeline()
         .to(paths, { strokeDashoffset: 0, duration: 1.3, ease: "power2.inOut", stagger: 0.18 })
         .to(paths, { fillOpacity: 1, duration: 0.6, ease: "power1.out" }, "-=0.25")
-        .fromTo(
-          ".ld-word",
-          { opacity: 0, letterSpacing: "0.95em" },
-          { opacity: 1, letterSpacing: "0.55em", duration: 1.1, ease: "power2.out" },
-          "-=0.7",
-        );
+        .to(".ld-word", { opacity: 1, duration: 0.9, ease: "power2.out" }, "-=0.5");
       gsap.to(counter, { k: 2900, duration: 1.9, ease: "power1.inOut", onUpdate: paint });
 
       const minTime = new Promise((r) => setTimeout(r, reduce ? 0 : 2000));
@@ -72,25 +67,23 @@ export function Loader() {
     <div
       ref={ref}
       aria-hidden
-      className="fixed inset-0 z-[100] grid place-items-center bg-ink"
+      className="fixed inset-0 z-[100] grid place-items-center bg-maroon"
       style={{ clipPath: "inset(0% 0% 0% 0%)" }}
     >
       <div className="ld-inner flex flex-col items-center">
-        <svg
-          className="ld-mark h-14 w-14 text-bone"
-          viewBox="83.7432 417.5775 231.44 231.44"
-          fill="currentColor"
-          stroke="currentColor"
-          strokeWidth={4}
-        >
-          {MARK_PATHS.map((p) => (
-            <path key={p.d} {...p} pathLength={1} />
-          ))}
+        <svg className="h-auto w-[132px] text-limestone" viewBox={STACKED_VIEWBOX} fill="currentColor">
+          <g className="ld-mark" stroke="currentColor" strokeWidth={5}>
+            {STACKED_MARK.map((p) => (
+              <path key={p.d} {...p} pathLength={1} />
+            ))}
+          </g>
+          <g className="ld-word opacity-0">
+            {STACKED_WORD.map((p) => (
+              <path key={p.d} {...p} fillRule="evenodd" />
+            ))}
+          </g>
         </svg>
-        <p className="ld-word mt-8 pl-[0.55em] text-[11px] font-medium uppercase tracking-[0.55em] text-bone opacity-0">
-          Aronix
-        </p>
-        <p className="ld-k mt-3 text-[10px] tabular-nums tracking-[0.3em] text-bone/45">1800K</p>
+        <p className="ld-k mt-9 text-[13px] tabular-nums tracking-[0.14em] text-limestone/70">1800K</p>
       </div>
     </div>
   );

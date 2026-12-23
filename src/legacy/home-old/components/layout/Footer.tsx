@@ -1,18 +1,52 @@
 import { Logo } from "@/legacy/home-old/components/brand/Logo";
+import { CONTACT } from "@/legacy/home-old/content/homepage";
+import { EnquireButton } from "@/legacy/home-old/components/enquiry/EnquireButton";
+
+const COLUMNS = [
+  { title: "Indoor", links: [["COB downlights", "#range"], ["Lasers and wall washers", "#range"], ["Track and magnetic", "#range"], ["Strip, neon and profiles", "#range"]] },
+  { title: "Outdoor", links: [["Façade and wall", "#range"], ["Bollards and paths", "#range"], ["Pool and in-ground", "#range"], ["Street and post-top", "#range"]] },
+  { title: "Aronix", links: [["About", "#about"], ["Applications", "#applications"]] },
+] as const;
 
 export function Footer() {
   return (
-    <footer className="relative z-10 border-t border-line bg-ink px-5 py-14 md:px-10">
-      <div className="mx-auto flex max-w-[1400px] flex-col gap-8 md:flex-row md:items-end md:justify-between">
-        <div>
-          <Logo className="h-5 w-auto text-bone" />
-          <p className="mt-5 max-w-xs text-[13px] font-light leading-relaxed text-bone/50">
-            Architectural lighting, designed and made in Mumbai since 2014.
-          </p>
+    <footer className="site-footer surface-brand relative z-10">
+      <div className="mx-auto max-w-[1400px] px-5 md:px-10">
+        <div className="ft-grid">
+          <div className="ft-brand">
+            <Logo className="ft-logo h-9 w-auto" />
+            <p className="ft-line">Architectural LED lighting, designed and made in Mumbai.</p>
+            <p className="ft-contact">
+              <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
+              <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+            </p>
+          </div>
+          {COLUMNS.map((c) => (
+            <nav key={c.title} aria-label={c.title} className="ft-col">
+              <p className="ft-title">{c.title}</p>
+              <ul>
+                {c.links.map(([label, href]) => (
+                  <li key={label}>
+                    <a href={href} data-range={c.title === "Indoor" || c.title === "Outdoor" ? c.title.toLowerCase() : undefined}>
+                      {label}
+                    </a>
+                  </li>
+                ))}
+                {c.title === "Aronix" ? (
+                  <li>
+                    <EnquireButton prefill={{ topic: "Indoor and outdoor catalogues", catalogues: ["indoor", "outdoor"] }}>Catalogues</EnquireButton>
+                  </li>
+                ) : null}
+              </ul>
+            </nav>
+          ))}
         </div>
-        <p className="text-[11px] uppercase tracking-[0.28em] text-bone/35">
-          Prototype · stock photography from Pexels
-        </p>
+        <div className="ft-base">
+          <p>© 2026 Aronix. All rights reserved.</p>
+          <a href="#lights-on" className="ft-top">
+            Back to top <span aria-hidden>↑</span>
+          </a>
+        </div>
       </div>
     </footer>
   );

@@ -4,14 +4,8 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef } from "react";
 import { gsap } from "@/legacy/home-old/lib/gsap";
 import { getLenis } from "@/legacy/home-old/lib/scroll";
-import {
-  APPLICATIONS,
-  ENQUIRY_EMAIL,
-  MOUNTINGS,
-  productDatasheet,
-  productImage,
-  type Product,
-} from "@/legacy/home-old/content/catalogue";
+import { openEnquiry } from "@/legacy/home-old/lib/enquire";
+import { APPLICATIONS, MOUNTINGS, productImage, type Product } from "@/legacy/home-old/content/catalogue";
 
 type Props = {
   product: Product | null;
@@ -24,6 +18,8 @@ type Props = {
 
 const appLabel = (id: string) => APPLICATIONS.find((a) => a.id === id)?.label ?? id;
 const mountLabel = (id: string) => MOUNTINGS.find((m) => m.id === id)?.label ?? id;
+/** the client keeps installation detail (cut-outs) for the datasheet, which is on request */
+const shownSpec = ([k]: readonly [string, string]) => !/^cut-?out/i.test(k);
 
 /**
  * The spec sheet: a modal panel from the right. Esc, the close button or a
@@ -91,7 +87,7 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
         {p ? (
           <>
             <div className="sheet__bar">
-              <span className="readout text-bone/50">
+              <span className="readout text-fg/70">
                 {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
               </span>
               <div className="flex items-center gap-2">
@@ -108,6 +104,8 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
             </div>
 
             <div ref={body} className="sheet__body">
+              {/* the photo beside the name, so the whole sheet fits one screen */}
+              <div className="sheet__head">
               <div className="sheet__stage">
                 <span className="sheet__glow" aria-hidden />
                 <Image
@@ -123,19 +121,22 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
                 {p.isNew ? <span className="f-new">New</span> : null}
               </div>
 
-              <p className="eyebrow mt-8 !text-[10px]">
+              <div className="sheet__id">
+              <p className="eyebrow">
                 {mountLabel(p.mounting)} · {p.family}
               </p>
-              <h2 id="sheet-title" className="display mt-3 text-[clamp(2rem,3.2vw,2.8rem)]">
+              <h2 id="sheet-title" className="sheet__title display mt-2 text-[length:var(--t-title)]">
                 {p.name}
               </h2>
-              <p className="mt-3 text-[13px] font-light text-bone/60">
+              <p className="sheet__for mt-2 text-[length:var(--t-note)]">
                 For {p.applications.map(appLabel).join(" · ").toLowerCase()}
               </p>
+              </div>
+              </div>
 
               <dl className="sheet__specs">
-                {p.specs.map(([k, v]) => (
-                  <div key={k} className="sheet__row">
+                {p.specs.filter(shownSpec).map(([k, v]) => (
+                  <div key={k} className={`sheet__row${v.length > 34 ? " sheet__row--wide" : ""}`}>
                     <dt>{k}</dt>
                     <dd>{v}</dd>
                   </div>
@@ -143,26 +144,36 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
               </dl>
 
               <div className="sheet__actions">
-                <a className="btn-lamp" href={productDatasheet(p.id)} target="_blank" rel="noopener">
-                  <svg viewBox="0 0 16 16" aria-hidden className="h-4 w-4">
-                    <path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10" />
-                  </svg>
-                  Datasheet
-                  <span className="btn-lamp__meta">
-                    PDF · {p.datasheet.pages} {p.datasheet.pages > 1 ? "pages" : "page"} · {p.datasheet.kb} KB
-                  </span>
-                </a>
-                <a
-                  className="btn-ghost"
-                  href={`mailto:${ENQUIRY_EMAIL}?subject=${encodeURIComponent(`Project enquiry: ${p.name}`)}`}
+                <button
+                  type="button"
+                  className="btn-lamp"
+                  data-enquire
+                  onClick={() =>
+                    openEnquiry({
+                      topic: `${p.name}, ${p.family}`,
+                      message: `We'd like to know more about the ${p.name} (${p.family}), with its datasheet, for a project.`,
+                    })
+                  }
                 >
-                  Enquire for a project
-                </a>
+                  Enquire now
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  data-enquire
+                  onClick={() =>
+                    openEnquiry({
+                      topic: `${p.source.catalogue} catalogue`,
+                      catalogues: [p.source.catalogue === "Outdoor" ? "outdoor" : "indoor"],
+                    })
+                  }
+                >
+                  Request<span className="sheet__more">&nbsp;the {p.source.catalogue.toLowerCase()}</span>&nbsp;catalogue
+                </button>
               </div>
 
-              <p className="mt-6 text-[11px] leading-relaxed text-bone/40">
-                From the Aronix {p.source.catalogue} catalogue, 2026 · p. {p.source.pages}. Specifications may change; confirm
-                with the datasheet before ordering.
+              <p className="sheet__note mt-4 text-[length:var(--t-ui)] leading-relaxed">
+                Aronix {p.source.catalogue} catalogue 2026, p. {p.source.pages}. Datasheets on request.
               </p>
             </div>
           </>

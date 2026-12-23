@@ -3,15 +3,10 @@
  * frame loop. Plain mutable object on purpose — no React re-renders.
  */
 export const heroRuntime = {
-  /** 0..1 how much of the linear profile has lit up */
-  draw: 0,
-  /** ignition of each downlight (ROOM.downlights order) */
-  d0: 0,
-  d1: 0,
-  d2: 0,
-  d3: 0,
-  d4: 0,
-  d5: 0,
+  /** 0..1 the dark bedroom's own light coming up */
+  on: 0,
+  /** 0..1 the opening film (or the curtains parting) into Morning */
+  curtain: 0,
   /** slow pull-back of the camera */
   zoom: 1.14,
 };

@@ -422,8 +422,10 @@ const PLACES = {
 
 /** where each series' marker sits */
 const ANCHORS = [
-  v3(PLACES.solis[0], 2.1, 0.1),
-  v3(PLACES.varco[1], 1.85, 0.12),
+  // SERA: centred over the door, between its two lamps, so neither lamp wears the dot
+  v3((PLACES.solis[0] + PLACES.solis[1]) / 2, 3.0, 0.1),
+  // VARCO: under the row, on the pier between the middle two, so no one fitting wears the dot
+  v3((PLACES.varco[1] + PLACES.varco[2]) / 2, 1.0, 0.12),
   v3(PLACES.altis[2][0], 0.78, PLACES.altis[2][1]),
   v3(0.2, 0.25, 0.7),
   v3(PLACES.tree[0], 0.2, PLACES.tree[1]),

@@ -9,3 +9,5 @@ export const AnatomyView = dynamic(() => import("../anatomy/AnatomyView"), { ssr
 export const BeamView = dynamic(() => import("../beam/BeamView"), { ssr: false });
 export const TrackView = dynamic(() => import("../track/TrackView"), { ssr: false });
 export const VillaView = dynamic(() => import("../villa/VillaView"), { ssr: false });
+export const BuildingView = dynamic(() => import("../building/BuildingView"), { ssr: false });
+export const ProfileView = dynamic(() => import("../made-to-size/ProfileView"), { ssr: false });

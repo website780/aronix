@@ -257,7 +257,7 @@ export const PRODUCTS: Product[] = [
     specs: [
       ["Profile", "Aluminium, 35 × 75 or 50 × 75 mm"],
       ["Formats", "Suspended rectangle, square or curve · recessed curve, 50 × 35 mm"],
-      ["Diffuser", "High-efficiency opal · prismatic (glareless) · honeycomb"],
+      ["Diffuser", "Imported · prismatic (glareless) · German high-efficiency"],
       ["Colour temperature", "Fixed or tunable"],
       ["Length", "Made to size"],
     ],
@@ -344,7 +344,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "solis-wall-lamp",
     name: "Solis Wall Lamp",
-    family: "Sera series",
+    family: "Wall lights",
     mounting: "outdoor",
     applications: ["landscape", "hospitality"],
     img: { w: 541, h: 207 },
@@ -365,7 +365,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "altis-bollard",
     name: "Altis Bollard",
-    family: "Orto series",
+    family: "Bollards",
     mounting: "outdoor",
     applications: ["landscape", "hospitality", "residential"],
     img: { w: 55, h: 393 },
@@ -386,7 +386,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "spectra",
     name: "Spectra",
-    family: "Acuta series",
+    family: "Façade projectors",
     mounting: "outdoor",
     applications: ["landscape"],
     img: { w: 207, h: 219 },
@@ -406,7 +406,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "torque",
     name: "Torque",
-    family: "Passo series · In-ground",
+    family: "In-ground uplights",
     mounting: "outdoor",
     applications: ["landscape"],
     img: { w: 158, h: 230 },
@@ -424,5 +424,31 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-export const productImage = (id: string) => `/images/products/${id}.webp`;
+export const productImage = (id: string) => `/home-old/images/products/${id}.webp`;
 export const productDatasheet = (id: string) => `/datasheets/${id}.pdf`;
+
+/**
+ * Which range family (content/range.ts) each luminaire belongs to, so the
+ * range tiles can filter the index. Outdoor series take their catalogue name.
+ */
+const GROUP: Record<string, string> = {
+  "pinnacle-cob": "cob-downlights",
+  "zenium-trimless": "cob-downlights",
+  "deep-dark": "cob-downlights",
+  "magic-pro": "cob-downlights",
+  "nox-laser-trimless": "laser-linear",
+  "curtain-grazer": "wall-washers",
+  "luster-surface": "surface-cylinders",
+  "pro-cylinder": "surface-cylinders",
+  "axtla-track": "track",
+  "magnetic-48v-25": "magnetic",
+  "neon-flex": "strip-neon",
+  "customised-profile": "profiles",
+  "donut-fitting": "profiles",
+  "hexagon-fitting": "profiles",
+  "solis-wall-lamp": "sera",
+  "altis-bollard": "orto",
+  spectra: "acuta",
+  torque: "passo",
+};
+export const groupOf = (p: Product) => GROUP[p.id] ?? "";

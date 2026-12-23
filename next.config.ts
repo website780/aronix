@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
     qualities: [75, 90],
   },
   partialPrefetching: true,
-  // the live site and the frozen /home-old copy have separate root layouts, so the 404 is app-wide
+  // the live site and the frozen homepages (/home-old, /home-2026-12-21, /home-2026-12-09) have separate root layouts, so the 404 is app-wide
   experimental: {
     globalNotFound: true,
   },

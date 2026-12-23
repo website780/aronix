@@ -2,23 +2,27 @@
 
 import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/legacy/home-old/lib/gsap";
-import { HERO_TIMELINE as T, ROOM } from "@/legacy/home-old/content/room";
+import { HERO_TIMELINE as T, sceneById } from "@/legacy/home-old/content/room";
 import { heroApi, heroRuntime } from "@/legacy/home-old/lib/hero-runtime";
 import { useLight } from "@/legacy/home-old/lib/light-store";
-import { scrollToY } from "@/legacy/home-old/lib/scroll";
+import { evenThrough, scrollToY } from "@/legacy/home-old/lib/scroll";
 import { HeroView } from "@/legacy/home-old/components/canvas/Stage";
 import { LightSwitch } from "@/legacy/home-old/components/ui/LightSwitch";
 import { ControlDock } from "@/legacy/home-old/components/ui/ControlDock";
-import { FixtureTags } from "./FixtureTags";
+import { SceneHotspots } from "./SceneHotspots";
 
 /**
- * Chapter 01 — "Lights on".
- * A pinned (sticky) stage. Scroll draws the linear profile, ignites the
- * downlights back to front, then hands the room to the visitor.
+ * "Lights on". A sticky stage over the Smart Control scenes, one photograph
+ * each. It opens on Morning's dark bedroom: scroll (or the switch) brings its
+ * light up and plays the film of her morning (she taps the panel, the lights
+ * come up, the curtains open) into the bright Morning photo, Morning names its
+ * two fittings, then the panel hands the room to the visitor: each scene
+ * fades in its own photo, and the dimmer and Kelvin sliders relight it.
  */
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const webgl = useLight((s) => s.webgl);
+  const scene = useLight((s) => s.scene);
 
   // ---- scroll timeline ---------------------------------------------------
   useGSAP(
@@ -38,11 +42,10 @@ export function Hero() {
         { motion: "(prefers-reduced-motion: no-preference)", reduce: "(prefers-reduced-motion: reduce)" },
         (ctx) => {
           if (ctx.conditions?.reduce) {
-            Object.assign(heroRuntime, { draw: 1, d0: 1, d1: 1, d2: 1, d3: 1, d4: 1, d5: 1, zoom: 1 });
+            Object.assign(heroRuntime, { on: 1, curtain: 1, zoom: 1 });
             useLight.getState().setIgnited(true);
-            gsap.set(".h-intro, .h-switch, .beat1, .beat2", { autoAlpha: 0 });
-            gsap.set(".beat3 .ln > span", { yPercent: 0, y: 0 });
-            gsap.set(".beat3 .sub, .h-dock", { autoAlpha: 1 });
+            gsap.set(".h-intro, .h-switch", { autoAlpha: 0 });
+            gsap.set(".h-dock, .hs-layer", { autoAlpha: 1 });
             heroApi.goLit = () => useLight.getState().setPower(true);
             return;
           }
@@ -55,8 +58,11 @@ export function Hero() {
               end: "bottom bottom",
               scrub: 0.6,
               onUpdate: (self) => {
+                const s = useLight.getState();
                 const lit = self.progress >= T.litAt;
-                if (lit !== useLight.getState().ignited) useLight.getState().setIgnited(lit);
+                if (lit !== s.ignited) s.setIgnited(lit);
+                // back above the panel, the story is Morning again
+                if (self.progress < T.dock - 0.02 && s.scene !== "morning") s.applyScene("morning");
               },
             },
           });
@@ -68,37 +74,33 @@ export function Hero() {
           tl.fromTo(".h-intro", { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -18, duration: 0.06, immediateRender: false }, T.hintOut);
           tl.fromTo(".h-hint", { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.04, immediateRender: false }, T.hintOut);
 
-          // the profile draws itself, then the downlights come on in pairs
-          tl.to(heroRuntime, { draw: 1, duration: T.linearDraw[1] - T.linearDraw[0], ease: "power1.inOut" }, T.linearDraw[0]);
-          for (const step of T.ignite) {
-            const props: Record<string, number> = {};
-            for (const i of step.ids) props[`d${i}`] = 1;
-            tl.to(heroRuntime, { ...props, duration: T.igniteDur, ease: "power2.out" }, step.at);
-          }
-          tl.fromTo(".h-switch", { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: 24, duration: 0.05, immediateRender: false }, T.linearDraw[0] + 0.05);
+          // the bedroom's light comes up, then the curtains part into Morning
+          tl.to(heroRuntime, { on: 1, duration: T.on[1] - T.on[0], ease: "power1.inOut" }, T.on[0]);
+          tl.fromTo(".h-switch", { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: 24, duration: 0.05, immediateRender: false }, T.on[0] + 0.05);
+          // linear: the film keeps its own pace, so each bit of scroll moves it the same amount
+          tl.to(heroRuntime, { curtain: 1, duration: T.curtain[1] - T.curtain[0], ease: "none" }, T.curtain[0]);
 
-          // beat 1
-          tl.fromTo(".beat1 .ln > span", { yPercent: 110, y: 0 }, { yPercent: 0, duration: 0.08, stagger: 0.025, ease: "power3.out" }, T.beat1[0]);
-          tl.fromTo(".beat1 .sub", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.06 }, T.beat1[0] + 0.07);
-          tl.to(".beat1 .ln > span", { yPercent: -110, duration: 0.06, stagger: 0.02, ease: "power2.in" }, T.beat1[1]);
-          tl.to(".beat1 .sub", { autoAlpha: 0, duration: 0.04 }, T.beat1[1]);
+          // Morning's fittings show their points (labels on hover or tap)
+          tl.fromTo(".hs-layer", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, T.tags);
 
-          // beat 2 + product callouts
-          tl.fromTo(".beat2 .ln > span", { yPercent: 110, y: 0 }, { yPercent: 0, duration: 0.07, stagger: 0.025, ease: "power3.out" }, T.beat2[0]);
-          tl.fromTo(".beat2 .sub", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.05 }, T.beat2[0] + 0.05);
-          tl.fromTo(".tag", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04, stagger: 0.012 }, T.beat2[0] + 0.03);
-          tl.to(".beat2 .ln > span", { yPercent: -110, duration: 0.05, stagger: 0.02, ease: "power2.in" }, T.beat2[1]);
-          tl.to(".beat2 .sub, .tag", { autoAlpha: 0, duration: 0.04 }, T.beat2[1]);
-
-          // beat 3 — the visitor takes control
-          tl.fromTo(".beat3 .ln > span", { yPercent: 110, y: 0 }, { yPercent: 0, duration: 0.07, stagger: 0.025, ease: "power3.out" }, T.beat3);
-          tl.fromTo(".beat3 .sub", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.05 }, T.beat3 + 0.05);
-          tl.fromTo(".h-dock", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.08, ease: "power3.out" }, T.beat3 + 0.04);
+          // the visitor takes control
+          tl.fromTo(".h-dock", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.08, ease: "power3.out" }, T.dock);
 
           heroApi.goLit = () => {
             const st = tl.scrollTrigger;
             if (!st) return;
-            scrollToY(st.start + (st.end - st.start) * (T.litAt + 0.04), 2.8);
+            // land on Morning with its fittings' points and the Smart Control panel in
+            const at = (p: number) => st.start + (st.end - st.start) * p;
+            const end = at(T.dock + 0.1);
+            const from = at(T.curtain[0]);
+            const to = at(T.curtain[1]);
+            if (window.scrollY > from - 4) {
+              scrollToY(end, 1.6);
+              return;
+            }
+            // the light comes up, the film plays at about its own pace, the panel settles in
+            const { duration, easing } = evenThrough(window.scrollY, from, to, end, [1.8, 4.6, 1.4]);
+            scrollToY(end, duration, easing);
           };
           return () => {
             heroApi.goLit = null;
@@ -133,50 +135,27 @@ export function Hero() {
           <HeroView />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={ROOM.src.sm} alt="" className="hero-fallback absolute inset-0 h-full w-full object-cover" />
+          <img
+            src={`${sceneById(scene).photo}-1280.webp`}
+            alt=""
+            className="hero-fallback absolute inset-0 h-full w-full object-cover"
+            style={{ objectPosition: `${sceneById(scene).focus[0] * 100}% 50%` }}
+          />
         )}
 
         <div className="hero-shade pointer-events-none absolute inset-0" aria-hidden />
 
-        <FixtureTags />
+        <SceneHotspots />
+
+        {/* the page's heading, for screen readers and search; the hero shows no words once the room is lit */}
+        <h1 className="sr-only">Aronix: architectural LED luminaires, designed and made in Mumbai</h1>
 
         {/* copy */}
         <div className="copy-stack absolute inset-x-5 top-[15svh] md:inset-x-auto md:bottom-[12svh] md:left-24 md:top-auto md:max-w-[min(56vw,820px)]">
           <div className="h-intro">
-            <p className="h-intro-in display text-[clamp(1.9rem,4.4vw,4.1rem)] text-bone/90">
+            <p className="h-intro-in display !font-thin text-[length:var(--t-display)] text-white/90">
               <span className="ln"><span>Light is not what we see.</span></span>
-              <span className="ln"><span className="text-bone/55">It is what we feel before we understand.</span></span>
-            </p>
-          </div>
-
-          <div className="beat beat1">
-            <h1 className="display text-[clamp(2.5rem,6.6vw,6.4rem)]">
-              <span className="ln"><span>Light, as an atmosphere.</span></span>
-              <span className="ln"><span className="text-bone/55">Never a product.</span></span>
-            </h1>
-            <p className="sub pre mt-6 max-w-md text-[15px] font-light leading-relaxed text-bone/70">
-              Architectural luminaires for architects, interior designers and lighting consultants. Designed and made in
-              Mumbai since 2014.
-            </p>
-          </div>
-
-          <div className="beat beat2">
-            <h2 className="display text-[clamp(2.3rem,5.8vw,5.6rem)]">
-              <span className="ln"><span>Engineered to disappear.</span></span>
-              <span className="ln"><span className="text-bone/55">Designed to perform.</span></span>
-            </h2>
-            <p className="sub pre mt-6 max-w-md text-[15px] font-light leading-relaxed text-bone/70">
-              Precision optics, clean cut-offs and calibrated brightness — so the room is the hero, never the fixture.
-            </p>
-          </div>
-
-          <div className="beat beat3">
-            <h2 className="display text-[clamp(2.4rem,6vw,5.8rem)]">
-              <span className="ln"><span>Luxury is control.</span></span>
-            </h2>
-            <p className="sub pre mt-6 max-w-sm text-[15px] font-light leading-relaxed text-bone/70">
-              Seven scenes, one touch. Dim, warm or cool every luminaire in this room. Aronix Smart Control runs on DALI DT6 / DT8,
-              from a single residence to a whole hotel.
+              <span className="ln"><span>It is what we feel before we understand.</span></span>
             </p>
           </div>
         </div>
@@ -185,19 +164,19 @@ export function Hero() {
         <div className="h-switch absolute bottom-[12svh] right-1/2 translate-x-1/2 md:right-[8vw] md:translate-x-0">
           <div className="h-switch-in pre flex flex-col items-center gap-5">
             <LightSwitch size="lg" label="Turn on the light" />
-            <p className="text-[11px] uppercase tracking-[0.32em] text-bone/70">Turn on the light</p>
+            <p className="text-[13px] uppercase tracking-[0.14em] text-white/70">Turn on the light</p>
           </div>
         </div>
 
         <div className="h-hint pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2" aria-hidden>
           <div className="h-hint-in pre flex flex-col items-center gap-3">
-            <span className="text-[10px] uppercase tracking-[0.32em] text-bone/45">or scroll</span>
+            <span className="text-[13px] uppercase tracking-[0.14em] text-white/45">or scroll</span>
             <span className="scroll-line" />
           </div>
         </div>
 
         {/* Smart Control */}
-        <div className="h-dock pre absolute inset-x-4 bottom-4 md:inset-x-auto md:bottom-[9svh] md:right-[5vw] md:w-[400px]">
+        <div className="h-dock pre absolute inset-x-3 bottom-3 md:inset-x-0 md:bottom-6 md:mx-auto md:w-[min(680px,calc(100%-3rem))] lg:inset-x-auto lg:bottom-[8svh] lg:left-[4vw] lg:mx-0 lg:w-[380px]">
           <ControlDock />
         </div>
       </div>

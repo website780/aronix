@@ -14,7 +14,8 @@ export function SmoothScroll() {
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, syncTouch: false });
+    // anchors: in-page links (#range, #contact…) glide instead of jumping
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, syncTouch: false, anchors: { duration: 1.6 } });
     setLenis(lenis);
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);
