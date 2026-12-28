@@ -41,15 +41,21 @@ const onAnchor = (e: MouseEvent) => {
 /** Lenis on GSAP's ticker, so ScrollTrigger and smooth scroll share one clock. */
 export function SmoothScroll() {
   useEffect(() => {
-    // a page that is loaded or reloaded starts at its top; once it is open, the
-    // browser may put you back where you were when you press Back
+    // a reload starts at the top; once the page is open, the browser may put you
+    // back where you were when you press Back
     history.scrollRestoration = "manual";
-    window.scrollTo(0, 0);
+    // the homepage opens at its top, under its loader. An inner page has none: on a
+    // slow connection you may have scrolled it before this runs, and you stay there.
+    // (the address, not introDone: this runs before the page itself is ready)
+    const home = window.location.pathname === "/";
+    if (home) window.scrollTo(0, 0);
     const opened = () => {
       // from here on the header shows on every page (globals.css hides it until then)
       document.documentElement.dataset.open = "";
       history.scrollRestoration = "auto";
-      toHash();
+      // an inner page that is not at its top: the browser went to the section by
+      // itself, and you may have scrolled on from it
+      if (home || window.scrollY === 0) toHash();
     };
     const leaving = () => (history.scrollRestoration = "manual");
     window.addEventListener("pagehide", leaving);
