@@ -41,24 +41,36 @@ const onAnchor = (e: MouseEvent) => {
 /** Lenis on GSAP's ticker, so ScrollTrigger and smooth scroll share one clock. */
 export function SmoothScroll() {
   useEffect(() => {
-    // a reload starts at the top; once the page is open, the browser may put you
-    // back where you were when you press Back
-    history.scrollRestoration = "manual";
-    // the homepage opens at its top, under its loader. An inner page has none: on a
-    // slow connection you may have scrolled it before this runs, and you stay there.
+    // loaded or reloaded, the homepage opens at its top, under its loader. An inner
+    // page has none, and is left to the browser: a reload or Back keeps your place,
+    // and so does a slow connection, where you may have scrolled before this runs.
     // (the address, not introDone: this runs before the page itself is ready)
-    const home = window.location.pathname === "/";
-    if (home) window.scrollTo(0, 0);
+    const atHome = () => window.location.pathname === "/";
+    const home = atHome();
+    if (home) {
+      history.scrollRestoration = "manual";
+      window.scrollTo(0, 0);
+    }
+    // once the page is open, Back may put you where you were. Set through
+    // ScrollTrigger, which writes the value it knows back at every refresh
+    const remember = () => ScrollTrigger.clearScrollMemory("auto");
     const opened = () => {
       // from here on the header shows on every page (globals.css hides it until then)
       document.documentElement.dataset.open = "";
-      history.scrollRestoration = "auto";
+      remember();
       // an inner page that is not at its top: the browser went to the section by
       // itself, and you may have scrolled on from it
       if (home || window.scrollY === 0) toHash();
     };
-    const leaving = () => (history.scrollRestoration = "manual");
+    const leaving = () => {
+      if (atHome()) history.scrollRestoration = "manual";
+    };
+    // back from another site, to the page as it was left
+    const returning = (e: PageTransitionEvent) => {
+      if (e.persisted) remember();
+    };
     window.addEventListener("pagehide", leaving);
+    window.addEventListener("pageshow", returning);
     document.addEventListener("click", onAnchor);
     const onOpen = (release?: () => void) => {
       if (useLight.getState().introDone) opened();
@@ -74,6 +86,7 @@ export function SmoothScroll() {
       return () => {
         unsub();
         window.removeEventListener("pagehide", leaving);
+        window.removeEventListener("pageshow", returning);
         document.removeEventListener("click", onAnchor);
       };
     }
@@ -92,6 +105,7 @@ export function SmoothScroll() {
     return () => {
       unsub();
       window.removeEventListener("pagehide", leaving);
+      window.removeEventListener("pageshow", returning);
       document.removeEventListener("click", onAnchor);
       releasePage();
       gsap.ticker.remove(tick);
