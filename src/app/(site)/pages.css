@@ -314,6 +314,21 @@
     opacity: 1;
   }
 }
+/* the name and its place share one line, on small laptops too */
+@media (min-width: 1024px) {
+  .kd-name {
+    font-size: calc(var(--t-name) * 0.88);
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1239px) {
+  .kd-name {
+    font-size: 1.0625rem;
+  }
+  .kd-place {
+    font-size: 0.8125rem;
+  }
+}
 /* phones and tablets: photo cards that swipe sideways */
 @media (max-width: 1023px) {
   .kd-list {

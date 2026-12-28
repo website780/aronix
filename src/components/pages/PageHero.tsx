@@ -6,6 +6,7 @@ import { useReveal } from "@/lib/useReveal";
 import { rangeAnchor } from "@/content/range";
 import type { SitePage } from "@/content/pages";
 import type { EnquiryPrefill } from "@/lib/enquire";
+import { FULL_SCREEN } from "@/lib/photo-sizes";
 import { EnquireButton } from "@/components/enquiry/EnquireButton";
 
 type Props = {
@@ -21,16 +22,13 @@ type Props = {
   next: { href: string; label: string };
 };
 
-/** The photos are about twice as wide as high and fill the screen's height, so an upright screen shows them far wider than itself: sized by the width alone they came out soft on phones. */
-const COVER = "(orientation: portrait) 80vh, (max-aspect-ratio: 19/10) 194vh, 100vw";
-
 /** An inner page's opening: one photo that fills the screen, the page's name, a line, and the way on into the page, beside the catalogue where there is one. */
 export function Opening({ id, title, line, photo, figure, catalogue, next }: Props) {
   const root = useRef<HTMLElement>(null);
   useReveal(root);
   return (
     <section ref={root} id={id} aria-labelledby={`${id}-title`} className={figure ? "pg-hero pg-hero--figure" : "pg-hero"}>
-      <Image src={photo.src} alt="" fill preload fetchPriority="high" quality={90} sizes={figure ? "(min-width: 1024px) 88vh, 100vw" : COVER} className="pg-hero__img" style={{ objectPosition: photo.at }} />
+      <Image src={photo.src} alt="" fill preload fetchPriority="high" quality={90} sizes={figure ? "(min-width: 1024px) 88vh, 100vw" : FULL_SCREEN} className="pg-hero__img" style={{ objectPosition: photo.at }} />
       <span className="pg-hero__shade" aria-hidden />
       <div className="pg-hero__text">
         <h1 id={`${id}-title`} className="pg-hero__title">

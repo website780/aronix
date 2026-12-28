@@ -8,6 +8,7 @@ import { SPACES, spacePath } from "@/content/spaces";
 import { FamilyIcon } from "@/components/finder/FamilyIcon";
 import { SiteLink } from "@/components/layout/SiteLink";
 import { openEnquiry } from "@/lib/enquire";
+import { FULL_SCREEN } from "@/lib/photo-sizes";
 
 const N = SPACES.length;
 /** timeline units per space: the wipe to space k starts at STEP·k − 1.5 */
@@ -46,8 +47,9 @@ export function Applications() {
       gsap.set(dims, { opacity: calm ? 0 : 0.8 });
 
       // the first space is on screen as the section arrives: its lights come
-      // up on the way in, then its words rise
-      const first = caps[0]?.querySelectorAll(".ap-rise") ?? [];
+      // up on the way in and its name with them, or the photo's dark half would
+      // arrive as an empty screen; the words at the foot rise as they come into view
+      const first = gsap.utils.toArray<HTMLElement>(".ap-rise", caps[0]);
       if (calm) gsap.set(first, { autoAlpha: 1 });
       else {
         gsap.to(dims[0], {
@@ -56,26 +58,29 @@ export function Applications() {
           scrollTrigger: {
             trigger: section,
             start: "top 80%",
-            end: "top top",
+            end: "top 25%",
             scrub: true,
           },
         });
-        gsap.fromTo(
-          first,
-          { autoAlpha: 0, y: 40 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 1.2,
-            stagger: 0.1,
-            ease: "expo.out",
-            scrollTrigger: {
-              trigger: section,
-              start: "top 30%",
-              toggleActions: "play none none none",
+        const rise = (words: HTMLElement[], start: string) =>
+          gsap.fromTo(
+            words,
+            { autoAlpha: 0, y: 40 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 1.2,
+              stagger: 0.1,
+              ease: "expo.out",
+              scrollTrigger: {
+                trigger: section,
+                start,
+                toggleActions: "play none none none",
+              },
             },
-          },
-        );
+          );
+        rise(first.slice(0, 1), "top 75%");
+        rise(first.slice(1), "top 30%");
       }
 
       // then each next space wipes up over the last while the page scrolls
@@ -168,15 +173,15 @@ export function Applications() {
 
       <div className="ap-sticky">
         <div className="ap-slides" aria-hidden>
-          {SPACES.map((a, i) => (
+          {SPACES.map((a) => (
             <div key={a.id} className="ap-slide">
               <Image
                 src={a.photo}
                 alt=""
                 fill
-                sizes="100vw"
+                quality={90}
+                sizes={FULL_SCREEN}
                 className="ap-img"
-                priority={i === 0}
               />
               <span className="ap-dim" />
             </div>

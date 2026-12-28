@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { useReveal } from "@/lib/useReveal";
+import { KIND } from "@/lib/photo-sizes";
 import { kindPhoto, type SitePage } from "@/content/pages";
 import { SiteLink } from "@/components/layout/SiteLink";
 
@@ -29,7 +30,7 @@ export function Kinds({ page }: { page: SitePage }) {
           <li key={r.id} className="kd-item" data-on={i === on ? "" : undefined}>
             <SiteLink href={r.href} data-family={r.id} className="kd-link" onPointerEnter={(e) => e.pointerType === "mouse" && setOn(i)} onFocus={() => setOn(i)}>
               <span className="kd-photo">
-                <Image src={kindPhoto(r)} alt="" fill sizes="(min-width: 1024px) 55vw, (min-width: 640px) 45vw, 80vw" quality={90} />
+                <Image src={kindPhoto(r)} alt="" fill sizes={KIND} quality={90} />
               </span>
               <span className="kd-name">{r.name}</span>
               <span className="kd-place">{r.place}</span>

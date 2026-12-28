@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { useReveal } from "@/lib/useReveal";
+import { BAND, HALF } from "@/lib/photo-sizes";
 import { PAGES, pagePath } from "@/content/pages";
 import type { RangePage } from "@/content/range";
 import { SiteLink } from "@/components/layout/SiteLink";
@@ -43,8 +44,8 @@ export function Doors({ id = "range" }: { id?: string }) {
       <h2 id={`${id}-title`} className="sr-only">
         The range: Landscape and Architecture
       </h2>
-      <Door id="landscape" photo="door" level={3} sizes="(min-width: 768px) 50vw, 100vw" />
-      <Door id="architecture" photo="door" level={3} sizes="(min-width: 768px) 50vw, 100vw" />
+      <Door id="landscape" photo="door" level={3} sizes={HALF} />
+      <Door id="architecture" photo="door" level={3} sizes={HALF} />
     </section>
   );
 }
@@ -55,7 +56,7 @@ export function NextDoor({ id }: { id: RangePage }) {
   useReveal(root);
   return (
     <section ref={root} aria-label={`Next: ${PAGES[id].title}`} className="doors doors--one">
-      <Door id={id} photo="hero" level={2} sizes="100vw" />
+      <Door id={id} photo="hero" level={2} sizes={BAND} />
     </section>
   );
 }

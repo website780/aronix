@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { useReveal } from "@/lib/useReveal";
+import { SPACE_UPRIGHT, SPACE_WIDE } from "@/lib/photo-sizes";
 import { SPACES, spaceAnchor, type Space as SpaceType } from "@/content/spaces";
 import { EnquireButton } from "@/components/enquiry/EnquireButton";
 import { FamilyIcon } from "@/components/finder/FamilyIcon";
@@ -51,10 +52,10 @@ function Space({ space: s }: { space: SpaceType }) {
     <section ref={root} id={spaceAnchor(s.id)} aria-labelledby={`${spaceAnchor(s.id)}-title`} className="sp-one mx-auto max-w-[1400px] px-5 md:px-10">
       <div className="sp-photos">
         <div className="sp-photo">
-          <Image src={s.wide ?? s.photo} alt="" fill quality={90} sizes="(min-width: 1400px) 900px, (min-width: 768px) 68vw, 100vw" style={{ objectPosition: s.at }} />
+          <Image src={s.wide ?? s.photo} alt="" fill quality={90} sizes={SPACE_WIDE} style={{ objectPosition: s.at }} />
         </div>
         <div className="sp-photo sp-photo--second">
-          <Image src={s.second.src} alt="" fill quality={90} sizes="(min-width: 1400px) 400px, 32vw" style={{ objectPosition: s.second.at }} />
+          <Image src={s.second.src} alt="" fill quality={90} sizes={SPACE_UPRIGHT} style={{ objectPosition: s.second.at }} />
         </div>
       </div>
       <div ref={words} className="sp-words">
