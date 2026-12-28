@@ -92,7 +92,7 @@ export function Featured() {
                 target="_blank"
                 rel="noopener"
                 className="link-arrow"
-                aria-label={`${product.name} datasheet, PDF, ${product.datasheet.kb} KB`}
+                aria-label={`${product.name} datasheet, PDF, ${product.datasheet?.kb} KB`}
               >
                 Datasheet
                 <svg viewBox="0 0 16 16" aria-hidden>

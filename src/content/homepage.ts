@@ -1,20 +1,25 @@
 /**
  * Copy and data for the homepage's business sections. The guidance lines are
  * the catalogue's own words (Indoor 2026, pp. 3–14 and the product pages;
- * Outdoor p. 2 and the PASSO opener, p. 73); contact details are from the
- * catalogues' back page.
+ * Outdoor p. 2 and the PASSO opener, p. 73), except where a section names the
+ * client's own copy document.
  * The application photos are the client's own (brief, 2026-12-21), in
  * public/images/applications at 2560 px with 1280 px copies.
  */
 
-// ---- applications -----------------------------------------------------------
+// ---- applications (approved copy: the client's "Website Copywriting", 2026-12-28, pp. 1-5) ---
 export type Application = {
   id: string;
   name: string;
+  /** the headline, and its last word, which is set in italics */
   quote: string;
+  em: string;
   body: string;
-  /** range ids (src/content/range.ts) we would specify first */
-  families: string[];
+  /** the enquiry link, and the title over the lights */
+  link: string;
+  look: string;
+  /** the lights for this space, named as the client names them here (ids: src/content/range.ts) */
+  families: { id: string; name: string }[];
   photo: string;
 };
 
@@ -22,41 +27,81 @@ export const APPLICATIONS: Application[] = [
   {
     id: "hospitality",
     name: "Hospitality",
-    quote: "Hospitality sells memory.",
-    body: "Warm vertical light, low glare and intimate scenes that invite conversation and slower time.",
-    families: ["cob-downlights", "wall-washers", "magnetic", "profiles"],
+    quote: "Atmosphere, by",
+    em: "design.",
+    body: "A considered balance of light and shadow defines spaces, reveals textures and shapes the guest experience.",
+    link: "Project enquiry",
+    look: "Lighting collections",
+    families: [
+      { id: "cob-downlights", name: "COB Downlights" },
+      { id: "wall-washers", name: "Wallwashers & Grazers" },
+      { id: "magnetic", name: "Magnetic Track Systems" },
+      { id: "profiles", name: "Linear Profiles" },
+    ],
     photo: "/images/applications/hospitality.webp",
   },
   {
     id: "retail",
     name: "Retail",
-    quote: "Retail sells clarity.",
-    body: "A crisp hierarchy: product first, circulation second, without adding fixtures.",
-    families: ["track", "magnetic", "cob-downlights", "laser-linear"],
+    quote: "Every detail,",
+    em: "revealed.",
+    body: "Precise illumination brings colour, texture and craftsmanship into focus, guiding the eye through the collection.",
+    link: "Discuss your project",
+    look: "Selected luminaires",
+    families: [
+      { id: "track", name: "Track Spotlights" },
+      { id: "magnetic", name: "Magnetic Track Systems" },
+      { id: "cob-downlights", name: "COB Downlights" },
+      { id: "laser-linear", name: "Laser Lights" },
+    ],
     photo: "/images/applications/retail.webp",
   },
   {
     id: "residential",
     name: "Residential",
-    quote: "Home is not a showroom. It is a rhythm.",
-    body: "Ambient for softness, task for the kitchen and study, accent for art and texture.",
-    families: ["cob-downlights", "profiles", "strip-neon", "wall-washers"],
+    quote: "Light for everyday",
+    em: "living.",
+    body: "Ambient, accent and task lighting work together to bring depth and comfort to the home.",
+    link: "Project enquiry",
+    look: "Lighting collections",
+    families: [
+      { id: "cob-downlights", name: "COB Downlights" },
+      { id: "profiles", name: "Linear Profiles" },
+      { id: "strip-neon", name: "LED Strips & Flexible Neon" },
+      { id: "wall-washers", name: "Wallwashers & Grazers" },
+    ],
     photo: "/images/applications/residential.webp",
   },
   {
     id: "workplace",
     name: "Workplace",
-    quote: "Glare is not brightness. It's discomfort.",
-    body: "Neutral whites at 4000 K and up, with deep-recess optics that keep long hours comfortable.",
-    families: ["surface-cylinders", "profiles", "laser-linear", "cob-downlights"],
+    quote: "Designed for",
+    em: "focus.",
+    body: "Precise optical control delivers even illumination across work surfaces while maintaining visual comfort.",
+    link: "Talk to our team",
+    look: "Featured luminaires",
+    families: [
+      { id: "surface-cylinders", name: "Surface-Mounted Luminaires" },
+      { id: "profiles", name: "Linear Profiles" },
+      { id: "laser-linear", name: "Laser Lights" },
+      { id: "cob-downlights", name: "COB Downlights" },
+    ],
     photo: "/images/applications/workplace.webp",
   },
   {
     id: "facade",
-    name: "Façade and landscape",
-    quote: "The path appears. The source disappears.",
-    body: "Luminaires that enhance architecture and guide movement, in warm 3000 K and up to IP68.",
-    families: ["acuta", "varco", "orto", "passo", "acqua", "urbe"],
+    name: "Façade & Landscape",
+    quote: "Form, defined by",
+    em: "light.",
+    body: "Precision optics articulate façades, emphasise architectural details and guide movement through outdoor spaces.",
+    link: "Project enquiry",
+    look: "Lighting collections",
+    families: [
+      { id: "acuta", name: "Façade Projectors" },
+      { id: "varco", name: "Wall Luminaires & Bulkheads" },
+      { id: "orto", name: "Bollards & Spike Luminaires" },
+      { id: "passo", name: "Footlights & In-\u2060Ground Luminaires" },
+    ],
     photo: "/images/applications/facade.webp",
   },
 ];
@@ -132,22 +177,43 @@ export type Project = {
 /** Empty until the client sends real projects; the section renders nothing without them. */
 export const PROJECTS: Project[] = [];
 
-// ---- contact (address and map listing: the client's brief, 2026-12-22, p. 6) ------
+// ---- contact (the client's "Website footer update", 2026-12-28) -------------------
+const place = (map: "andheri" | "dahisar", name: string, address: string, cid: string) => ({
+  /** its drawn street map (src/content/maps.ts) */
+  map,
+  name,
+  address,
+  /** the Google Maps listing */
+  link: `https://www.google.com/maps?cid=${cid}`,
+});
+
 export const CONTACT = {
-  phone: "+91 91676 98274",
-  phoneHref: "tel:+919167698274",
-  email: "aronixled@gmail.com",
-  centre: {
-    name: "Aronix Experience Centre",
-    address: ["31-F, Laxmi Industrial Estate, Link Road", "Lower Oshiwara, Andheri West, Mumbai 400053"],
-    map: "https://www.google.com/maps/search/?api=1&query=Aronix%20LED%20Products%20Experience%20Center&query_place_id=ChIJH7F5ZQ635zsR8v-77YKGb3Q",
-  },
+  phones: [
+    { label: "+91 91373 08554", href: "tel:+919137308554" },
+    { label: "+91 83560 97929", href: "tel:+918356097929" },
+  ],
+  emails: ["onlinesales@aronix.in", "support@aronix.in", "admin@aronix.in"],
+  places: [
+    place("andheri", "Aronix Experience Centre", "31-F, Laxmi Industrial Estate, Link Road, Suresh Nagar, Andheri West, Mumbai, Maharashtra 400053", "8390072527706914802"),
+    place("dahisar", "Aronix Dahisar", "B-28, Basement, Vaishali Industrial Estate, Mhatre Wadi Road, near Bank of Baroda, Mhatre Wadi, Dahisar West, Mumbai, Maharashtra 400068", "16789548750576534082"),
+  ],
 } as const;
 
-/** Architecture is the printed Indoor catalogue, Landscape the Outdoor one (both Oct 2026) */
+export type SocialId = "instagram" | "facebook" | "threads" | "x" | "linkedin" | "youtube" | "pinterest";
+export const SOCIALS: { id: SocialId; name: string; href: string }[] = [
+  { id: "instagram", name: "Instagram", href: "https://www.instagram.com/aronixlighting/" },
+  { id: "facebook", name: "Facebook", href: "https://www.facebook.com/aronixledproducts" },
+  { id: "threads", name: "Threads", href: "https://www.threads.com/@aronixlighting" },
+  { id: "x", name: "X (Twitter)", href: "https://x.com/AronixLED" },
+  { id: "linkedin", name: "LinkedIn", href: "https://www.linkedin.com/company/aronix-led-products/" },
+  { id: "youtube", name: "YouTube", href: "https://www.youtube.com/@Aronixledproducts" },
+  { id: "pinterest", name: "Pinterest", href: "https://in.pinterest.com/aronixledproducts/" },
+];
+
+/** Landscape is the printed Outdoor catalogue, Architecture the Indoor one (both Oct 2026) */
 export const CATALOGUES = [
-  { id: "indoor", name: "Architecture", pages: 193, cover: "/images/catalogue/indoor-cover.webp" },
   { id: "outdoor", name: "Landscape", pages: 114, cover: "/images/catalogue/outdoor-cover.webp" },
+  { id: "indoor", name: "Architecture", pages: 193, cover: "/images/catalogue/indoor-cover.webp" },
 ] as const;
 
-export const PROJECT_TYPES = ["Hospitality", "Retail", "Residential", "Workplace", "Façade and landscape", "Other"] as const;
+export const PROJECT_TYPES = ["Hospitality", "Retail", "Residential", "Workplace", "Façade & Landscape", "Other"] as const;

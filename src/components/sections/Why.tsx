@@ -1,14 +1,12 @@
 "use client";
 
 import { useRef, type CSSProperties } from "react";
-import { ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useLitIcons } from "@/lib/useLitIcons";
 import { useReveal } from "@/lib/useReveal";
 import { PROMISES, WAYS } from "@/content/homepage";
 
 /** how bright a pictogram's light is once on */
 const o = (v: number) => ({ "--o": v }) as CSSProperties;
-
-const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Why Aronix: the catalogue's three promises side by side, each with a line
@@ -18,27 +16,7 @@ const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matche
 export function Why() {
   const root = useRef<HTMLElement>(null);
   useReveal(root);
-
-  useGSAP(
-    () => {
-      const section = root.current;
-      if (!section) return;
-      const icons = section.querySelectorAll<SVGElement>(".w-ico");
-      if (still()) {
-        icons.forEach((i) => i.classList.add("is-on"));
-        return;
-      }
-      icons.forEach((icon) =>
-        ScrollTrigger.create({
-          trigger: icon,
-          start: "top 82%",
-          once: true,
-          onEnter: () => window.setTimeout(() => icon.classList.add("is-on"), 350),
-        }),
-      );
-    },
-    { scope: root },
-  );
+  useLitIcons(root);
 
   return (
     <section ref={root} id="why" aria-labelledby="why-title" className="why surface-paper">

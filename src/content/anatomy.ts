@@ -2,7 +2,7 @@
  * Product customisation — the COB downlight configurator. Options as listed
  * by Aronix in the website brief (client-brief/2026-12-21, page 8) and
  * regrouped after its review of 2026-12-22 (page 3). The 3D model is the
- * Pinnacle COB from the indoor catalogue (pp. 49–50).
+ * client's own (Origin.glb, 2026-12-28).
  */
 
 export type PartId = "trim" | "reflector" | "optic" | "cob" | "heatsink" | "driver";
@@ -100,20 +100,6 @@ function control(c: Config): string {
   if (c.control === "triac") return "TRIAC dimming";
   if (c.control === "dali") return `DALI-compatible (${c.white === "tunable" ? "DT8" : "DT6"})`;
   return label(CONTROLS, c.control);
-}
-
-/** the configuration in three short lines, one per group of options */
-export function summary(c: Config): string[] {
-  return [
-    [`${c.watt} W`, `${c.beam}° beam`, c.white === "tunable" ? `Tunable ${TUNABLE_RANGE}` : `${c.cct}K`, `CRI ${c.cri}`].join("\u00a0· "),
-    [
-      `${label(BODY_FINISHES, c.body)} body`,
-      `${label(REFLECTOR_FINISHES, c.reflector).toLowerCase()} reflector`,
-      `${c.lens.toLowerCase()} lens`,
-      c.mounting.toLowerCase(),
-    ].join("\u00a0· "),
-    `${CUSTOMISER.chip} · ${control(c)}`,
-  ];
 }
 
 /** the configuration written out for the enquiry, a line per choice */

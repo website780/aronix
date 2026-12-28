@@ -161,7 +161,7 @@ export function SpecSheet({ product, index, total, onStep, onClosed }: Props) {
               </div>
 
               <p className="sheet__note mt-4 text-[length:var(--t-ui)] leading-relaxed">
-                Aronix {p.source.catalogue} catalogue 2026, p. {p.source.pages}. Datasheets on request.
+                Aronix {p.source.catalogue} catalogue 2026, {/\D/.test(p.source.pages) ? "pp." : "p."} {p.source.pages}. Datasheets on request.
               </p>
             </div>
           </>

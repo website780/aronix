@@ -6,13 +6,14 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * The business sections' entrance, once, when the section is 30% into view:
+ * The business sections' entrance, once, when the section is 30% into view
+ * (or at `start`):
  * heading lines (`.ln > span`) rise out of their masks, then `[data-reveal]`
  * items fade up in order. `[data-batch]` items (cards, rows) come in as each
  * scrolls into view. All of them start hidden with `.pre` (the heading spans
  * via `.ln`), and reduced motion just shows them.
  */
-export function useReveal(root: RefObject<HTMLElement | null>) {
+export function useReveal(root: RefObject<HTMLElement | null>, start = "top 70%") {
   useGSAP(
     () => {
       const section = root.current;
@@ -27,7 +28,7 @@ export function useReveal(root: RefObject<HTMLElement | null>) {
       }
       ScrollTrigger.create({
         trigger: section,
-        start: "top 70%",
+        start,
         once: true,
         onEnter: () => {
           if (lines.length) gsap.fromTo(lines, { yPercent: 110, y: 0 }, { yPercent: 0, duration: 1.2, stagger: 0.08, ease: "expo.out" });

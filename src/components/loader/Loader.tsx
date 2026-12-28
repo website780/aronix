@@ -11,7 +11,8 @@ import { STACKED_MARK, STACKED_VIEWBOX, STACKED_WORD } from "@/components/brand/
  */
 export function Loader() {
   const ref = useRef<HTMLDivElement>(null);
-  const [gone, setGone] = useState(false);
+  // it opens the site once: coming back from another page, the homepage is simply there
+  const [gone, setGone] = useState(() => useLight.getState().introDone);
 
   useGSAP(
     () => {

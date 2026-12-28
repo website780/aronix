@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { Choice } from "@/components/ui/Fields";
 import { useSettle } from "@/lib/useSettle";
 import {
   BEAMS,
@@ -20,7 +21,6 @@ import {
   WATTS,
   canTune,
   specification,
-  summary,
   type Config,
   type ControlId,
   type GroupId,
@@ -60,35 +60,25 @@ const COB = 3; // the COB's index in the rig's parts
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** a row of words, one of them on */
-function Choice<T extends string | number>({
-  label,
-  options,
-  value,
-  onChange,
-  format = (v) => String(v),
-  off,
-}: {
-  label: string;
-  options: readonly T[];
-  value: T;
-  onChange: (v: T) => void;
-  format?: (v: T) => string;
-  /** an option the rest of the configuration rules out */
-  off?: (v: T) => boolean;
-}) {
-  return (
-    <div className="cz-field">
-      <p className="cz-field__label">{label}</p>
-      <div role="radiogroup" aria-label={label} className="mc-seg">
-        {options.map((o) => (
-          <button key={String(o)} type="button" role="radio" aria-checked={value === o} disabled={off?.(o)} onClick={() => onChange(o)}>
-            {format(o)}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+/** the model's move from one view to the other */
+function moveTo(next: Mode) {
+  const rt = anatomyRuntime;
+  const tl = gsap.timeline({ defaults: { ease: "power2.inOut", overwrite: "auto" } });
+  if (next === "installed") {
+    tl.to(rt, { markers: 0, duration: 0.3 }, 0)
+      .to(rt, { explode: 0, duration: 1.1 }, 0)
+      .to(rt, { install: 1, duration: 1.3 }, 0.25)
+      .to(rt, { ceiling: 1, duration: 0.9, ease: "power2.in" }, 0.85)
+      .to(rt, { ignite: 1, duration: 0.9, ease: "power2.out" }, 1.45);
+  } else {
+    tl.to(rt, { ignite: 0, duration: 0.35 }, 0)
+      .to(rt, { ceiling: 0, duration: 0.6 }, 0.1)
+      .to(rt, { install: 0, duration: 1.1 }, 0.4)
+      .to(rt, { explode: 1, duration: 1.2 }, 0.75)
+      .to(rt, { markers: 1, duration: 0.5 }, 1.7);
+  }
+  if (reducedMotion()) tl.progress(1);
+  return tl;
 }
 
 /** a slider over a few fixed steps, with its value and both ends */
@@ -176,6 +166,8 @@ export function Customiser() {
   const chipLabel = useRef<HTMLDivElement>(null);
   const mirror = useRef<HTMLCanvasElement>(null);
   const modeTl = useRef<gsap.core.Timeline | null>(null);
+  /** the picked view, for when the page is left and shown again: the choice stays, the model starts over */
+  const picked = useRef<Mode>("exploded");
   const drag = useRef<{ x: number; t: number; id: number } | null>(null);
 
   const webgl = useLight((s) => s.webgl);
@@ -234,7 +226,8 @@ export function Customiser() {
       });
 
       if (reducedMotion()) {
-        Object.assign(rt, { explode: 1, markers: 1 });
+        const up = picked.current === "installed" ? 1 : 0;
+        Object.assign(rt, { explode: 1 - up, markers: 1 - up, install: up, ceiling: up, ignite: up });
         gsap.set(".cz-title .ln > span", { yPercent: 0, y: 0 });
         gsap.set(".cz-reveal", { autoAlpha: 1 });
         return;
@@ -249,14 +242,21 @@ export function Customiser() {
           gsap.fromTo(".cz-title .ln > span", { yPercent: 110, y: 0 }, { yPercent: 0, duration: 1.3, stagger: 0.1, ease: "expo.out" });
           gsap.fromTo(".cz-reveal", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.06, ease: "expo.out", delay: 0.3 });
           // the model comes apart, unless a view was already picked; picking one stops it (show)
-          modeTl.current ??= gsap
-            .timeline()
-            .to(rt, { explode: 1, duration: 1.9, ease: "power3.inOut" }, 0.25)
-            .to(rt, { markers: 1, duration: 0.6 }, 1.8);
+          modeTl.current ??=
+            picked.current === "installed"
+              ? moveTo("installed")
+              : gsap
+                  .timeline()
+                  .to(rt, { explode: 1, duration: 1.9, ease: "power3.inOut" }, 0.25)
+                  .to(rt, { markers: 1, duration: 0.6 }, 1.8);
         },
       });
 
-      return () => Object.assign(rt, { explode: 0, install: 0, ceiling: 0, ignite: 0, markers: 0, pinned: -1 });
+      return () => {
+        modeTl.current?.kill();
+        modeTl.current = null;
+        Object.assign(rt, { explode: 0, install: 0, ceiling: 0, ignite: 0, markers: 0, pinned: -1 });
+      };
     },
     { scope: root },
   );
@@ -264,24 +264,9 @@ export function Customiser() {
   const show = (next: Mode) => {
     if (next === mode) return;
     setMode(next);
-    const rt = anatomyRuntime;
+    picked.current = next;
     modeTl.current?.kill();
-    const tl = gsap.timeline({ defaults: { ease: "power2.inOut", overwrite: "auto" } });
-    if (next === "installed") {
-      tl.to(rt, { markers: 0, duration: 0.3 }, 0)
-        .to(rt, { explode: 0, duration: 1.1 }, 0)
-        .to(rt, { install: 1, duration: 1.3 }, 0.25)
-        .to(rt, { ceiling: 1, duration: 0.9, ease: "power2.in" }, 0.85)
-        .to(rt, { ignite: 1, duration: 0.9, ease: "power2.out" }, 1.45);
-    } else {
-      tl.to(rt, { ignite: 0, duration: 0.35 }, 0)
-        .to(rt, { ceiling: 0, duration: 0.6 }, 0.1)
-        .to(rt, { install: 0, duration: 1.1 }, 0.4)
-        .to(rt, { explode: 1, duration: 1.2 }, 0.75)
-        .to(rt, { markers: 1, duration: 0.5 }, 1.7);
-    }
-    if (reducedMotion()) tl.progress(1);
-    modeTl.current = tl;
+    modeTl.current = moveTo(next);
   };
 
   // choosing an option shows it on the model, in the view where it can be seen
@@ -462,11 +447,6 @@ export function Customiser() {
         </div>
 
         <div className="cz-reveal pre cz__foot">
-          <p className="cz__sum" aria-live="polite">
-            {summary(cfg).map((line) => (
-              <span key={line}>{line}</span>
-            ))}
-          </p>
           <button
             type="button"
             className="btn-lamp cz__enquire"

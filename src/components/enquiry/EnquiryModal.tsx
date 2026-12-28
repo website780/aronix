@@ -83,7 +83,7 @@ export function EnquiryModal() {
             {catalogue ? "Request a catalogue." : "Start a project with Aronix."}
           </h2>
           {catalogue ? (
-            <p className="eq__lede">Architecture covers indoor lighting, Landscape covers outdoor.</p>
+            <p className="eq__lede">Landscape covers outdoor lighting, Architecture covers indoor.</p>
           ) : topic ? (
             <p className="eq__topic">
               <span>About</span>
@@ -94,18 +94,36 @@ export function EnquiryModal() {
           )}
           <dl className="eq__contact">
             <div>
-              <dt>Customer care</dt>
-              <dd>
-                <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
-              </dd>
+              <dt>Phone</dt>
+              {CONTACT.phones.map((p) => (
+                <dd key={p.href}>
+                  <a href={p.href}>{p.label}</a>
+                </dd>
+              ))}
             </div>
             <div>
               <dt>Email</dt>
-              <dd>
-                <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-              </dd>
+              {CONTACT.emails.map((e) => (
+                <dd key={e}>
+                  <a href={`mailto:${e}`}>{e}</a>
+                </dd>
+              ))}
             </div>
           </dl>
+          {/* names and map links only: the full addresses are in the page's contact
+              section. On a low screen they give way to the form (globals.css) */}
+          {catalogue ? null : (
+            <ul className="eq__places">
+              {CONTACT.places.map((p) => (
+                <li key={p.name}>
+                  <p>{p.name}</p>
+                  <a href={p.link} target="_blank" rel="noopener noreferrer" aria-label={`View on Google Maps: ${p.name}`}>
+                    View on Google Maps
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </aside>
 
         <div className="eq__main surface-white" data-lenis-prevent>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Montserrat } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
+import "./pages.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { LampVars } from "@/components/providers/LampVars";
 import { Stage } from "@/components/canvas/Stage";
@@ -13,6 +14,8 @@ import { HeaderTone } from "@/components/layout/HeaderTone";
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
+  // italics: one word in some headlines (the client's approved preview)
+  style: ["normal", "italic"],
   display: "swap",
 });
 

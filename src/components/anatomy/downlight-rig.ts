@@ -1,157 +1,45 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { anatomyRuntime as rt } from "@/lib/anatomy-runtime";
 import { kelvinToSrgb } from "@/lib/kelvin";
 import type { BodyFinish, PartId, ReflectorFinish } from "@/content/anatomy";
 
 /**
- * Pinnacle COB downlight, built procedurally (1 unit ≈ 45 mm: Ø85 trim,
- * 96 mm deep). Plain three.js so the per-frame work stays out of React.
+ * The client's own COB downlight (Origin.glb and its exploded twin, 2026-12-28),
+ * slimmed for the web into public/models/downlight.glb: a mesh per finish, all on
+ * the product's axis, the ceiling's face at y = 0 and the flange 0.944 in radius.
+ * Plain three.js so the per-frame work stays out of React.
  *
  * root ─ roll (screen-plane angle) ─ tilt (towards camera) ─ spin (own axis) ─ stack (parts)
+ *                                                         └ still (driver and cable, label to the front)
  */
 
-type P = [number, number];
-const TAU = Math.PI * 2;
 const lerp = THREE.MathUtils.lerp;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const easeIn = (t: number) => t * t * t;
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
-// ---------------------------------------------------------------- geometry
+// ---------------------------------------------------------------- the model
 
-function arc(
-  cx: number,
-  cy: number,
-  r: number,
-  a0: number,
-  a1: number,
-  n: number,
-): P[] {
-  const out: P[] = [];
-  for (let k = 0; k <= n; k++) {
-    const a = a0 + ((a1 - a0) * k) / n;
-    out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
-  }
-  return out;
+export type DownlightModel = { scene: THREE.Group; label: THREE.Texture };
+
+async function load(): Promise<DownlightModel> {
+  const [gltf, label] = await Promise.all([
+    new GLTFLoader().loadAsync("/models/downlight.glb"),
+    new THREE.TextureLoader().loadAsync("/models/driver-label.webp"),
+  ]);
+  label.colorSpace = THREE.SRGBColorSpace;
+  label.anisotropy = 8;
+  return { scene: gltf.scene, label };
 }
 
-/** Revolve a counter-clockwise (r, y) profile around Y. Turns sharper than `crease` become hard edges. */
-function revolve(
-  profile: P[],
-  segments = 96,
-  crease = 32,
-): THREE.BufferGeometry {
-  const pts = profile.map(([r, y]) => new THREE.Vector2(Math.max(r, 1e-4), y));
-  const limit = Math.cos(THREE.MathUtils.degToRad(crease));
-  const bands: THREE.Vector2[][] = [];
-  let band = [pts[0]];
-  for (let i = 1; i < pts.length; i++) {
-    band.push(pts[i]);
-    if (i < pts.length - 1) {
-      const a = pts[i]
-        .clone()
-        .sub(pts[i - 1])
-        .normalize();
-      const b = pts[i + 1].clone().sub(pts[i]).normalize();
-      if (a.dot(b) < limit) {
-        bands.push(band);
-        band = [pts[i]];
-      }
-    }
-  }
-  bands.push(band);
-  const geos = bands.map((b) => new THREE.LatheGeometry(b, segments));
-  const merged = mergeGeometries(geos, false) as THREE.BufferGeometry;
-  geos.forEach((g) => g.dispose());
-  return merged;
-}
+let loaded: Promise<DownlightModel> | null = null;
 
-const TRIM_PROFILE: P[] = [
-  [0.7, 0],
-  [0.917, 0],
-  ...arc(0.917, 0.027, 0.027, -Math.PI / 2, Math.PI / 2, 8).slice(1), // bullnose edge
-  [0.8, 0.058],
-  [0.8, 0.4],
-  [0.765, 0.4],
-  [0.765, 0.085],
-  [0.7, 0.075],
-  [0.7, 0],
-];
-
-function reflectorProfile(): P[] {
-  const H = 0.62;
-  const R0 = 0.69;
-  const R1 = 0.24;
-  const T = 0.022;
-  const inner: P[] = [];
-  for (let i = 0; i <= 18; i++) {
-    const t = i / 18;
-    inner.push([R1 + (R0 - R1) * Math.pow(1 - t, 0.85), H * t]);
-  }
-  const outer = inner.map(([r, y]) => [r + T, y] as P);
-  return [[R0, 0], ...outer, ...inner.slice().reverse()];
-}
-
-const OPTIC_PROFILE: P[] = [
-  [0, 0],
-  [0.25, 0],
-  [0.25, 0.025],
-  [0.236, 0.07],
-  [0.205, 0.112],
-  [0.16, 0.147],
-  [0.125, 0.165],
-  [0, 0.165],
-];
-
-const HEATSINK_PROFILE: P[] = [
-  [0, 0],
-  [0.78, 0],
-  [0.78, 0.06],
-  [0.3, 0.06],
-  [0.3, 1.22],
-  [0.07, 1.22],
-  [0.07, 1.34],
-  [0, 1.34],
-];
-
-function finsGeometry(count = 24): THREE.BufferGeometry {
-  const shape = new THREE.Shape();
-  shape.moveTo(0.29, 0.06);
-  shape.lineTo(0.76, 0.06);
-  shape.lineTo(0.76, 0.9);
-  shape.lineTo(0.58, 1.2);
-  shape.lineTo(0.29, 1.2);
-  shape.closePath();
-  const fin = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.026,
-    bevelEnabled: false,
+/** Loaded once and kept: the section mounts again when the visitor comes back to the page. */
+export function loadDownlight(): Promise<DownlightModel> {
+  loaded ??= load().catch((e) => {
+    loaded = null; // try again next time
+    throw e;
   });
-  fin.translate(0, 0, -0.013);
-  const fins: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < count; i++)
-    fins.push(fin.clone().rotateY((i / count) * TAU));
-  const merged = mergeGeometries(fins, false) as THREE.BufferGeometry;
-  fins.forEach((f) => f.dispose());
-  fin.dispose();
-  return merged;
-}
-
-/** Butterfly spring clip, attached to the trim collar on +X. */
-function clipGeometry(): THREE.BufferGeometry {
-  const c = new THREE.CatmullRomCurve3(
-    [
-      [0.8, 0.3, 0.1],
-      [0.93, 0.36, 0.1],
-      [1.3, 0.5, 0.1],
-      [1.4, 0.54, 0],
-      [1.3, 0.5, -0.1],
-      [0.93, 0.36, -0.1],
-      [0.8, 0.3, -0.1],
-    ].map(([x, y, z]) => new THREE.Vector3(x, y, z)),
-  );
-  return new THREE.TubeGeometry(c, 64, 0.014, 6, false);
+  return loaded;
 }
 
 // ---------------------------------------------------------------- materials
@@ -284,12 +172,17 @@ type PartRig = {
   scale: number;
 };
 
-const CENTER_ASSEMBLED = 1.08;
-const CENTER_EXPLODED = 1.34;
-const DRIVER_ASSEMBLED = new THREE.Vector2(1.95, 0.95);
-const DRIVER_EXPLODED_Y = 3.98;
+const CENTER_ASSEMBLED = 1.95;
+const CENTER_EXPLODED = 1.05;
+/** where the cable leaves the heat sink, and the driver beside it: its axis, and its output end from its centre */
+const HEATSINK_TOP = 3.86;
+const DRIVER_X = 1.9;
+const DRIVER_ENTRY = new THREE.Vector3(-0.13, 0.96, -0.13);
 const BEAM_ANGLE = 38;
 const CEILING_R = 14;
+/** the ceiling stops under the flange; trimless, it runs up to the opening */
+const CEILING_HOLE = 0.93;
+const OPENING = 0.772;
 
 export class DownlightRig {
   readonly object = new THREE.Group();
@@ -298,10 +191,12 @@ export class DownlightRig {
   private tilt = new THREE.Group();
   private spinGroup = new THREE.Group();
   private stack = new THREE.Group();
+  private still = new THREE.Group();
   private parts: PartRig[] = [];
 
   private bodyMat = new THREE.MeshPhysicalMaterial({
     color: BODY.white.color,
+    side: THREE.DoubleSide,
     roughness: BODY.white.rough,
     clearcoat: 0.25,
     clearcoatRoughness: 0.4,
@@ -309,6 +204,7 @@ export class DownlightRig {
   });
   private reflectorMat = new THREE.MeshPhysicalMaterial({
     color: REFLECTOR.chrome.color,
+    side: THREE.DoubleSide,
     roughness: 0.06,
     metalness: 1,
   });
@@ -332,28 +228,40 @@ export class DownlightRig {
     emissive: "#ffcf87",
     emissiveIntensity: 0.05,
   });
-  private goldMat = new THREE.MeshStandardMaterial({
-    color: "#d6ab52",
+  private copperMat = new THREE.MeshStandardMaterial({
+    color: "#b06a2c",
     metalness: 1,
     roughness: 0.3,
   });
-  private aluMat = new THREE.MeshStandardMaterial({
-    color: "#b8bbbf",
-    metalness: 1,
-    roughness: 0.34,
+  /** black anodised aluminium */
+  private heatsinkMat = new THREE.MeshStandardMaterial({
+    color: "#3a3a3a",
+    side: THREE.DoubleSide,
+    metalness: 0.6,
+    roughness: 0.5,
+    envMapIntensity: 1.5,
   });
   private steelMat = new THREE.MeshStandardMaterial({
     color: "#cfd1d4",
+    side: THREE.DoubleSide,
     metalness: 1,
-    roughness: 0.22,
+    roughness: 0.42,
   });
   private driverMat = new THREE.MeshStandardMaterial({
-    color: "#d8d6d1",
-    roughness: 0.62,
+    color: "#e1ded5",
+    roughness: 0.5,
   });
   private cableMat = new THREE.MeshStandardMaterial({
     color: "#161616",
     roughness: 0.45,
+  });
+  private liveMat = new THREE.MeshStandardMaterial({
+    color: "#c8481a",
+    roughness: 0.5,
+  });
+  private neutralMat = new THREE.MeshStandardMaterial({
+    color: "#2434b8",
+    roughness: 0.5,
   });
   private ceilingMat = new THREE.MeshStandardMaterial({
     color: "#f1eee9",
@@ -364,12 +272,7 @@ export class DownlightRig {
   });
 
   private ceilingTex = DownlightRig.makeFalloffTexture();
-  private labelCanvas = document.createElement("canvas");
-  private labelTex = new THREE.CanvasTexture(this.labelCanvas);
-  private labelMat = new THREE.MeshStandardMaterial({
-    map: this.labelTex,
-    roughness: 0.7,
-  });
+  private labelMat = new THREE.MeshStandardMaterial({ roughness: 0.6 });
 
   private backdrop: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   private glow: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
@@ -378,7 +281,6 @@ export class DownlightRig {
   private cable: THREE.Mesh;
   private cableKey = "";
   private lamp = new THREE.PointLight("#ffd29a", 0, 3, 2);
-  private driver!: THREE.Group;
   private env: THREE.Texture | null = null;
 
   private width = 1;
@@ -394,7 +296,6 @@ export class DownlightRig {
   private hoverHold = 0;
   private dock = "";
   private raycaster = new THREE.Raycaster();
-  private driverAt = new THREE.Vector3();
   private ndc = new THREE.Vector2();
   private tmpV = new THREE.Vector3();
   private tmpQ = new THREE.Quaternion();
@@ -402,12 +303,13 @@ export class DownlightRig {
   private bodyTarget = new THREE.Color(BODY.white.color);
   private reflTarget = new THREE.Color(REFLECTOR.chrome.color);
 
-  constructor() {
+  constructor(model: DownlightModel) {
     this.object.add(this.root);
     this.root.add(this.roll);
     this.roll.add(this.tilt);
     this.tilt.add(this.spinGroup);
     this.spinGroup.add(this.stack);
+    this.tilt.add(this.still);
 
     // backdrop — a full-view gradient drawn first
     this.backdrop = new THREE.Mesh(
@@ -429,96 +331,79 @@ export class DownlightRig {
     this.backdrop.renderOrder = -10;
     this.object.add(this.backdrop);
 
+    // the model's meshes, each in its part's own frame
+    const part = (y0: number, meshes: Record<string, THREE.Material>) => {
+      const group = new THREE.Group();
+      for (const [name, material] of Object.entries(meshes)) {
+        const from = model.scene.getObjectByName(name) as THREE.Mesh | undefined;
+        if (!from) continue;
+        const mesh = new THREE.Mesh(from.geometry, material);
+        mesh.position.copy(from.position);
+        mesh.position.y -= y0;
+        mesh.scale.copy(from.scale);
+        group.add(mesh);
+      }
+      return group;
+    };
+
     // 01 trim + spring clips
-    const trim = new THREE.Group();
-    trim.add(new THREE.Mesh(revolve(TRIM_PROFILE, 128), this.bodyMat));
-    const clipGeo = clipGeometry();
-    const clipA = new THREE.Mesh(clipGeo, this.steelMat);
-    const clipB = new THREE.Mesh(clipGeo, this.steelMat);
-    clipB.rotation.y = Math.PI;
-    trim.add(clipA, clipB);
-    this.addPart("trim", trim, 0, -1.4, [0, 0.03, 0.95]);
+    const trim = part(0, { trim: this.bodyMat, clips: this.steelMat });
+    this.addPart("trim", trim, 0, -2.45, [0, 0.03, 0.95]);
 
-    // 02 reflector
-    const reflector = new THREE.Group();
-    reflector.add(
-      new THREE.Mesh(revolve(reflectorProfile(), 128, 40), this.reflectorMat),
-    );
-    this.addPart("reflector", reflector, 0.075, -0.62, [0, 0.32, 0.5]);
+    // 02 reflector, seated a hair above the trim's lip
+    const reflector = part(0, { reflector: this.reflectorMat });
+    this.addPart("reflector", reflector, 0.012, -1.03, [0, 0.2, 0.6]);
 
-    // 03 optic
-    const optic = new THREE.Group();
-    optic.add(new THREE.Mesh(revolve(OPTIC_PROFILE, 64), this.glassMat));
-    this.addPart("optic", optic, 0.58, 0.02, [0, 0.06, 0.24]);
+    // 03 optic: the lens, its rim tucked behind the reflector's neck
+    const optic = part(0.36, { optic: this.glassMat });
+    optic.children.forEach((m) => m.scale.multiplyScalar(1.04));
+    this.addPart("optic", optic, 0.39, -0.55, [0, 0.1, 0.3]);
 
-    // 04 COB: ceramic substrate, phosphor, solder pads
-    const cob = new THREE.Group();
-    cob.add(
-      new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.035, 0.4), this.ceramicMat),
-    );
-    const phosphor = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.125, 0.125, 0.012, 48),
-      this.phosphorMat,
-    );
-    phosphor.position.y = -0.022;
-    cob.add(phosphor);
-    for (const [x, z] of [
-      [-0.14, 0.15],
-      [0.14, -0.15],
-    ]) {
-      const pad = new THREE.Mesh(
-        new THREE.BoxGeometry(0.07, 0.006, 0.05),
-        this.goldMat,
-      );
-      pad.position.set(x, -0.02, z);
-      cob.add(pad);
-    }
-    this.lamp.position.y = -0.42; // mid-reflector, so the ceramic is not blown out
+    // 04 COB: board, solder pads and the chip under it
+    const cob = part(0.62, {
+      board: this.ceramicMat,
+      pads: this.copperMat,
+      phosphor: this.phosphorMat,
+    });
+    this.lamp.position.y = -0.34; // mid-reflector, so the board is not blown out
     cob.add(this.lamp);
-    this.addPart("cob", cob, 0.8, 0.55, [0, -0.03, 0.1]);
+    this.addPart("cob", cob, 0.62, 0.05, [0, -0.03, 0.1]);
 
-    // 05 heatsink
-    const heatsink = new THREE.Group();
-    heatsink.add(new THREE.Mesh(revolve(HEATSINK_PROFILE, 96), this.aluMat));
-    heatsink.add(new THREE.Mesh(finsGeometry(24), this.aluMat));
-    this.addPart("heatsink", heatsink, 0.82, 1.08, [0, 0.62, 0.8]);
+    // 05 heatsink with its collar
+    const heatsink = part(1.04, {
+      heatsink: this.heatsinkMat,
+      screws: this.steelMat,
+    });
+    this.addPart("heatsink", heatsink, 1.04, 0.4, [0, 1.4, 0.74]);
 
-    // 06 driver (remote) with its label
-    const driver = new THREE.Group();
-    driver.add(
-      new THREE.Mesh(
-        new RoundedBoxGeometry(1.05, 0.24, 0.44, 3, 0.03),
-        this.driverMat,
-      ),
-    );
+    // 06 driver, with the client's print on it
+    const driver = part(0, {
+      driver: this.driverMat,
+      lead: this.cableMat,
+      live: this.liveMat,
+      neutral: this.neutralMat,
+    });
+    this.labelMat.map = model.label;
     const label = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.86, 0.15),
+      new THREE.PlaneGeometry(0.938, 0.726),
       this.labelMat,
     );
-    label.position.z = 0.2215;
+    label.position.set(0.002, 0, 0.2155);
     driver.add(label);
-    for (const x of [-0.56, 0.56]) {
-      const gland = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.05, 0.05, 0.08, 16),
-        this.cableMat,
-      );
-      gland.rotation.z = Math.PI / 2;
-      gland.position.x = x;
-      driver.add(gland);
-    }
-    this.driver = driver;
-    this.addPart("driver", driver, DRIVER_ASSEMBLED.y, 0, [0, 0, 0.24]);
-    this.drawLabel();
+    this.addPart("driver", driver, 2.5, 0.75, [0, 0, 0.24]);
+    driver.position.x = DRIVER_X;
+    driver.rotation.z = Math.PI / 2; // along the fitting, its output end up
+    this.still.add(driver);
 
-    // cable from the heatsink gland to the driver
+    // cable from the heatsink to the driver
     this.cable = new THREE.Mesh(new THREE.BufferGeometry(), this.cableMat);
-    this.stack.add(this.cable);
+    this.still.add(this.cable);
 
     // ceiling that closes around the trim at the end
     this.ceilingMat.map = this.ceilingTex;
     this.ceilingMat.emissiveMap = this.ceilingTex;
     this.ceiling = new THREE.Mesh(
-      new THREE.RingGeometry(0.93, CEILING_R, 160, 1).rotateX(Math.PI / 2),
+      new THREE.RingGeometry(CEILING_HOLE, CEILING_R, 160, 1).rotateX(Math.PI / 2),
       this.ceilingMat,
     );
     this.ceiling.position.y = 0.056;
@@ -625,31 +510,6 @@ export class DownlightRig {
     this.height = Math.max(1, height);
   }
 
-  /** Printed driver label. Called again once the web font has loaded. */
-  drawLabel() {
-    const c = this.labelCanvas;
-    c.width = 1024;
-    c.height = 180;
-    const g = c.getContext("2d");
-    if (!g) return;
-    const family = getComputedStyle(document.body).fontFamily || "sans-serif";
-    g.fillStyle = "#cfcdc7";
-    g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = "#2a2825";
-    g.font = `500 64px ${family}`;
-    g.textBaseline = "middle";
-    g.fillText("ARONIX", 40, 66);
-    g.font = `400 28px ${family}`;
-    g.fillText("LED DRIVER  ·  DALI DT6 / DT8  ·  CONSTANT CURRENT", 40, 132);
-    g.fillRect(820, 34, 164, 64);
-    g.fillStyle = "#cfcdc7";
-    g.font = `500 30px ${family}`;
-    g.fillText("CE  ·  IP20", 838, 67);
-    this.labelTex.colorSpace = THREE.SRGBColorSpace;
-    this.labelTex.anisotropy = 4;
-    this.labelTex.needsUpdate = true;
-  }
-
   private applyFinishInstantly() {
     this.bodyTarget.set(BODY[rt.body].color);
     this.reflTarget.set(REFLECTOR[rt.reflector].color);
@@ -673,13 +533,15 @@ export class DownlightRig {
     this.spin += dt * idle * (1 - inst) + rt.dragVelocity * dt;
     rt.dragVelocity *= Math.exp(-dt * 2.4);
     this.spinGroup.rotation.y = this.spin;
+    // the driver sways instead of turning, so its label stays readable
+    this.still.rotation.y = 0.3 * Math.sin(this.spin);
     this.roll.rotation.z = lerp(mobile ? -0.2 : -0.82, 0, inst);
     this.tilt.rotation.x = lerp(-0.42, -0.78, inst);
 
     const center = lerp(lerp(CENTER_ASSEMBLED, CENTER_EXPLODED, e), 0.03, inst);
-    this.stack.position.y = -center;
+    this.stack.position.y = this.still.position.y = -center;
 
-    const dists = mobile ? [9.6, 13.4, 8.2] : [8.4, 11.8, 7.4];
+    const dists = mobile ? [11.6, 15.6, 8.2] : [10.8, 15.2, 7.4];
     // beside the copy, the model has to fit the free width: on squarer screens
     // (a 1024 x 768 tablet, a small laptop) step back until it clears the text.
     // 0.93 is the free width x aspect of the 1440 x 900 layout it was framed on.
@@ -699,13 +561,8 @@ export class DownlightRig {
     this.parts.forEach((p, i) => {
       p.scale += ((i === this.active ? 1.07 : 1) - p.scale) * ks;
       p.group.scale.setScalar(p.scale);
-      if (p.id !== "driver") p.group.position.y = p.y0 + p.travel * e;
+      p.group.position.y = p.y0 + p.travel * e;
     });
-    this.driver.position.set(
-      lerp(DRIVER_ASSEMBLED.x, 0, easeIn(e)),
-      lerp(DRIVER_ASSEMBLED.y, DRIVER_EXPLODED_Y, easeOut(e)),
-      0,
-    );
     this.updateCable(e);
 
     // ---- ceiling
@@ -714,8 +571,8 @@ export class DownlightRig {
     this.ceilingMat.opacity = ceil;
     // trimless: plastered in, the ceiling closes over the flange to the opening
     const flush = rt.trimless ? 1 : 0;
-    this.ceiling.position.y = lerp(0.056, -0.004, flush);
-    this.ceiling.scale.setScalar(lerp(1, 0.715 / 0.93, flush));
+    this.ceiling.position.y = lerp(0.056, -0.01, flush);
+    this.ceiling.scale.setScalar(lerp(1, OPENING / CEILING_HOLE, flush));
     this.ceilingMat.depthWrite = ceil > 0.98;
 
     // ---- finishes (eased)
@@ -734,6 +591,12 @@ export class DownlightRig {
     this.reflectorMat.metalness = lerp(this.reflectorMat.metalness, r.metal, k);
     this.reflectorMat.clearcoat = lerp(this.reflectorMat.clearcoat, r.clear, k);
 
+    // up in a ceiling there is no studio around it: the finish shows by the fitting's own
+    // light instead, and the flange takes the ceiling's daylight
+    this.reflectorMat.envMapIntensity = lerp(1, 0.3, inst);
+    this.bodyMat.emissive.copy(this.bodyMat.color);
+    this.bodyMat.emissiveIntensity = 0.24 * inst;
+
     // ---- light — the configured wattage, Kelvin and beam
     const target = clamp01(rt.ignite) * (0.55 + 0.45 * clamp01((rt.watt - 7) / 17));
     const kl = 1 - Math.exp(-dt * 5);
@@ -749,6 +612,17 @@ export class DownlightRig {
     this.phosphorMat.emissiveIntensity = 0.05 + L * 5;
     this.glassMat.emissive.copy(this.lampColor);
     this.glassMat.emissiveIntensity = L * 0.9;
+    const on = clamp01(L * 1.6);
+    this.glassMat.opacity = 0.5 + 0.42 * on;
+    // the clear coat swallows the glow at grazing angles and would draw a dark line round the
+    // lit lens (never quite 0, which would compile another shader)
+    this.glassMat.clearcoat = 1 - 0.96 * on;
+    // mostly the finish's own colour, or chrome turns to copper under a warm white
+    this.reflectorMat.emissive
+      .setRGB(1, 1, 1)
+      .lerp(this.lampColor, 0.3)
+      .multiply(this.reflectorMat.color);
+    this.reflectorMat.emissiveIntensity = L * 0.42;
     this.lamp.color.copy(this.lampColor);
     this.lamp.intensity = L * 2.4;
     this.glow.visible = L > 0.002;
@@ -781,27 +655,25 @@ export class DownlightRig {
   }
 
   private updateCable(e: number) {
-    const hsTop = 0.82 + 1.08 * e + 1.34;
-    const dx = this.driver.position.x - 0.58;
-    const dy = this.driver.position.y;
-    const key = `${hsTop.toFixed(3)}|${dx.toFixed(3)}|${dy.toFixed(3)}`;
+    const from = this.parts[4].travel * e + HEATSINK_TOP;
+    const driver = this.parts[5];
+    const to = driver.y0 + driver.travel * e + DRIVER_ENTRY.y;
+    const key = `${from.toFixed(3)}|${to.toFixed(3)}`;
     if (key === this.cableKey) return;
     this.cableKey = key;
-    const a = new THREE.Vector3(0, hsTop, 0);
-    const b = new THREE.Vector3(dx, dy, 0);
-    const mid = a
-      .clone()
-      .lerp(b, 0.5)
-      .add(new THREE.Vector3(0.25 * (1 - e), 0.32, 0.22));
+    const a = new THREE.Vector3(0, from, 0);
+    const b = new THREE.Vector3(DRIVER_X + DRIVER_ENTRY.x, to, DRIVER_ENTRY.z);
+    const top = Math.max(from, to) + 0.55;
     const curve = new THREE.CatmullRomCurve3([
       a,
-      a.clone().add(new THREE.Vector3(0, 0.12, 0)),
-      mid,
-      b.clone().add(new THREE.Vector3(-0.12, 0, 0)),
+      a.clone().add(new THREE.Vector3(0.02, 0.2, 0)),
+      new THREE.Vector3(0.55, top, 0),
+      new THREE.Vector3(1.3, top - 0.08, -0.08),
+      b.clone().add(new THREE.Vector3(0, 0.18, 0)),
       b,
     ]);
     this.cable.geometry.dispose();
-    this.cable.geometry = new THREE.TubeGeometry(curve, 48, 0.022, 6, false);
+    this.cable.geometry = new THREE.TubeGeometry(curve, 64, 0.035, 10, false);
   }
 
   /** Which part the visitor is looking at: hovered marker, then hovered mesh, then a pinned one. */
@@ -878,19 +750,12 @@ export class DownlightRig {
       // the hover growth (p.scale) is left out on purpose: if the marker moved with it, it
       // would slide out from under a still pointer, the part would shrink back, the marker
       // would slide back under the pointer, and the card would blink on and off
-      if (p.id === "driver") {
-        // the driver sits off the axis and turns with the spin, so take where it really
-        // is (in the non-spinning frame) rather than its position before the spin
-        this.tilt.worldToLocal(this.driver.getWorldPosition(this.driverAt));
-        this.tmpV.copy(this.driverAt).add(p.anchor);
-      } else {
-        const base = p.group.position;
-        this.tmpV.set(
-          base.x + p.anchor.x,
-          base.y + p.anchor.y + this.stack.position.y,
-          p.anchor.z,
-        );
-      }
+      const base = p.group.position;
+      this.tmpV.set(
+        base.x + p.anchor.x,
+        base.y + p.anchor.y + this.stack.position.y,
+        p.anchor.z,
+      );
       this.tilt.localToWorld(this.tmpV);
       this.tmpV.project(camera);
       const x = ((this.tmpV.x + 1) / 2) * this.width;
@@ -939,7 +804,7 @@ export class DownlightRig {
       if (Array.isArray(m)) m.forEach((x) => x.dispose());
       else if (m) m.dispose();
     });
-    this.labelTex.dispose();
+    this.labelMat.map?.dispose();
     this.ceilingTex.dispose();
     this.env?.dispose();
   }

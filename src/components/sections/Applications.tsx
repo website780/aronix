@@ -4,23 +4,12 @@ import Image from "next/image";
 import { useRef, useState, type CSSProperties } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { scrollToY } from "@/lib/scroll";
-import { APPLICATIONS } from "@/content/homepage";
-import { INDOOR, OUTDOOR } from "@/content/range";
+import { SPACES, spacePath } from "@/content/spaces";
 import { FamilyIcon } from "@/components/finder/FamilyIcon";
-import { openEnquiry, type ProjectType } from "@/lib/enquire";
+import { SiteLink } from "@/components/layout/SiteLink";
+import { openEnquiry } from "@/lib/enquire";
 
-const FAMILIES = new Map([...INDOOR, ...OUTDOOR].map((r) => [r.id, r]));
-const N = APPLICATIONS.length;
-// each space opens the enquiry with its project type already chosen
-const APP_TYPE: Record<string, ProjectType> = {
-  hospitality: "Hospitality",
-  retail: "Retail",
-  residential: "Residential",
-  workplace: "Workplace",
-  facade: "Façade and landscape",
-};
-/** families drawn for a space */
-const SHOW = 4;
+const N = SPACES.length;
 /** timeline units per space: the wipe to space k starts at STEP·k − 1.5 */
 const STEP = 2;
 const still = () =>
@@ -32,7 +21,7 @@ const still = () =>
  * (nothing is pinned or locked); scrolling wipes the next space up over the
  * last, its lights come up as it settles, and its words and the families we
  * would specify change with it. The lines along the foot show where you are
- * and jump to any space.
+ * and jump to any space. "See more" opens the space on /applications.
  */
 export function Applications() {
   const root = useRef<HTMLElement>(null);
@@ -179,7 +168,7 @@ export function Applications() {
 
       <div className="ap-sticky">
         <div className="ap-slides" aria-hidden>
-          {APPLICATIONS.map((a, i) => (
+          {SPACES.map((a, i) => (
             <div key={a.id} className="ap-slide">
               <Image
                 src={a.photo}
@@ -195,59 +184,54 @@ export function Applications() {
           <span className="ap-shade" />
         </div>
 
-        {APPLICATIONS.map((a) => {
-          const fams = a.families
-            .map((id) => FAMILIES.get(id))
-            .filter((f) => f !== undefined);
-          return (
-            <div key={a.id} className="ap-cap">
-              <div className="ap-cap__head ap-rise">
-                <p className="ap-cap__tag">{a.name}</p>
-                {/* a sentence to a line */}
-                <h3 className="ap-cap__title">
-                  {a.quote.split(/(?<=\.) /).map((line) => (
-                    <span key={line}>{line} </span>
-                  ))}
-                </h3>
-              </div>
+        {SPACES.map((a) => (
+          <div key={a.id} className="ap-cap">
+            <div className="ap-cap__head ap-rise">
+              <p className="ap-cap__tag">{a.name}</p>
+              <h3 className="ap-cap__title">
+                {a.quote} <em>{a.em}</em>
+              </h3>
+            </div>
 
-              <div className="ap-foot">
-                <div className="ap-cap__brief ap-rise">
-                  <p>{a.body}</p>
-                  <button type="button" className="link-arrow" data-enquire onClick={() => openEnquiry({ topic: `${a.name} project`, type: APP_TYPE[a.id] })}>
-                    Discuss a{" "}
-                    {a.id === "facade" ? "landscape" : a.name.toLowerCase()}{" "}
-                    project
+            <div className="ap-foot">
+              <div className="ap-cap__brief ap-rise">
+                <p>{a.body}</p>
+                <div className="ap-cap__links">
+                  <button type="button" className="link-arrow" data-enquire onClick={() => openEnquiry({ topic: `${a.name} project`, type: a.type })}>
+                    {a.link}
                     <svg viewBox="0 0 16 16" aria-hidden>
                       <path d="M3 8h10M9 4l4 4-4 4" />
                     </svg>
                   </button>
-                </div>
-
-                <div className="ap-look ap-rise">
-                  <p className="ap-look__title">Specify the look</p>
-                  <ul className="ap-look__list">
-                    {fams.slice(0, SHOW).map((f) => (
-                      <li key={f.id}>
-                        <a href="#range" data-family={f.id} className="ap-fam">
-                          {/* line drawings, as the client asked, not product photos */}
-                          <FamilyIcon id={f.id} />
-                          <span className="ap-fam__name">
-                            <span className="ap-fam__long">{f.name}</span>
-                            <span className="ap-fam__short">{f.short}</span>
-                          </span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+                  <SiteLink href={spacePath(a.id)} className="link-arrow" aria-label={`See more: ${a.name}`}>
+                    See more
+                    <svg viewBox="0 0 16 16" aria-hidden>
+                      <path d="M3 8h10M9 4l4 4-4 4" />
+                    </svg>
+                  </SiteLink>
                 </div>
               </div>
+
+              <div className="ap-look ap-rise">
+                <p className="ap-look__title">{a.look}</p>
+                <ul className="ap-look__list">
+                  {a.families.map((f) => (
+                    <li key={f.id}>
+                      <SiteLink href={f.href} className="ap-fam">
+                        {/* line drawings, as the client asked, not product photos */}
+                        <FamilyIcon id={f.id} />
+                        <span className="ap-fam__name">{f.name}</span>
+                      </SiteLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-          );
-        })}
+          </div>
+        ))}
 
         <div className="ap-steps" role="group" aria-label="Spaces">
-          {APPLICATIONS.map((a, i) => (
+          {SPACES.map((a, i) => (
             <button
               key={a.id}
               type="button"
@@ -259,7 +243,7 @@ export function Applications() {
               <span className="ap-step__name">
                 <span className="ap-step__long">{a.name}</span>
                 <span className="ap-step__short">
-                  {a.name.split(" and ")[0]}
+                  {a.name.split(" & ")[0]}
                 </span>
               </span>
               <span className="ap-step__bar">

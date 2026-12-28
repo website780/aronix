@@ -1,31 +1,24 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { gsap, Flip, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { PRODUCTS, groupOf, productImage, type Product } from "@/content/catalogue";
-import { INDOOR, OUTDOOR, rangeImage } from "@/content/range";
+import { INDOOR, OUTDOOR, rangeAnchor, rangeImage } from "@/content/range";
 import { SpecSheet } from "./SpecSheet";
 import { openEnquiry } from "@/lib/enquire";
 
-const CATALOGUES = [
-  { id: "indoor", label: "Architecture", source: "Indoor", families: INDOOR },
-  { id: "outdoor", label: "Landscape", source: "Outdoor", families: OUTDOOR },
-] as const;
-type Cat = (typeof CATALOGUES)[number]["id"];
-/** c: the catalogue tab, g: a range family (or all of the catalogue) */
-type Filter = { c: Cat; g: string };
-
-const catOf = (c: Cat) => CATALOGUES.find((x) => x.id === c)!;
-const matches = (p: Product, f: Filter) =>
-  p.source.catalogue === catOf(f.c).source &&
-  (f.g === "all" || groupOf(p) === f.g);
-const isCat = (v: string | null | undefined): v is Cat => v === "indoor" || v === "outdoor";
+const CATALOGUES = {
+  outdoor: { id: "outdoor", page: "landscape", label: "Landscape", source: "Outdoor", families: OUTDOOR },
+  indoor: { id: "indoor", page: "architecture", label: "Architecture", source: "Indoor", families: INDOOR },
+} as const;
+type Cat = keyof typeof CATALOGUES;
+const matches = (p: Product, family: string) => groupOf(p) === family;
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-/** cards per page in a long list (in practice the All view); Show more adds the next page */
-const PAGE = 8;
+/** All opens on one row (the client, 2026-12-28); Show all brings in the rest at once */
+const FIRST = 4;
 
-/** on phones the tab row scrolls sideways: keep the chosen tab in view */
+/** on phones the row of families scrolls sideways: keep the chosen one in view */
 const intoView = (el: HTMLElement) => {
   const row = el.parentElement;
   if (row && row.scrollWidth > row.clientWidth)
@@ -33,48 +26,46 @@ const intoView = (el: HTMLElement) => {
 };
 
 /**
- * The range (white; no pinning), kept quiet as the client asked (review,
- * 2026-12-22): Architecture (the Indoor catalogue) and Landscape (Outdoor) are
- * two tabs; under them every family of the open one is a word that narrows the
- * products below. A card is a photo and a name, and opens the product's
- * details, where the one "Enquire now" is. One line at the end says the rest
- * is in the catalogue.
+ * The range of one catalogue (white; no pinning), on its own page: Landscape
+ * (the Outdoor catalogue) or Architecture (Indoor). Kept quiet as the client
+ * asked (review, 2026-12-22): every family is a word that narrows the products
+ * below. A card is a photo and a name, and opens the product's details, where
+ * the one "Enquire now" is. Under All is Show all; under a family, the
+ * catalogue request.
  *
- * Links elsewhere on the page open a tab or a family as they scroll here:
- * data-range="indoor|outdoor" and data-family="<range id>".
+ * A link opens one family as it scrolls here: data-family="<range id>" from
+ * the same page, ?light=<slug> in the address from another one.
  */
-export function Finder() {
+export function Finder({ of, title }: { of: Cat; title: string }) {
+  const cat = CATALOGUES[of];
+  const products = useMemo(() => PRODUCTS.filter((p) => p.source.catalogue === cat.source), [cat]);
   const root = useRef<HTMLElement>(null);
   const grid = useRef<HTMLUListElement>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
   const flight = useRef<gsap.core.Timeline | null>(null);
   const gridHeight = useRef(0);
   const reveal = useRef<{ from: number; focus: boolean } | null>(null);
-  /** cards still rising in (scroll-in and Show more); a flight finishes them first */
+  /** cards still rising in (scroll-in and Show all); a flight finishes them first */
   const rising = useRef<gsap.core.Tween[]>([]);
-  const [filter, setFilter] = useState<Filter>({ c: "indoor", g: "all" });
-  const [limit, setLimit] = useState(PAGE);
+  const [filter, setFilter] = useState("all");
+  const [every, setEvery] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
 
-  const cat = catOf(filter.c);
-  const family = cat.families.find((x) => x.id === filter.g) ?? null;
-  const shown = PRODUCTS.filter((p) => matches(p, filter));
-  const visibleIds = new Set(shown.slice(0, limit).map((p) => p.id));
-  const remaining = shown.length - visibleIds.size;
+  const family = cat.families.find((x) => x.id === filter) ?? null;
+  const shown = family ? products.filter((p) => matches(p, filter)) : products;
+  const visible = family || every ? shown : shown.slice(0, FIRST);
+  const visibleIds = new Set(visible.map((p) => p.id));
 
-  const choose = (next: Partial<Filter>) => {
-    let f: Filter = { ...filter, ...next };
-    // a new catalogue starts from its whole range; a family the index doesn't
-    // hold yet still opens (its catalogue tile says where it is)
-    if (next.c && next.c !== filter.c) f = { c: next.c, g: next.g ?? "all" };
-    if (f.c === filter.c && f.g === filter.g) return;
+  /** a family with no product on the page yet still opens: its tile says where it is */
+  const choose = (next: string) => {
+    if (next === filter) return;
 
     const cards = grid.current?.querySelectorAll<HTMLElement>(".f-card");
     if (cards?.length && !still()) {
       // land a flight still in the air before measuring the next one
       flight.current?.progress(1);
       // every card is set at rest first: cards still rising in (scroll reveal or
-      // Show more) so no other tween fights the flight, and hidden cards too,
+      // Show all) so no other tween fights the flight, and hidden cards too,
       // because Flip restores each card's inline opacity when it lands; a card
       // that was never shown would fall back to .pre (opacity 0) and vanish
       // (staggered tweens ignore killTweensOf with a property list, so each one
@@ -87,15 +78,15 @@ export function Finder() {
       flipState.current = Flip.getState(cards);
       gridHeight.current = grid.current?.offsetHeight ?? 0;
     }
-    setFilter(f);
-    setLimit(PAGE);
+    setFilter(next);
+    setEvery(false);
   };
 
-  /** the next page is appended after the last card, so nothing has to move */
-  const loadMore = (byKeyboard: boolean) => {
+  /** the rest is appended after the last card, so nothing has to move */
+  const showAll = (byKeyboard: boolean) => {
     flight.current?.progress(1);
-    reveal.current = { from: limit, focus: byKeyboard };
-    setLimit((l) => l + PAGE);
+    reveal.current = { from: visible.length, focus: byKeyboard };
+    setEvery(true);
   };
 
   // filter change: fly the grid from its old layout to the new one
@@ -137,36 +128,36 @@ export function Finder() {
     flight.current = tl;
   }, [filter]);
 
-  // links elsewhere (header, footer, applications) open a tab or a family here
+  // links elsewhere (the kinds above, the footer, the homepage) open a family here
   const chooseRef = useRef(choose);
   useEffect(() => {
     chooseRef.current = choose;
   });
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const link = (e.target as Element | null)?.closest?.("a[data-range], a[data-family]");
-      if (!link) return;
-      const fam = link.getAttribute("data-family");
-      if (fam) {
-        const c = INDOOR.some((x) => x.id === fam) ? "indoor" : OUTDOOR.some((x) => x.id === fam) ? "outdoor" : null;
-        if (c) chooseRef.current({ c, g: fam });
-        return;
-      }
-      const c = link.getAttribute("data-range");
-      if (isCat(c)) chooseRef.current({ c, g: "all" });
+      const fam = (e.target as Element | null)?.closest?.("a[data-family]")?.getAttribute("data-family");
+      if (cat.families.some((x) => x.id === fam)) chooseRef.current(fam!);
     };
     document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
-  }, []);
+    // arrived from another page: at the family in the address, or at the whole
+    // range (Next.js kept this page as it was left; Back to a place in it keeps that)
+    const light = new URLSearchParams(window.location.search).get("light");
+    const asked = cat.families.find((x) => x.slug === light)?.id ?? (window.location.hash ? null : "all");
+    const wait = asked ? requestAnimationFrame(() => chooseRef.current(asked)) : 0;
+    return () => {
+      document.removeEventListener("click", onClick);
+      cancelAnimationFrame(wait);
+    };
+  }, [cat]);
 
-  // Show more: the new page rises in below the cards already on screen
+  // Show all: the rest rises in below the cards already on screen
   useLayoutEffect(() => {
     const r = reveal.current;
     const list = grid.current;
     if (!r || !list) return;
     reveal.current = null;
     const fresh = shown
-      .slice(r.from, limit)
+      .slice(r.from)
       .map((p) => list.querySelector<HTMLElement>(`[data-flip-id="${p.id}"]`))
       .filter((c): c is HTMLElement => !!c);
     fresh.forEach((c) => (c.dataset.shown = "1"));
@@ -180,8 +171,8 @@ export function Finder() {
     // keyboard users land on the first new card instead of losing their place
     if (r.focus) fresh[0]?.querySelector<HTMLElement>(".f-card__open")?.focus({ preventScroll: true });
     ScrollTrigger.refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs only when the page grows
-  }, [limit]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs only when the rest is asked for
+  }, [every]);
 
   useGSAP(
     () => {
@@ -211,14 +202,18 @@ export function Finder() {
         start: "top 92%",
         once: true,
         onEnter: (batch) => {
-          // cards beyond the first page wait for Show more, which animates them in
+          // cards beyond the first row wait for Show all or their family, which brings them in
           const fresh = (batch as HTMLElement[]).filter((c) => !c.dataset.shown && !("out" in c.dataset));
+          if (!fresh.length) return;
           fresh.forEach((c) => (c.dataset.shown = "1"));
           rising.current.push(
             gsap.fromTo(fresh, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.07, ease: "expo.out" }),
           );
         },
       });
+      // Next.js keeps this page, hidden, after a navigation, and GSAP puts the
+      // cards back to unseen: coming back, they rise in again
+      return () => cards.forEach((c) => delete c.dataset.shown);
     },
     { scope: root },
   );
@@ -233,51 +228,32 @@ export function Finder() {
   const request = (
     <button
       type="button"
-      className="link-arrow"
+      className="btn-lamp"
       data-enquire
-      onClick={() => openEnquiry({ topic: family ? `${family.name}, ${cat.label} catalogue` : `${cat.label} catalogue`, catalogues: [filter.c] })}
+      onClick={() => openEnquiry({ topic: family ? `${family.name}, ${cat.label} catalogue` : `${cat.label} catalogue`, catalogues: [cat.id] })}
     >
       Request the catalogue
-      <svg viewBox="0 0 16 16" aria-hidden>
-        <path d="M3 8h10M9 4l4 4-4 4" />
-      </svg>
     </button>
   );
 
   return (
-    <section ref={root} id="range" aria-labelledby="range-title" className="finder surface-white">
+    <section ref={root} id={rangeAnchor(cat.page)} aria-labelledby={`${cat.page}-range-title`} className="finder surface-white">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
-        <h2 id="range-title" className="f-title f-intro">
-          <span className="ln"><span>Explore the range.</span></span>
+        <h2 id={`${cat.page}-range-title`} className="f-title f-intro">
+          <span className="ln"><span>{title}</span></span>
         </h2>
-
-        <div role="tablist" aria-label="Range" className="f-reveal pre f-tabs">
-          {CATALOGUES.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              role="tab"
-              aria-selected={filter.c === c.id}
-              aria-controls="range-index"
-              className="f-tab"
-              onClick={() => choose({ c: c.id })}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
 
         <div role="radiogroup" aria-label={`${cat.label} families`} className="f-reveal pre f-fams">
           {[{ id: "all", short: "All" }, ...cat.families].map((m) => (
             <button
-              key={`${filter.c}-${m.id}`}
+              key={m.id}
               type="button"
               role="radio"
-              aria-checked={filter.g === m.id}
+              aria-checked={filter === m.id}
               className="f-fam"
               onClick={(e) => {
                 intoView(e.currentTarget);
-                choose({ g: m.id });
+                choose(m.id);
               }}
             >
               {m.short}
@@ -285,8 +261,8 @@ export function Finder() {
           ))}
         </div>
 
-        <ul ref={grid} id="range-index" className="f-grid" aria-live="polite">
-          {PRODUCTS.map((p) => {
+        <ul ref={grid} className="f-grid" aria-live="polite">
+          {products.map((p) => {
             const on = visibleIds.has(p.id);
             return (
               <li key={p.id} className="f-card pre" data-out={on ? undefined : ""} data-flip-id={p.id}>
@@ -317,13 +293,13 @@ export function Finder() {
           })}
         </ul>
 
-        {remaining > 0 ? (
+        {visible.length < shown.length ? (
           <div className="f-more">
             <p>
-              Showing {visibleIds.size} of {shown.length}
+              Showing {visible.length} of {shown.length}
             </p>
-            <button type="button" className="link-arrow" onClick={(e) => loadMore(e.detail === 0)}>
-              Show more
+            <button type="button" className="link-arrow" onClick={(e) => showAll(e.detail === 0)}>
+              Show all
               <svg viewBox="0 0 16 16" aria-hidden>
                 <path d="M8 3v10M4 9l4 4 4-4" />
               </svg>
@@ -331,13 +307,11 @@ export function Finder() {
           </div>
         ) : null}
 
-        {/* the rest of the family, or of the whole range, is in the catalogue */}
-        {remaining === 0 && (shown.length > 0 || !family) ? (
+        {/* nothing more to show here: the way on is the catalogue */}
+        {shown.length > 0 && visible.length === shown.length ? (
           <div className="f-rest">
             <p className="f-rest__text">
-              {family
-                ? `Every size, wattage and beam is in the ${cat.label} catalogue, pp. ${family.pages}.`
-                : `Every luminaire, with its dimensions, wattages and beam angles, is in the ${cat.label} catalogue.`}
+              The full {family ? "family" : "range"} is in the {cat.label} catalogue.
             </p>
             {request}
           </div>
@@ -358,7 +332,7 @@ export function Finder() {
             <div className="f-rest__body">
               <h3 className="f-rest__name">{family.name}</h3>
               <p className="f-rest__text">
-                {family.line} See the {cat.label} catalogue, pp. {family.pages}.
+                {family.line} The full family is in the {cat.label} catalogue.
               </p>
               {request}
             </div>

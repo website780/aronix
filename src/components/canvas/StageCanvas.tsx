@@ -46,7 +46,7 @@ export default function StageCanvas() {
       aria-hidden
       flat
       dpr={[1, 1.75]}
-      gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
+      gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
       style={{
         position: "fixed",
         inset: 0,

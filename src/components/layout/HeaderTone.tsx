@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { ScrollTrigger } from "@/lib/gsap";
 
 /** Scrolled past this, the bar slims down and may hide. */
 const TOP = 80;
 /** Ignore scroll movements smaller than this, so the bar doesn't flicker. */
 const STEP = 8;
+/** After a navigation Next.js keeps the last page in the document, hidden: only the page on show counts. */
+const onShow = (selector: string) => Array.from(document.querySelectorAll<HTMLElement>(selector)).filter((el) => el.getClientRects().length > 0);
 /** Where a section counts as "under" the header: half the slim bar's height. */
 const LINE = "32px";
 
@@ -18,9 +21,10 @@ const LINE = "32px";
  *   night over the dark sections; past the hero the night header gets a dark
  *   glass backing.
  * Mounted after the page, so every section's own triggers exist before these
- * measure.
+ * measure; it starts over on every page.
  */
 export function HeaderTone() {
+  const path = usePathname();
   useEffect(() => {
     const header = document.querySelector<HTMLElement>(".site-header");
     if (!header) return;
@@ -48,7 +52,7 @@ export function HeaderTone() {
 
     // ---- light over paper and white, dark glass past the hero
     const under = new Set<Element>();
-    const triggers = Array.from(document.querySelectorAll<HTMLElement>("main .surface-paper, main .surface-white")).map((el) =>
+    const triggers = onShow("main .surface-paper, main .surface-white").map((el) =>
       ScrollTrigger.create({
         trigger: el,
         start: `top ${LINE}`,
@@ -62,7 +66,7 @@ export function HeaderTone() {
     );
     // ---- oxblood glass over the brand sections (the enquiry and the footer)
     const onBrand = new Set<Element>();
-    document.querySelectorAll<HTMLElement>(".surface-brand").forEach((el) =>
+    onShow(".surface-brand").forEach((el) =>
       triggers.push(
         ScrollTrigger.create({
           trigger: el,
@@ -76,7 +80,7 @@ export function HeaderTone() {
         }),
       ),
     );
-    const hero = document.querySelector<HTMLElement>("main > :first-child");
+    const hero = onShow("main > .hero, main > .pg-hero")[0];
     if (hero)
       triggers.push(
         ScrollTrigger.create({
@@ -94,6 +98,6 @@ export function HeaderTone() {
       triggers.forEach((t) => t.kill());
       header.classList.remove("is-light", "is-brand", "is-solid", "is-hidden", "is-compact");
     };
-  }, []);
+  }, [path]);
   return null;
 }

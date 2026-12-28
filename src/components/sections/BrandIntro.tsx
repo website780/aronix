@@ -3,29 +3,32 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { SiteLink } from "@/components/layout/SiteLink";
+import { PAGES } from "@/content/pages";
 
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** the two halves of the range, each opening its tab of the range */
+/** the two halves of the range, each on its own page */
 const SIDES = [
   {
-    id: "indoor",
-    title: "Architecture",
-    body: "Downlights, spotlights, linear profiles and magnetic systems.",
-    link: "Explore Architecture",
+    href: "/landscape",
+    title: "Landscape",
+    body: PAGES.landscape.line,
   },
   {
-    id: "outdoor",
-    title: "Landscape",
-    body: "Bollards, garden spikes, façade and underwater lighting.",
-    link: "Explore Landscape",
+    href: "/architecture",
+    title: "Architecture",
+    body: PAGES.architecture.line,
   },
 ] as const;
 
 /**
+ * The words are the client's approved copy ("Website Copywriting", 2026-12-28,
+ * p. 6; the headline's last word in italics, as in their preview).
+ *
  * Who Aronix is, beside a single figure in a pool of warm light, with the
- * two halves of the range under it: architecture (indoor) and landscape
- * (outdoor). A paper section; the photo uncovers once and then drifts a
+ * two halves of the range under it: landscape (outdoor) and architecture
+ * (indoor). A paper section; the photo uncovers once and then drifts a
  * little as the page scrolls (no pinning).
  */
 export function BrandIntro() {
@@ -81,44 +84,50 @@ export function BrandIntro() {
                 className="object-cover"
               />
             </div>
-            <figcaption className="i-tagline">Designed for architects. Tuned for humans.</figcaption>
+            <figcaption className="i-tagline">Defined by design. Refined by engineering.</figcaption>
           </figure>
 
           <div className="i-text">
             <div>
               <h2 id="intro-title" className="i-title">
-                <span className="ln"><span>Fittings you barely see.</span></span>
-                <span className="ln"><span>Light you remember.</span></span>
+                <span className="ln"><span>The art and science of <em>light.</em></span></span>
               </h2>
-              <p className="i-lead i-reveal pre">
-                We design luminaires for spaces that breathe. Not louder, not brighter, more intentional.
+              <p className="i-lead i-reveal pre">Precision in every detail.</p>
+              <p className="i-body i-reveal pre">
+                Aronix brings together optical engineering, industrial design and manufacturing expertise to create
+                architectural lighting systems.
               </p>
               <p className="i-body i-reveal pre">
-                Aronix designs and makes architectural LED luminaires in Mumbai, for architects, interior designers and
-                lighting consultants. Architectural form and uncompromising performance: the details disappear, the
-                comfort remains.
+                Every luminaire is developed with careful attention to light distribution, materiality and integration
+                within architecture.
               </p>
               <div className="i-reveal pre i-links">
                 <a href="#why" className="link-arrow">
-                  Why Aronix
+                  Our approach
                   <svg viewBox="0 0 16 16" aria-hidden>
                     <path d="M3 8h10M9 4l4 4-4 4" />
                   </svg>
                 </a>
+                <SiteLink href="/about" className="link-arrow">
+                  About Aronix
+                  <svg viewBox="0 0 16 16" aria-hidden>
+                    <path d="M3 8h10M9 4l4 4-4 4" />
+                  </svg>
+                </SiteLink>
               </div>
             </div>
 
             <div className="i-split">
               {SIDES.map((c) => (
-                <div key={c.id} className="i-col pre">
+                <div key={c.href} className="i-col pre">
                   <h3 className="i-col__title">{c.title}</h3>
                   <p className="i-col__body">{c.body}</p>
-                  <a href="#range" data-range={c.id} className="link-arrow">
-                    {c.link}
+                  <SiteLink href={c.href} aria-label={`View collection: ${c.title}`} className="link-arrow">
+                    View collection
                     <svg viewBox="0 0 16 16" aria-hidden>
                       <path d="M3 8h10M9 4l4 4-4 4" />
                     </svg>
-                  </a>
+                  </SiteLink>
                 </div>
               ))}
             </div>

@@ -1,19 +1,20 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { MobileMenu } from "@/components/layout/MobileMenu";
+import { SiteLink } from "@/components/layout/SiteLink";
 import { EnquireButton } from "@/components/enquiry/EnquireButton";
 import type { EnquiryPrefill } from "@/lib/enquire";
 
-// Architecture and Landscape become inner pages; for now they land on the homepage sections.
-// The client's names (2026-12-22) for the indoor and outdoor halves of the range.
+// The client's names (2026-12-22) for the outdoor and indoor halves of the range, each
+// on its own page; Landscape comes first everywhere (2026-12-28).
 const NAV = [
-  ["Architecture", "#range", "indoor"],
-  ["Landscape", "#range", "outdoor"],
-  ["Applications", "#applications", undefined],
-  ["About", "#about", undefined],
+  ["Landscape", "/landscape"],
+  ["Architecture", "/architecture"],
+  ["Applications", "/applications"],
+  ["About", "/about"],
 ] as const;
 
-const CATALOGUES_PREFILL = { topic: "Architecture and Landscape catalogues", catalogues: ["indoor", "outdoor"] } satisfies EnquiryPrefill;
+const CATALOGUES_PREFILL = { topic: "Landscape and Architecture catalogues", catalogues: ["outdoor", "indoor"] } satisfies EnquiryPrefill;
 
 export function Header() {
   return (
@@ -25,10 +26,10 @@ export function Header() {
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
-          {NAV.map(([label, href, tab]) => (
-            <a key={label} href={href} data-range={tab} className="nav-link">
+          {NAV.map(([label, href]) => (
+            <SiteLink key={label} href={href} className="nav-link">
               {label}
-            </a>
+            </SiteLink>
           ))}
           <EnquireButton className="nav-link" prefill={CATALOGUES_PREFILL}>
             Catalogue
@@ -38,10 +39,10 @@ export function Header() {
         <div className="flex items-center gap-2 md:gap-3">
           <EnquireButton className="btn-ghost inline-flex">Enquire</EnquireButton>
           <MobileMenu>
-            {NAV.map(([label, href, tab]) => (
-              <a key={label} href={href} data-range={tab} className="menu-link">
+            {NAV.map(([label, href]) => (
+              <SiteLink key={label} href={href} className="menu-link">
                 {label}
-              </a>
+              </SiteLink>
             ))}
             <EnquireButton className="menu-link" prefill={CATALOGUES_PREFILL}>
               Catalogue

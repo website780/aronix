@@ -381,7 +381,7 @@ export function Track() {
               Datasheet
               {DATASHEET ? (
                 <span className="btn-lamp__meta">
-                  PDF · {DATASHEET.datasheet.pages} pages · {DATASHEET.datasheet.kb} KB
+                  PDF · {DATASHEET.datasheet?.pages} pages · {DATASHEET.datasheet?.kb} KB
                 </span>
               ) : null}
             </a>

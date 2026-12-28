@@ -1,8 +1,9 @@
 /**
- * Chapter 04: the product finder. Eighteen families from the Oct 2026
+ * The products on the Landscape and Architecture pages: thirty from the Oct 2026
  * catalogues (Indoor, Sept/Oct 2026 · Outdoor, Oct 2026).
  *
- * - Specs are copied from the catalogue pages listed in `source`.
+ * - Specs are copied from the catalogue pages listed in `source` (Outdoor: the
+ *   page numbers printed on the pages).
  * - `applications` are our editorial suggestion (the catalogue doesn't tag
  *   them); the client should confirm them.
  * - UGR values print as "UGR >N" in the catalogue; like the hero we show
@@ -33,7 +34,7 @@ export const APPLICATIONS: { id: Application; label: string }[] = [
 ];
 
 /** Project enquiries: the customer-care address printed on the catalogue back page. Confirm before launch. */
-export const ENQUIRY_EMAIL = "aronixled@gmail.com";
+export const ENQUIRY_EMAIL = "onlinesales@aronix.in";
 
 export type Product = {
   id: string;
@@ -50,7 +51,7 @@ export type Product = {
   keys: [string, string, string];
   specs: [string, string][];
   source: { catalogue: "Indoor" | "Outdoor"; pages: string };
-  datasheet: { pages: number; kb: number };
+  datasheet?: { pages: number; kb: number };
 };
 
 export const PRODUCTS: Product[] = [
@@ -359,8 +360,27 @@ export const PRODUCTS: Product[] = [
       ["Size", "Length 295 mm"],
       ["Use", "Walls, pathways and façades"],
     ],
-    source: { catalogue: "Outdoor", pages: "7" },
+    source: { catalogue: "Outdoor", pages: "3" },
     datasheet: { pages: 1, kb: 230 },
+  },
+  {
+    id: "axwl-6x2",
+    name: "AXWL 6X2",
+    family: "Up-down lights",
+    mounting: "outdoor",
+    applications: ["landscape", "residential"],
+    img: { w: 157, h: 245 },
+    fit: [0.5, 0.62],
+    keys: ["12 W", "38°", "IP65"],
+    specs: [
+      ["Power", "12 W"],
+      ["Beam", "38°, up and down"],
+      ["Throw", "About 10 ft each way"],
+      ["Colour temperature", "3000 K"],
+      ["Protection", "IP65"],
+      ["Size", "Ø 80 × 130 mm"],
+    ],
+    source: { catalogue: "Outdoor", pages: "26" },
   },
   {
     id: "altis-bollard",
@@ -380,7 +400,7 @@ export const PRODUCTS: Product[] = [
       ["Protection", "IP65"],
       ["Size", "Ø 90 mm"],
     ],
-    source: { catalogue: "Outdoor", pages: "41" },
+    source: { catalogue: "Outdoor", pages: "37" },
     datasheet: { pages: 1, kb: 321 },
   },
   {
@@ -400,7 +420,7 @@ export const PRODUCTS: Product[] = [
       ["Mounting", "Adjustable bracket"],
       ["Use", "Façades, columns and architectural features"],
     ],
-    source: { catalogue: "Outdoor", pages: "63–65" },
+    source: { catalogue: "Outdoor", pages: "59–61" },
     datasheet: { pages: 3, kb: 482 },
   },
   {
@@ -419,8 +439,219 @@ export const PRODUCTS: Product[] = [
       ["Cut-out", "Ø 55 – 85 mm"],
       ["Use", "Uplighting façades, textures and trees"],
     ],
-    source: { catalogue: "Outdoor", pages: "89" },
+    source: { catalogue: "Outdoor", pages: "84" },
     datasheet: { pages: 1, kb: 195 },
+  },
+  {
+    id: "pool-surface",
+    name: "AX SP SF",
+    family: "Pool lights, surface",
+    mounting: "outdoor",
+    applications: ["landscape", "hospitality"],
+    img: { w: 160, h: 179 },
+    fit: [0.5, 0.52],
+    keys: ["6–24 W", "IP68", "12 V"],
+    specs: [
+      ["Power", "6 · 12 · 18 · 24 W"],
+      ["Beam", "15° · 30° · 45° · 60° · 120°"],
+      ["Light", "3000 K or RGB"],
+      ["Protection", "IP68, submersible"],
+      ["Supply", "12 V"],
+      ["Size", "Ø 84 – 119 mm"],
+    ],
+    source: { catalogue: "Outdoor", pages: "90–91" },
+  },
+  {
+    id: "nova",
+    name: "Nova",
+    family: "Post-top lights",
+    mounting: "outdoor",
+    applications: ["landscape"],
+    img: { w: 256, h: 195 },
+    fit: [0.7, 0.6],
+    keys: ["50 W", "IP65", "3000 K"],
+    specs: [
+      ["Power", "50 W"],
+      ["Colour temperature", "3000 K"],
+      ["Protection", "IP65"],
+      ["Size", "395 × 235 mm"],
+      ["Pole", "50 or 75 mm"],
+      ["Use", "Pathways, plazas and shared space"],
+    ],
+    source: { catalogue: "Outdoor", pages: "102" },
+  },
+  {
+    id: "fit-spike",
+    name: "Fit Spike",
+    family: "Garden spikes",
+    mounting: "outdoor",
+    applications: ["landscape", "residential"],
+    img: { w: 147, h: 386 },
+    fit: [0.5, 0.76],
+    keys: ["3–14 W", "24°", "IP65"],
+    specs: [
+      ["Power", "3 · 7 · 14 W"],
+      ["Beam", "24°"],
+      ["Colour temperature", "3000 K"],
+      ["Protection", "IP65, with an IP67 connector"],
+      ["Supply", "Also available in 24 V"],
+      ["Use", "Trees, façades and planting"],
+    ],
+    source: { catalogue: "Outdoor", pages: "51" },
+  },
+  {
+    id: "ridge-wall-light",
+    name: "Ridge",
+    family: "Wall lights",
+    mounting: "outdoor",
+    applications: ["landscape", "residential"],
+    img: { w: 475, h: 302 },
+    fit: [0.66, 0.5],
+    isNew: true,
+    keys: ["12 W", "120°", "IP65"],
+    specs: [
+      ["Power", "12 W"],
+      ["Beam", "120°"],
+      ["Colour temperature", "3000 K"],
+      ["Protection", "IP65"],
+      ["Size", "230 × 190 × 170 mm"],
+      ["Use", "Entrances, balconies and pathways"],
+    ],
+    source: { catalogue: "Outdoor", pages: "6" },
+  },
+  {
+    id: "dawn",
+    name: "Dawn",
+    family: "Bulkhead lights",
+    mounting: "outdoor",
+    applications: ["landscape", "residential"],
+    img: { w: 106, h: 226 },
+    fit: [0.5, 0.58],
+    keys: ["12 W", "45°", "IP65"],
+    specs: [
+      ["Power", "12 W"],
+      ["Beam", "45°"],
+      ["Colour temperature", "3000 K"],
+      ["Protection", "IP65"],
+      ["Size", "232 × 80 × 80 mm"],
+      ["Use", "Boundary walls and entries"],
+    ],
+    source: { catalogue: "Outdoor", pages: "32" },
+  },
+  {
+    id: "solis-bollard",
+    name: "Solis Bollard",
+    family: "Bollards",
+    mounting: "outdoor",
+    applications: ["landscape", "hospitality"],
+    img: { w: 391, h: 472 },
+    fit: [0.7, 0.78],
+    isNew: true,
+    keys: ["20 W", "IP66", "3000 K"],
+    specs: [
+      ["Power", "20 W"],
+      ["Beam", "120° × 90°"],
+      ["Versions", "Single or double head"],
+      ["Colour temperature", "3000 K"],
+      ["Protection", "IP66"],
+      ["Height", "1000 mm"],
+    ],
+    source: { catalogue: "Outdoor", pages: "38" },
+  },
+  {
+    id: "zess-wallwasher",
+    name: "Zess Wallwasher",
+    family: "Façade wall washers",
+    mounting: "outdoor",
+    applications: ["landscape"],
+    img: { w: 595, h: 332 },
+    fit: [0.82, 0.5],
+    keys: ["15–30 W", "24 V", "IP65"],
+    specs: [
+      ["Power", "15 · 30 W"],
+      ["Lens", "15° × 24°"],
+      ["Colour temperature", "3000 K"],
+      ["Protection", "IP65"],
+      ["Supply", "24 V"],
+      ["Length", "500 or 1000 mm"],
+    ],
+    source: { catalogue: "Outdoor", pages: "63" },
+  },
+  {
+    id: "stride",
+    name: "Stride",
+    family: "Footlights",
+    mounting: "outdoor",
+    applications: ["landscape", "residential"],
+    img: { w: 463, h: 216 },
+    fit: [0.66, 0.4],
+    keys: ["13 W", "120°", "IP65"],
+    specs: [
+      ["Power", "13 W"],
+      ["Beam", "120°, downward"],
+      ["Colour temperature", "3000 K"],
+      ["Protection", "IP65"],
+      ["Mounting", "Surface or concealed"],
+      ["Size", "250 × 100 × 46 mm (surface)"],
+    ],
+    source: { catalogue: "Outdoor", pages: "71, 79" },
+  },
+  {
+    id: "pool-recessed",
+    name: "AX SP CC",
+    family: "Pool lights, recessed",
+    mounting: "outdoor",
+    applications: ["landscape", "hospitality"],
+    img: { w: 154, h: 196 },
+    fit: [0.5, 0.54],
+    keys: ["6–24 W", "IP68", "12 V"],
+    specs: [
+      ["Power", "6 · 12 · 18 · 24 W"],
+      ["Beam", "15° · 30° · 45° · 60° · 120°"],
+      ["Light", "3000 K or RGB"],
+      ["Protection", "IP68, submersible"],
+      ["Supply", "12 V"],
+    ],
+    source: { catalogue: "Outdoor", pages: "93–95" },
+  },
+  {
+    id: "vortex",
+    name: "Vortex",
+    family: "Post-top lights",
+    mounting: "outdoor",
+    applications: ["landscape"],
+    img: { w: 201, h: 233 },
+    fit: [0.6, 0.62],
+    keys: ["50 W", "IP65", "3000 K"],
+    specs: [
+      ["Power", "50 W"],
+      ["Colour temperature", "3000 K"],
+      ["Protection", "IP65"],
+      ["Size", "420 × 420 mm"],
+      ["Pole", "50 mm"],
+      ["Use", "Streets, parks and campuses"],
+    ],
+    source: { catalogue: "Outdoor", pages: "99" },
+  },
+  {
+    id: "vesso",
+    name: "Vesso",
+    family: "Wall lights",
+    mounting: "outdoor",
+    applications: ["landscape", "hospitality"],
+    img: { w: 184, h: 516 },
+    fit: [0.5, 0.78],
+    isNew: true,
+    keys: ["16–25 W", "120°", "IP65"],
+    specs: [
+      ["Power", "16 · 25 W"],
+      ["Beam", "120°"],
+      ["Diffuser", "Prismatic, anti-glare"],
+      ["Colour temperature", "3000 K"],
+      ["Protection", "IP65"],
+      ["Size", "500 or 1000 mm long"],
+    ],
+    source: { catalogue: "Outdoor", pages: "10" },
   },
 ];
 
@@ -450,5 +681,17 @@ const GROUP: Record<string, string> = {
   "altis-bollard": "orto",
   spectra: "acuta",
   torque: "passo",
+  "ridge-wall-light": "sera",
+  vesso: "sera",
+  "axwl-6x2": "varco",
+  dawn: "varco",
+  "solis-bollard": "orto",
+  "fit-spike": "orto",
+  "zess-wallwasher": "acuta",
+  stride: "passo",
+  "pool-surface": "acqua",
+  "pool-recessed": "acqua",
+  nova: "urbe",
+  vortex: "urbe",
 };
 export const groupOf = (p: Product) => GROUP[p.id] ?? "";

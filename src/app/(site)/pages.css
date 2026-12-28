@@ -1,0 +1,1116 @@
+/* ------------------------------------------------------------------------
+   The Landscape and Architecture pages, and the homepage banner that leads to
+   them. Loaded after globals.css, on the same tokens.
+   ------------------------------------------------------------------------ */
+
+/* ---- the banner: two photos side by side, a title and a button each ------ */
+.doors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: rgb(var(--bg));
+}
+.doors--one {
+  grid-template-columns: minmax(0, 1fr);
+}
+.door {
+  position: relative;
+  height: clamp(34rem, 92svh, 58rem);
+  overflow: hidden;
+}
+.doors--one .door {
+  height: clamp(26rem, 74svh, 46rem);
+}
+.door__img {
+  object-fit: cover;
+  transition: transform 1.6s var(--ease-light);
+}
+.door__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(11 10 9 / 0.72), rgb(11 10 9 / 0.12) 46%, rgb(11 10 9 / 0.12));
+}
+/* the other photo dims while you point at one: the light goes where you look */
+.door::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(11 10 9 / 0.42);
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-light);
+  pointer-events: none;
+}
+.door__text {
+  position: absolute;
+  inset-inline: var(--door-x, var(--page-x)) 1.25rem;
+  bottom: clamp(2rem, 6svh, 4rem);
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+}
+.door__title {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-weight: var(--w-display);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  color: var(--color-white);
+}
+.door__btn {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 26px;
+  border: 1px solid var(--color-vanilla);
+  border-radius: 999px;
+  background: var(--color-vanilla);
+  font-size: var(--t-label);
+  color: var(--color-maroon);
+  transition:
+    background 0.35s,
+    border-color 0.35s,
+    color 0.35s;
+}
+.door__btn::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  /* from the words' corner out over the whole photo */
+  inset: -100vh -100vw -20rem;
+}
+.door:hover .door__btn,
+.door__btn:focus-visible {
+  background: var(--color-white);
+  border-color: var(--color-white);
+}
+.door__btn:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 4px;
+}
+@media (hover: hover) {
+  .door:hover .door__img {
+    transform: scale(1.035);
+  }
+  .doors:has(.door:hover) .door:not(:hover)::after {
+    opacity: 1;
+  }
+}
+@media (min-width: 768px) {
+  /* the right-hand words start a margin in from the middle of the page */
+  .doors:not(.doors--one) .door + .door {
+    --door-x: 2.5rem;
+  }
+  /* --page-x counts from the full width, which a half panel is not */
+  .doors:not(.doors--one) .door {
+    --door-x: max(2.5rem, calc(50vw - 700px + 2.5rem));
+  }
+  .doors:not(.doors--one) .door + .door {
+    --door-x: 2.5rem;
+  }
+}
+@media (max-width: 767px) {
+  .doors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* one above the other, both on one screen */
+  .door {
+    height: clamp(18rem, 50svh, 30rem);
+  }
+  .doors--one .door {
+    height: clamp(22rem, 68svh, 34rem);
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .door,
+  .doors--one .door {
+    height: max(18rem, 100svh);
+  }
+}
+
+/* ---- a page's opening ----------------------------------------------------- */
+.pg-hero {
+  position: relative;
+  height: 100svh;
+  min-height: 30rem;
+  overflow: hidden;
+  background: rgb(var(--bg));
+}
+.pg-hero__img {
+  object-fit: cover;
+}
+.pg-hero__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgb(11 10 9 / 0.5), rgb(11 10 9 / 0) 24%),
+    linear-gradient(to top, rgb(11 10 9 / 0.82), rgb(11 10 9 / 0.1) 52%, rgb(11 10 9 / 0));
+}
+.pg-hero__text {
+  position: absolute;
+  inset-inline: var(--page-x);
+  bottom: clamp(2rem, 8svh, 5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  align-items: end;
+  gap: 1.5rem 3rem;
+  color: var(--color-white);
+}
+.pg-hero__title {
+  font-size: clamp(2.75rem, 6vw, 5.5rem);
+  font-weight: var(--w-thin);
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+.pg-hero__more {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+.pg-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+}
+@media (max-width: 1023px) {
+  /* upright screens: the words stand on the photo itself, so its foot is darker */
+  .pg-hero__shade {
+    background:
+      linear-gradient(to bottom, rgb(11 10 9 / 0.5), rgb(11 10 9 / 0) 24%),
+      linear-gradient(to top, rgb(11 10 9 / 0.88) 12%, rgb(11 10 9 / 0.55) 36%, rgb(11 10 9 / 0) 62%);
+  }
+  .pg-hero__text {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-hero__more {
+    max-width: 30rem;
+  }
+}
+/* a phone on its side: the name and the line share the row again */
+@media (max-height: 520px) and (orientation: landscape) {
+  .pg-hero {
+    min-height: 20rem;
+  }
+  .pg-hero__text {
+    grid-template-columns: auto minmax(0, 1fr);
+    bottom: 1.5rem;
+  }
+  .pg-hero__more {
+    gap: 0.75rem;
+    font-size: var(--t-note);
+  }
+}
+
+/* ---- the kinds of light: names beside one photo ---------------------------- */
+.kd {
+  position: relative;
+  padding: var(--section-y) 0;
+}
+.kd-list {
+  margin-top: clamp(2.5rem, 4vw, 3.5rem);
+}
+.kd-link {
+  display: block;
+  color: rgb(var(--fg));
+}
+.kd-photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: rgb(55 3 12 / 0.08);
+}
+.kd-photo img {
+  object-fit: cover;
+}
+.kd-name {
+  font-size: var(--t-name);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.kd-place,
+.kd-line {
+  font-size: var(--t-note);
+  line-height: 1.5;
+}
+.kd-link:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 4px;
+}
+@media (min-width: 1024px) {
+  .kd-list {
+    --photo: calc((100% - 2 * var(--page-x)) * 0.56);
+    position: relative;
+    min-height: clamp(27rem, 100svh - 21rem, 42rem);
+    padding-inline: var(--page-x);
+    display: grid;
+    align-content: space-between;
+  }
+  .kd-item {
+    width: calc(100% - var(--photo) - 4rem);
+    border-top: 1px solid var(--rule);
+  }
+  .kd-item:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+  .kd-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0 1.5rem;
+    padding-block: clamp(0.6rem, 1.8svh, 1.2rem);
+    transition: color 0.3s;
+  }
+  .kd-place {
+    text-align: right;
+    transition: color 0.3s;
+  }
+  .kd-name {
+    transition: translate 0.5s var(--ease-light);
+  }
+  .kd-item[data-on] .kd-link {
+    color: rgb(var(--head));
+  }
+  .kd-item[data-on] .kd-name {
+    translate: 0.75rem 0;
+  }
+  .kd-photo {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: var(--page-x);
+    width: var(--photo);
+    opacity: 0;
+    transition: opacity 0.7s var(--ease-light);
+  }
+  .kd-photo img {
+    transform: scale(1.05);
+    transition: transform 1.8s var(--ease-light);
+  }
+  .kd-item[data-on] .kd-photo {
+    opacity: 1;
+  }
+  .kd-item[data-on] .kd-photo img {
+    transform: none;
+  }
+  /* the kind's own line, over the foot of its photo */
+  .kd-photo::after {
+    content: "";
+    position: absolute;
+    inset: 55% 0 0;
+    background: linear-gradient(to top, rgb(11 10 9 / 0.75), rgb(11 10 9 / 0));
+  }
+  .kd-line {
+    position: absolute;
+    right: calc(var(--page-x) + 2rem);
+    bottom: 1.75rem;
+    width: calc(var(--photo) - 4rem);
+    font-size: var(--t-body);
+    color: var(--color-white);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-light);
+    pointer-events: none;
+  }
+  .kd-item[data-on] .kd-line {
+    opacity: 1;
+  }
+}
+/* phones and tablets: photo cards that swipe sideways */
+@media (max-width: 1023px) {
+  .kd-list {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding-inline: var(--page-x);
+    scroll-padding-inline: var(--page-x);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .kd-list::-webkit-scrollbar {
+    display: none;
+  }
+  .kd-item {
+    flex: 0 0 min(76vw, 21rem);
+    scroll-snap-align: start;
+  }
+  .kd-photo {
+    aspect-ratio: 4 / 5;
+    margin-bottom: 1rem;
+  }
+  .kd-name {
+    display: block;
+    color: rgb(var(--head));
+  }
+  .kd-place {
+    display: none;
+  }
+  .kd-line {
+    display: block;
+    margin-top: 0.4rem;
+  }
+}
+@media (max-width: 1023px) and (max-height: 520px) {
+  .kd-item {
+    flex-basis: 15rem;
+  }
+}
+
+/* ---- the range, on its own page: no tabs above the families --------------- */
+.f-title + .f-fams {
+  margin-top: 2.25rem;
+}
+
+/* ---- the light lab: a dark stage with its controls beside it -------------- */
+.lab {
+  position: relative;
+  min-height: max(100svh, 46rem);
+  display: grid;
+  align-items: center;
+  color: rgb(var(--fg));
+  background: rgb(var(--bg));
+}
+/* the 3D canvas is behind the page */
+.lab.beam {
+  background: none;
+}
+.lab__stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lab__copy {
+  position: relative;
+  z-index: 2;
+  margin-inline-start: var(--page-x);
+  width: min(38vw, 27rem);
+  padding-block: 6.5rem 3rem;
+}
+.lab__lede {
+  margin-top: 1.25rem;
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+.lab__fields {
+  margin-top: 2rem;
+  display: grid;
+  gap: 1.25rem;
+}
+.lab .cz-range::-webkit-slider-thumb {
+  background: rgb(var(--accent));
+}
+.lab .cz-range::-moz-range-thumb {
+  background: rgb(var(--accent));
+}
+.lab__result {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: var(--t-note);
+  line-height: 1.5;
+}
+.lab__verdict {
+  margin-bottom: 0.35rem;
+  font-size: var(--t-name);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.lab__result dl {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+}
+.lab__result dt {
+  font-size: var(--t-ui);
+  color: rgb(var(--fg) / 0.75);
+}
+.lab__result dd {
+  font-variant-numeric: tabular-nums;
+}
+.lab__note {
+  margin-top: 1.5rem;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgb(var(--fg) / 0.7);
+}
+/* the drawn wall runs under the words: night deepens towards them */
+#facade::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(to right, rgb(11 10 9 / 0.94) 22%, rgb(11 10 9 / 0.78) 38%, rgb(11 10 9 / 0) 58%);
+  pointer-events: none;
+}
+@media (max-width: 1023px) {
+  .lab {
+    min-height: 0;
+    display: block;
+    padding-block: var(--section-y);
+  }
+  #facade::before {
+    display: none;
+  }
+  /* the words, then the view with its controls right under it */
+  .lab {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lab__copy {
+    display: contents;
+  }
+  .lab__copy > * {
+    margin-inline: var(--page-x);
+    max-width: 34rem;
+  }
+  .lab__copy > .f-title {
+    order: 1;
+  }
+  .lab__lede {
+    order: 2;
+  }
+  .lab__stage {
+    order: 3;
+    position: relative;
+    inset: auto;
+    height: clamp(17rem, 52svh, 30rem);
+    margin-top: 2rem;
+  }
+  .lab__fields {
+    order: 4;
+  }
+  .lab__result {
+    order: 5;
+  }
+  .lab__note {
+    order: 6;
+  }
+}
+
+/* Ø dimension on the wall, placed by the 3D rig */
+.b-dim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.b-dim g {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.b-dim__ext,
+.b-dim__line {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.7);
+  stroke-width: 1;
+}
+.b-dim__ext {
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-dasharray: 2 3;
+}
+.b-dim__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(11 10 9 / 0.65);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-white);
+  opacity: 0;
+  transition: opacity 0.5s;
+  will-change: transform;
+}
+
+/* ---- facts: four across, a line drawing above each ------------------------- */
+.fa {
+  --w-light: 255 178 104;
+  position: relative;
+  padding: var(--section-y) 0;
+}
+.fa-list {
+  margin-top: clamp(2.5rem, 4vw, 4rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.5rem 2.5rem;
+}
+/* the drawings start 7px in: pulled out, they stand on the words' own edge */
+.fa-list .w-ico {
+  margin: 0 0 1.5rem -7px;
+  color: rgb(var(--fg) / 0.8);
+}
+.fa-title {
+  font-size: clamp(1.25rem, 1.5vw, 1.5rem);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: rgb(var(--head));
+}
+.fa-body {
+  margin-top: 0.75rem;
+  font-size: var(--t-note);
+  line-height: 1.55;
+}
+@media (max-width: 1199px) {
+  .fa-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .fa-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+  }
+  /* the drawing beside its words, so the four stay on about one screen */
+  .fa-list li {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .fa-list .w-ico {
+    width: 72px;
+    height: 54px;
+    margin: 0 0 0 -5px;
+  }
+}
+
+/* ---- the spaces, on /applications ------------------------------------------ */
+.sp {
+  padding-block: clamp(2.5rem, 4vw, 3.5rem) var(--section-y);
+}
+.sp-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+}
+.sp-nav a {
+  display: inline-block;
+  padding-block: 0.35rem;
+  border-bottom: 1px solid var(--link);
+  font-size: var(--t-note);
+  color: rgb(var(--head));
+  transition: border-color 0.3s;
+}
+.sp-nav a:hover {
+  border-color: rgb(var(--accent));
+}
+.sp-nav a:focus-visible,
+.sp-light:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 4px;
+}
+/* the first stands right under the names; the rest a section apart */
+.sp-one {
+  padding-top: clamp(2rem, 3vw, 2.75rem);
+}
+.sp-one + .sp-one {
+  padding-top: var(--section-y);
+  /* a link to a space stops at its photos, with a little air above */
+  scroll-margin-top: calc(4.5rem - var(--section-y));
+}
+.sp-photos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.46fr);
+  gap: 1.25rem;
+  height: clamp(20rem, 58svh, 40rem);
+}
+.sp-one:nth-of-type(even) .sp-photos {
+  grid-template-columns: minmax(0, 0.46fr) minmax(0, 1fr);
+}
+.sp-one:nth-of-type(even) .sp-photo--second {
+  order: -1;
+}
+.sp-photo {
+  position: relative;
+  overflow: hidden;
+  background: rgb(11 10 9);
+}
+.sp-photo img {
+  object-fit: cover;
+  transform: scale(1.05);
+  transition: transform 2s var(--ease-light);
+}
+/* the lights come up as the photos scroll in, the second a moment later */
+.sp-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(11 10 9 / 0.78);
+  transition: opacity 1.6s var(--ease-light);
+  pointer-events: none;
+}
+.sp-photo--second img,
+.sp-photo--second::after {
+  transition-delay: 0.25s;
+}
+.is-lit .sp-photo img {
+  transform: none;
+}
+.is-lit .sp-photo::after {
+  opacity: 0;
+}
+.sp-words {
+  margin-top: clamp(2rem, 3vw, 2.75rem);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3.4fr) minmax(0, 3.6fr);
+  gap: 2.5rem clamp(2.5rem, 5vw, 5rem);
+}
+.sp-quote {
+  margin-top: 1rem;
+  font-size: var(--t-name);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: rgb(var(--head));
+}
+.sp-body {
+  margin-top: 1rem;
+  max-width: 30rem;
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+.sp-text .link-arrow {
+  margin-top: 1.75rem;
+}
+.sp-points {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  padding-top: 0.5rem;
+  font-size: var(--t-note);
+  line-height: 1.5;
+}
+.sp-points dt {
+  font-weight: var(--w-label);
+  color: rgb(var(--head));
+}
+.sp-points dd {
+  margin-top: 0.25rem;
+}
+.sp-lights {
+  padding-top: 0.5rem;
+}
+.sp-lights h3 {
+  font-size: var(--t-note);
+  line-height: 1.5;
+  color: rgb(var(--head));
+}
+.sp-lights ul {
+  margin-top: 0.75rem;
+}
+.sp-lights li + li {
+  border-top: 1px solid var(--rule);
+}
+.sp-light {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-block: 0.7rem;
+  font-size: var(--t-note);
+  line-height: 1.35;
+  transition: color 0.3s;
+}
+.sp-light .f-ico {
+  flex: none;
+  width: 44px;
+  height: 32px;
+}
+/* the light in the drawing is real light: the one place for the warm orange */
+.sp-light .f-ico__beam {
+  fill: rgb(255 178 104);
+  opacity: 0.5;
+}
+.sp-light .f-ico__glow {
+  stroke: rgb(255 178 104);
+  opacity: 0.55;
+}
+.sp-light:hover {
+  color: rgb(var(--head));
+}
+.sp-light:hover .f-ico__beam,
+.sp-light:hover .f-ico__glow {
+  opacity: 0.95;
+}
+@media (max-width: 1023px) {
+  .sp-words {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-text {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 767px) {
+  .sp-nav ul {
+    gap: 0.35rem 1.5rem;
+  }
+  /* one photo a space: beside each other they would be slivers */
+  .sp-photos,
+  .sp-one:nth-of-type(even) .sp-photos {
+    display: block;
+    height: auto;
+  }
+  .sp-photo {
+    aspect-ratio: 4 / 3;
+  }
+  .sp-photo--second {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .sp-words {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .sp-points,
+  .sp-lights {
+    padding-top: 0;
+  }
+}
+@media (max-width: 1023px) and (max-height: 520px) {
+  .sp-photos {
+    height: max(15rem, 82svh);
+  }
+}
+
+/* ---- /about ---------------------------------------------------------------- */
+/* the opening: the figure stands in the light on the right, the words in the dark on the left */
+.pg-hero--figure {
+  background: #000;
+}
+.pg-hero--figure .pg-hero__img {
+  animation: pg-lit 2.4s var(--ease-light) 0.2s both;
+}
+@keyframes pg-lit {
+  from {
+    opacity: 0.12;
+  }
+}
+@media (min-width: 1024px), (max-height: 520px) and (orientation: landscape) {
+  /* next/image writes its own place and size on the element */
+  .pg-hero--figure .pg-hero__img {
+    left: auto !important;
+    right: max(0px, 50vw - 760px) !important;
+    width: min(56vw, 92svh) !important;
+    mask-image: linear-gradient(to right, transparent, #000 34%, #000 78%, transparent);
+  }
+  .pg-hero--figure .pg-hero__shade {
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0) 24%);
+  }
+  .pg-hero--figure .pg-hero__text {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .pg-hero--figure .pg-hero__more {
+    max-width: 27rem;
+  }
+}
+/* upright screens: she stands on the words instead of behind them */
+@media (max-width: 1023px) and (orientation: portrait) {
+  .pg-hero--figure .pg-hero__img {
+    height: calc(100% - 11rem) !important;
+    mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  }
+  .pg-hero--figure .pg-hero__shade {
+    background:
+      linear-gradient(to bottom, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0) 24%),
+      linear-gradient(to top, rgb(0 0 0 / 0.9) 14%, rgb(0 0 0 / 0) 34%);
+  }
+}
+
+.ab {
+  position: relative;
+  padding: var(--section-y) 0;
+}
+/* the story: its name on the left, the conviction in large type on the right */
+.ab-story {
+  display: grid;
+  grid-template-columns: minmax(0, 3.4fr) minmax(0, 8.6fr);
+  gap: 2rem clamp(2.5rem, 5vw, 5rem);
+}
+.ab-lead {
+  font-size: clamp(1.75rem, 3.3vw, 3rem);
+  font-weight: var(--w-display);
+  letter-spacing: -0.02em;
+  line-height: 1.24;
+  color: rgb(var(--head));
+}
+.ab-body {
+  margin-top: clamp(2.25rem, 4vw, 3.5rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem clamp(2rem, 4vw, 4rem);
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+.ab-links {
+  margin-top: 2.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+
+/* the four steps */
+.ab-making .f-title {
+  max-width: 40rem;
+  text-wrap: balance;
+}
+.ab-steps {
+  margin-top: clamp(3rem, 5vw, 4.5rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3rem clamp(1.75rem, 3vw, 3rem);
+}
+.ab-steps .fa-body {
+  max-width: 19rem;
+}
+
+/* the values: five spotlights on one track, a word under each */
+.vl {
+  position: relative;
+  padding: var(--section-y) 0;
+  background: rgb(var(--bg));
+  color: rgb(var(--fg));
+  overflow: hidden;
+}
+.vl-list {
+  position: relative;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+/* the track, from edge to edge of the page */
+.vl-list::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -50vw;
+  width: 200vw;
+  height: 1px;
+  background: rgb(255 255 255 / 0.38);
+}
+.vl-item {
+  position: relative;
+  height: clamp(24rem, 58svh, 34rem);
+}
+.vl-lamp {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 24px;
+  height: 40px;
+  translate: -50% 0;
+}
+.vl-lamp path {
+  fill: rgb(var(--bg));
+  stroke: rgb(255 255 255 / 0.75);
+  stroke-width: 1;
+}
+.vl-lamp .vl-lens {
+  stroke: rgb(255 226 190);
+  stroke-width: 2.5;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-light);
+}
+/* the light itself: a cone that opens down to the word, and the pool it lands in */
+.vl-beam {
+  position: absolute;
+  inset: 38px -14% 0;
+  opacity: 0;
+  background: linear-gradient(to bottom, rgb(255 206 150 / 0.62), rgb(255 178 104 / 0.24) 45%, rgb(255 178 104 / 0.1) 78%, rgb(255 178 104 / 0));
+  clip-path: polygon(46.5% 0, 53.5% 0, 100% 100%, 0 100%);
+  filter: blur(7px);
+  transition: opacity 0.9s var(--ease-light);
+  pointer-events: none;
+}
+.vl-text {
+  position: absolute;
+  inset-inline: 0.75rem;
+  top: 58%;
+  text-align: center;
+  color: rgb(255 255 255 / 0.62);
+  transition: color 0.9s var(--ease-light);
+}
+.vl-text h3 {
+  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  font-weight: var(--w-display);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.vl-text p {
+  margin: 0.85rem auto 0;
+  max-width: 13rem;
+  font-size: var(--t-note);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.vl-item.is-lit .vl-beam,
+.vl-item.is-lit .vl-lens {
+  opacity: 1;
+}
+.vl-item.is-lit .vl-text {
+  color: var(--color-white);
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .vl-list:has(.vl-item:hover) .vl-item:not(:hover) .vl-beam {
+    opacity: 0.16;
+  }
+  .vl-list:has(.vl-item:hover) .vl-item:not(:hover) .vl-lens {
+    opacity: 0.3;
+  }
+  .vl-list:has(.vl-item:hover) .vl-item:not(:hover) .vl-text {
+    color: rgb(255 255 255 / 0.62);
+  }
+}
+
+.ab-direction {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3.5rem clamp(2.5rem, 7vw, 7rem);
+}
+.ab-direction p {
+  margin-top: 1.5rem;
+  font-size: var(--t-name);
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+.ab-visit {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 3rem clamp(2.5rem, 5vw, 5rem);
+}
+.ab-visit .c-places {
+  margin-top: 0;
+}
+.ab-visit__lede {
+  margin: 1.25rem 0 2.25rem;
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+
+@media (max-width: 1023px) {
+  .ab-story,
+  .ab-visit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ab-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* the track turns upright: each lamp throws its light across the page, onto its word */
+  .vl-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vl-list::before {
+    left: 0;
+    width: 1px;
+    height: 200vh;
+  }
+  .vl-item {
+    height: auto;
+    min-height: 9rem;
+    padding: 1.75rem 0 1.75rem 4.5rem;
+  }
+  .vl-lamp {
+    top: 50%;
+    left: 0;
+    rotate: -90deg;
+    /* turned about its middle: its arm meets the track */
+    translate: 8px -50%;
+  }
+  .vl-beam {
+    inset: -6% 8% -6% 38px;
+    background: linear-gradient(to right, rgb(255 206 150 / 0.6), rgb(255 178 104 / 0.2) 40%, rgb(255 178 104 / 0));
+    clip-path: polygon(0 44%, 0 56%, 100% 100%, 100% 0);
+  }
+  .vl-text {
+    position: relative;
+    inset: auto;
+    text-align: left;
+  }
+  .vl-text p {
+    margin: 0.5rem 0 0;
+    max-width: 24rem;
+  }
+}
+@media (max-width: 767px) {
+  .ab-direction,
+  .ab-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 639px) {
+  .ab-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+
+/* ---- the catalogue --------------------------------------------------------- */
+.cb {
+  position: relative;
+  padding: var(--section-y) 0;
+}
+.cb-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 2.5rem 4rem;
+}
+.cb-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: rgb(55 3 12 / 0.08);
+}
+.cb-photo img {
+  object-fit: cover;
+}
+.cb-body {
+  margin-top: 1.25rem;
+  max-width: 28rem;
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+.cb-actions {
+  margin-top: 2.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+}
+@media (max-width: 767px) {
+  .cb-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* the page you are on, in the menu */
+.nav-link[aria-current="page"] {
+  color: rgb(var(--head));
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--accent));
+  text-decoration-thickness: 1px;
+  text-underline-offset: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door__img,
+  .door::after,
+  .kd-photo,
+  .kd-photo img,
+  .kd-name,
+  .kd-line,
+  .sp-photo img,
+  .sp-photo::after,
+  .vl-beam,
+  .vl-lens,
+  .vl-text {
+    transition: none;
+  }
+  .pg-hero--figure .pg-hero__img {
+    animation: none;
+  }
+}
