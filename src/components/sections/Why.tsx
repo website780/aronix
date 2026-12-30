@@ -4,14 +4,15 @@ import { useRef, type CSSProperties } from "react";
 import { useLitIcons } from "@/lib/useLitIcons";
 import { useReveal } from "@/lib/useReveal";
 import { PROMISES, WAYS } from "@/content/homepage";
+import { LightStudy } from "@/components/sections/LightStudy";
 
 /** how bright a pictogram's light is once on */
 const o = (v: number) => ({ "--o": v }) as CSSProperties;
 
 /**
  * Why Aronix: the catalogue's three promises side by side, each with a line
- * pictogram of what it means in light, then the client's four feature cards on
- * one white panel. The light in each pictogram comes on as it scrolls in.
+ * pictogram of what it means in light, then the client's four features, each
+ * shown as light on a dark wall (LightStudy). Every light comes on as it scrolls in.
  */
 export function Why() {
   const root = useRef<HTMLElement>(null);
@@ -45,9 +46,9 @@ export function Why() {
         <ul className="w-band" aria-label="What the range offers">
           {WAYS.map((w) => (
             <li key={w.id} className="w-cap pre" data-batch>
-              <Pictogram id={w.id} />
+              <LightStudy id={w.id} />
               <h3 className="w-cap__title">{w.title}</h3>
-              {"figure" in w ? <p className="w-cap__num">{w.figure}</p> : null}
+              <p className="w-cap__num">{w.figure}</p>
               <p className="w-cap__body">{w.body}</p>
             </li>
           ))}
@@ -57,7 +58,7 @@ export function Why() {
   );
 }
 
-type Id = (typeof PROMISES)[number]["id"] | (typeof WAYS)[number]["id"];
+type Id = (typeof PROMISES)[number]["id"];
 
 /**
  * Hairline pictograms, drawn like the finder's mounting tiles: the fitting and
@@ -96,45 +97,6 @@ function Pictogram({ id }: { id: Id }) {
           <rect x="24" y="7" width="10" height="5" />
           <rect x="62" y="7" width="10" height="5" />
           <path d="M44 36 H52 M44 40 H52" />
-        </svg>
-      );
-    // four material samples, true under high CRI
-    case "colour":
-      return (
-        <svg className="w-ico w-ico--sm" viewBox="0 0 64 48" aria-hidden>
-          <rect x="6" y="17" width="11" height="14" style={{ fill: "#b8ad9c", stroke: "none" }} />
-          <rect x="20" y="17" width="11" height="14" style={{ fill: "#9a643c", stroke: "none" }} />
-          <rect x="34" y="17" width="11" height="14" style={{ fill: "#922a3a", stroke: "none" }} />
-          <rect x="48" y="17" width="11" height="14" style={{ fill: "#d0967a", stroke: "none" }} />
-        </svg>
-      );
-    // narrow, medium and wide
-    case "beam":
-      return (
-        <svg className="w-ico w-ico--sm" viewBox="0 0 64 48" aria-hidden>
-          <path className="lt" d="M11 8 H13 L15 40 H9 Z M31 8 H33 L39 40 H25 Z M51 8 H53 L63 40 H41 Z" />
-          <path d="M2 8 H62" />
-        </svg>
-      );
-    // one bus, three fittings, three scenes
-    case "control":
-      return (
-        <svg className="w-ico w-ico--sm" viewBox="0 0 64 48" aria-hidden>
-          <path className="lt" d="M11 18 H17 L21 42 H7 Z" style={o(0.14)} />
-          <path className="lt" d="M29 18 H35 L39 42 H25 Z" style={o(0.3)} />
-          <path className="lt" d="M47 18 H53 L57 42 H43 Z" style={o(0.55)} />
-          <path d="M4 8 H60 M14 8 V14 M32 8 V14 M50 8 V14" />
-          <rect x="10" y="14" width="8" height="4" />
-          <rect x="28" y="14" width="8" height="4" />
-          <rect x="46" y="14" width="8" height="4" />
-        </svg>
-      );
-    // a curve and a honeycomb, cut to the room
-    case "custom":
-      return (
-        <svg className="w-ico w-ico--sm" viewBox="0 0 64 48" aria-hidden>
-          <path className="lt-line" d="M4 34 C12 10 24 38 32 22 S42 12 40 30" />
-          <path d="M52 18 L58 21.5 V28.5 L52 32 L46 28.5 V21.5 Z" />
         </svg>
       );
   }

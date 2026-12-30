@@ -6,7 +6,7 @@ import { useReveal } from "@/lib/useReveal";
 import { ABOUT } from "@/content/about";
 import { EnquireButton } from "@/components/enquiry/EnquireButton";
 import { SiteLink } from "@/components/layout/SiteLink";
-import { Places } from "@/components/ui/Places";
+import { Places, PlacesMap } from "@/components/ui/Places";
 
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const WRAP = "mx-auto max-w-[1400px] px-5 md:px-10";
@@ -162,25 +162,26 @@ export function Direction() {
   );
 }
 
-/** Both addresses on their maps, and the way to start a project. */
+/** One map of Mumbai under the whole section: the words stand on the sea, each address beside its pin. */
 export function Visit() {
   const root = useRef<HTMLElement>(null);
   useReveal(root);
   return (
-    <section ref={root} aria-labelledby="about-visit" className="ab surface-white">
-      <div className={`${WRAP} ab-visit`}>
-        <div>
+    <section ref={root} aria-labelledby="about-visit" className="ab vs surface-white">
+      <div className={WRAP}>
+        <div className="vs-text">
           <h2 id="about-visit" className="f-title">
             <span className="ln"><span>{ABOUT.visit.title}</span></span>
           </h2>
-          <p className="ab-visit__lede pre" data-reveal>
+          <p className="vs-lede pre" data-reveal>
             Tell us about the space and what it needs.
           </p>
           <div className="pre" data-reveal>
             <EnquireButton className="btn-lamp">Start a project</EnquireButton>
           </div>
         </div>
-        <Places />
+        <PlacesMap />
+        <Places className="vs-places" />
       </div>
     </section>
   );

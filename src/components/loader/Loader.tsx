@@ -84,7 +84,7 @@ export function Loader() {
             ))}
           </g>
         </svg>
-        <p className="ld-k mt-9 text-[13px] tabular-nums tracking-[0.14em] text-limestone/70">1800K</p>
+        <p className="ld-k mt-9 text-[13px] tabular-nums tracking-[0.14em] text-vanilla">1800K</p>
       </div>
     </div>
   );

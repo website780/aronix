@@ -6,7 +6,7 @@ import { CONTACT } from "@/content/homepage";
 import { Places } from "@/components/ui/Places";
 import { CatalogueForm, EnquiryForm } from "@/components/enquiry/EnquiryForm";
 
-/** Both Aronix addresses on the map, the project form and the catalogue form: the page's close. */
+/** How to reach Aronix, the project form and the catalogue form: the page's close. The map is on the About page. */
 export function Contact() {
   const root = useRef<HTMLElement>(null);
   const id = useId();

@@ -1,11 +1,11 @@
 import type { RefObject } from "react";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
 
-/** The light in each line drawing (`.w-ico`) of a section comes on as it scrolls in. */
+/** The light in each line drawing (`.w-ico`, `.w-study`) of a section comes on as it scrolls in. */
 export function useLitIcons(root: RefObject<HTMLElement | null>) {
   useGSAP(
     () => {
-      const icons = root.current?.querySelectorAll<SVGElement>(".w-ico");
+      const icons = root.current?.querySelectorAll<SVGElement>(".w-ico, .w-study");
       if (!icons) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         icons.forEach((i) => i.classList.add("is-on"));

@@ -152,13 +152,14 @@ export const PROMISES = [
 
 /**
  * The feature cards, in the client's words (brief, 2026-12-22, p. 5). They ask for
- * "DALI-compatible" here; DT6/DT8 and driver details stay with each fitting.
+ * "DALI-compatible" here; DT6/DT8 and driver details stay with each fitting. Theirs
+ * had no figure for Flexible Control: "Tunable White" is lifted from its own sentence.
  */
 export const WAYS = [
   { id: "colour", title: "True Colour", figure: "CRI 95+", body: "CRI 90+ and 95+ options on selected Aronix light fixtures." },
   // 5°: ACUTA Spectra and Infinity (Outdoor pp. 59–62); 8°: Noctis (Indoor); 120°: Flow, Rays, Optra, Moon
   { id: "beam", title: "Beam Options", figure: "5°–120°", body: "From 5° façade projectors and 8° spots to 120° wide beams. Elliptical and asymmetric optics available." },
-  { id: "control", title: "Flexible Control", body: "Dimming, tunable white, Zigbee, Bluetooth and DALI-\u2060compatible options." },
+  { id: "control", title: "Flexible Control", figure: "Tunable White", body: "Dimming, tunable white, Zigbee, Bluetooth and DALI-\u2060compatible options." },
   { id: "custom", title: "Customised Profiles", figure: "Made to Size", body: "Custom aluminium profiles for recessed or suspended installation." },
 ] as const;
 
@@ -179,7 +180,7 @@ export const PROJECTS: Project[] = [];
 
 // ---- contact (the client's "Website footer update", 2026-12-28) -------------------
 const place = (map: "andheri" | "dahisar", name: string, address: string, cid: string) => ({
-  /** its drawn street map (src/content/maps.ts) */
+  /** its pin on the About page's map (src/content/maps.ts) */
   map,
   name,
   address,
@@ -195,7 +196,7 @@ export const CONTACT = {
   emails: ["onlinesales@aronix.in", "support@aronix.in", "admin@aronix.in"],
   places: [
     place("andheri", "Aronix Experience Centre", "31-F, Laxmi Industrial Estate, Link Road, Suresh Nagar, Andheri West, Mumbai, Maharashtra 400053", "8390072527706914802"),
-    place("dahisar", "Aronix Dahisar", "B-28, Basement, Vaishali Industrial Estate, Mhatre Wadi Road, near Bank of Baroda, Mhatre Wadi, Dahisar West, Mumbai, Maharashtra 400068", "16789548750576534082"),
+    place("dahisar", "Aronix Dahisar", "B-28, Vaishali Industrial Estate, Mhatre Wadi Rd, Dahisar West, Mumbai, Maharashtra 400068", "16789548750576534082"),
   ],
 } as const;
 

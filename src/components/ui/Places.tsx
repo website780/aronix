@@ -1,16 +1,15 @@
+import type { CSSProperties } from "react";
 import { CONTACT } from "@/content/homepage";
-import { PlaceMap } from "@/components/ui/PlaceMap";
+import { MUMBAI, PINS } from "@/content/maps";
 
-/** Both Aronix addresses, each under its map (in "Start a project" and on the About page). Why no map credit is needed: src/content/maps.ts. */
-export function Places() {
+const at = (id: keyof typeof PINS) => ({ "--x": PINS[id].x, "--y": PINS[id].y }) as CSSProperties;
+
+/** Both Aronix addresses: words only in "Start a project"; on the About page each one stands beside its pin. */
+export function Places({ className = "c-places" }: { className?: string }) {
   return (
-    <ul className="c-places pre" data-reveal>
+    <ul className={`${className} pre`} data-reveal>
       {CONTACT.places.map((p) => (
-        <li key={p.name}>
-          {/* the same link as the words below, so it is left out for keyboards and screen readers */}
-          <a href={p.link} target="_blank" rel="noopener noreferrer" className="c-map" tabIndex={-1} aria-hidden>
-            <PlaceMap id={p.map} />
-          </a>
+        <li key={p.name} style={at(p.map)}>
           <h3 className="c-sub">{p.name}</h3>
           <address>{p.address}</address>
           <a href={p.link} target="_blank" rel="noopener noreferrer" aria-label={`View on Google Maps: ${p.name}`} className="link-arrow">
@@ -22,5 +21,24 @@ export function Places() {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** One quiet map for both: Mumbai's coast in two tones and a pin each. Why it needs no map credit: src/content/maps.ts. */
+export function PlacesMap() {
+  return (
+    <div className="vs-map" aria-hidden>
+      <svg viewBox="0 0 1 1">
+        <path className="vs-shore vs-shore--far" d={MUMBAI.land} />
+        <path className="vs-shore" d={MUMBAI.land} />
+        <path className="vs-land" d={MUMBAI.land} />
+        <path className="vs-creek" d={MUMBAI.creek} />
+      </svg>
+      {CONTACT.places.map((p) => (
+        <span key={p.map} className="vs-pin" style={at(p.map)}>
+          <span>{PINS[p.map].area}</span>
+        </span>
+      ))}
+    </div>
   );
 }
