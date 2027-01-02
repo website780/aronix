@@ -5,8 +5,9 @@
  * All image coordinates are 0..1 with the origin at the TOP-LEFT of the photo
  * (as measured in an image editor). The shader flips them.
  *
- * Photos: the client's scene visuals (client-brief/2026-12-21), upscaled to
- * 2560 px for large screens with 1920 and 1280 px copies.
+ * Photos: the client's scene visuals (client-brief/2026-12-21; Party and
+ * Reading replaced by the client on 2027-01-02), upscaled to 2560 px for large
+ * screens with 1920 and 1280 px copies.
  */
 
 export type SceneId = "morning" | "task" | "reading" | "cosy" | "party" | "movie" | "night";
@@ -135,13 +136,13 @@ export const SCENES: Scene[] = [
     label: "Reading",
     dimmer: 0.8,
     kelvin: 3000,
-    photo: "/images/scenes/reading",
+    photo: "/images/scenes/reading-2",
     focus: [0.66, 0.4],
     ambient: 0.03,
     hotspots: [
       {
         id: "spot",
-        at: [0.739, 0.093],
+        at: [0.739, 0.096],
         name: "Adjustable COB Spotlight",
         meta: "8° beam · 3000K · 30%",
         side: "left",
@@ -182,14 +183,14 @@ export const SCENES: Scene[] = [
     label: "Party",
     dimmer: 1,
     kelvin: 3000,
-    photo: "/images/scenes/party",
+    photo: "/images/scenes/party-2",
     focus: [0.52, 0.4],
     ambient: 0.08,
-    keep: [0.05, 0.17, 0.24, 0.65],
+    keep: [0.085, 0.13, 0.245, 0.7],
     hotspots: [
-      { id: "cove", at: [0.58, 0.15], name: "RGB Ceiling Cove", meta: "Magenta · 100%", side: "right" },
+      { id: "cove", at: [0.58, 0.1], name: "RGB Ceiling Cove", meta: "Magenta · 100%", side: "right" },
       { id: "shelf", at: [0.478, 0.335], name: "RGB Shelf Lighting", meta: "Magenta · 100%", side: "left" },
-      { id: "downlights", at: [0.442, 0.213], name: "Recessed Downlights", meta: "3000K · 100%", side: "left" },
+      { id: "downlights", at: [0.437, 0.186], name: "Recessed Downlights", meta: "3000K · 100%", side: "left" },
     ],
   },
   {

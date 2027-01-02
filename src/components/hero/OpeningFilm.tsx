@@ -7,11 +7,12 @@ import { useLight } from "@/lib/light-store";
 /**
  * The film's files in public/video: opening.mp4 with its first frame
  * opening.webp (16:9), and opening-tall.mp4 with opening-tall.webp (9:16) for
- * phones and tablets held upright. Twenty-two seconds, looping: a house at dusk, outdoor
- * steps with wall lights, then a living room as its lights come on (landscape,
- * then architecture). Stock clips stand in until the client's own film comes:
- * replace the four files under the same names. Credits and licence:
- * public/images/stock/CREDITS.md.
+ * phones and tablets held upright. The client's own film (2027-01-02), 42
+ * seconds, looping, compressed from 22 MB and without its sound or its two
+ * stray frames at the start and end; the Aronix mark in its lower right corner
+ * was painted out at the user's word. The upright cut shows the middle of the
+ * picture, framed above the film's captions, which would be cut off there. To
+ * change the film, replace the four files under the same names.
  */
 const FILM = "/video/opening";
 /** keep in step with the <source> below */

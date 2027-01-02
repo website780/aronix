@@ -273,6 +273,19 @@ main > section:not(.hero, .villa, .cz, .beam) {
   justify-content: space-between;
   gap: 1.5rem;
 }
+/* the wide film has its own captions along the bottom: the link sits under the
+   line instead (half of the line's two rows, then a gap), the button in the corner.
+   Small phones held sideways have three rows and no room for it */
+@media (min-width: 1024px), (min-width: 700px) and (orientation: landscape) {
+  .film__foot {
+    top: 50%;
+    flex-direction: column;
+    padding-top: calc(min(var(--t-display), calc((100vw - 2.5rem) / 7.4)) * 1.16 + clamp(0.75rem, 3.5svh, 2.25rem));
+  }
+  .film__btn {
+    align-self: flex-end;
+  }
+}
 .film__btn {
   display: grid;
   place-items: center;
